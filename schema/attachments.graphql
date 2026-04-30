@@ -1,0 +1,266 @@
+# Attachment entity and related types
+#
+# Types in this file:
+#   type Attachment
+#   type AttachmentConnection
+#   input AttachmentCreateInput
+#   type AttachmentEdge
+#   type AttachmentPayload
+#   type AttachmentSourcesPayload
+#   input AttachmentUpdateInput
+#   type AttachmentWebhookPayload
+
+"""
+Issue attachment (e.g. support ticket, pull request).
+"""
+type Attachment implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The body data of the attachment, if any.
+  """
+  bodyData: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The creator of the attachment.
+  """
+  creator: User
+  """
+  The non-Linear user who created the attachment.
+  """
+  externalUserCreator: ExternalUser
+  """
+  Indicates if attachments for the same source application should be grouped in the Linear UI.
+  """
+  groupBySource: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue this attachment belongs to.
+  """
+  issue: Issue!
+  """
+  Custom metadata related to the attachment.
+  """
+  metadata: JSONObject!
+  """
+  The issue this attachment was originally created on. Will be undefined if the attachment hasn't been moved.
+  """
+  originalIssue: Issue
+  """
+  Information about the source which created the attachment.
+  """
+  source: JSONObject
+  """
+  An accessor helper to source.type, defines the source type of the attachment.
+  """
+  sourceType: String
+  """
+  Content for the subtitle line in the Linear attachment widget.
+  """
+  subtitle: String
+  """
+  Content for the title line in the Linear attachment widget.
+  """
+  title: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Location of the attachment which is also used as an identifier.
+  """
+  url: String!
+}
+
+"""
+Attachment collection filtering options.
+"""
+
+type AttachmentConnection {
+  edges: [AttachmentEdge!]!
+  nodes: [Attachment!]!
+  pageInfo: PageInfo!
+}
+
+input AttachmentCreateInput {
+  """
+  Create a linked comment with markdown body.
+  """
+  commentBody: String
+  """
+  [Internal] Create a linked comment with Prosemirror body. Please use `commentBody` instead.
+  """
+  commentBodyData: JSONObject
+  """
+  Create attachment as a user with the provided name. This option is only available to OAuth applications creating attachments in `actor=application` mode.
+  """
+  createAsUser: String
+  """
+  Indicates if attachments for the same source application should be grouped in the Linear UI.
+  """
+  groupBySource: Boolean
+  """
+  An icon url to display with the attachment. Should be of jpg or png format. Maximum of 1MB in size. Dimensions should be 20x20px for optimal display quality.
+  """
+  iconUrl: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The issue to associate the attachment with. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String!
+  """
+  Attachment metadata object with string and number values.
+  """
+  metadata: JSONObject
+  """
+  The attachment subtitle.
+  """
+  subtitle: String
+  """
+  The attachment title.
+  """
+  title: String!
+  """
+  Attachment location which is also used as an unique identifier for the attachment. If another attachment is created with the same `url` value, existing record is updated instead.
+  """
+  url: String!
+}
+
+type AttachmentEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Attachment!
+}
+
+"""
+Attachment filtering options.
+"""
+
+type AttachmentPayload {
+  """
+  The issue attachment that was created.
+  """
+  attachment: Attachment!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type AttachmentSourcesPayload {
+  """
+  A unique list of all source types used in this workspace.
+  """
+  sources: JSONObject!
+}
+
+input AttachmentUpdateInput {
+  """
+  An icon url to display with the attachment. Should be of jpg or png format. Maximum of 1MB in size. Dimensions should be 20x20px for optimal display quality.
+  """
+  iconUrl: String
+  """
+  Attachment metadata object with string and number values.
+  """
+  metadata: JSONObject
+  """
+  The attachment subtitle.
+  """
+  subtitle: String
+  """
+  The attachment title.
+  """
+  title: String!
+}
+
+"""
+Payload for an attachment webhook.
+"""
+
+"""
+Payload for an attachment webhook.
+"""
+type AttachmentWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the creator of the attachment.
+  """
+  creatorId: String
+  """
+  The ID of the non-Linear user who created the attachment.
+  """
+  externalUserCreatorId: String
+  """
+  Whether attachments for the same source application should be grouped in the Linear UI.
+  """
+  groupBySource: Boolean!
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The ID of the issue this attachment belongs to.
+  """
+  issueId: String!
+  """
+  Custom metadata related to the attachment.
+  """
+  metadata: JSONObject!
+  """
+  The ID of the issue this attachment belonged to originally.
+  """
+  originalIssueId: String
+  """
+  Information about the source which created the attachment.
+  """
+  source: JSONObject
+  """
+  The source type of the attachment.
+  """
+  sourceType: String
+  """
+  Optional subtitle of the attachment.
+  """
+  subtitle: String
+  """
+  The title of the attachment.
+  """
+  title: String!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the attachment.
+  """
+  url: String!
+}
+
+"""
+Workspace audit log entry object.
+"""

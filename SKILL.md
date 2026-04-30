@@ -1,0 +1,268 @@
+---
+name: linear-cli
+description: Use the `linear` CLI to read and manage Linear issues, projects, teams, cycles, comments, labels, and issue templates. Activate when the user asks you to interact with Linear — list issues, create tickets, update status, search, manage templates, etc.
+user-invocable: false
+allowed-tools:
+  - Bash(linear *)
+---
+
+# linear-cli
+
+Use the `linear` binary to interact with Linear. All output is pretty-printed JSON.
+
+Arguments passed: `$ARGUMENTS`
+
+---
+
+## Authentication
+
+The CLI reads the API key from the `LINEAR_API_KEY` environment variable, or from `~/.config/linear-cli/config.toml` (written by `linear auth login`).
+
+Check auth status:
+
+```
+linear auth status
+```
+
+Set up interactively (stores key to config file):
+
+```
+linear auth login
+```
+
+---
+
+## Issues
+
+### List
+
+```
+linear issue list
+linear issue list --team ENG
+linear issue list --assignee me
+linear issue list --assignee "Jane"
+linear issue list --state "In Progress"
+linear issue list --label "bug"
+linear issue list --project "Redesign"
+linear issue list --limit 100
+```
+
+Filters combine (AND). `--assignee me` matches the authenticated user. `--state` and `--label` are case-insensitive. Default limit: 50.
+
+### Show
+
+```
+linear issue show ENG-123
+linear issue show ENG-123 --field title
+linear issue show ENG-123 --field branch_name
+```
+
+`--field` accepts snake_case or camelCase. Multiple `--field` flags print each value on its own line.
+
+### Search
+
+Full-text search across all issues:
+
+```
+linear issue search "auth token expiry"
+linear issue search "payment" --limit 5
+```
+
+Default limit: 20.
+
+### Create
+
+`--team` (key, e.g. `ENG`) is required. Everything else is optional.
+
+```
+linear issue create --title "Fix login redirect" --team ENG
+linear issue create --title "Add dark mode" --team DESIGN \
+  --description "Support system preference via prefers-color-scheme" \
+  --priority 2 \
+  --assignee <user-id> \
+  --state <state-id> \
+  --labels <label-id1>,<label-id2> \
+  --project <project-id> \
+  --estimate 3 \
+  --due-date 2026-05-01 \
+  --parent ENG-100
+```
+
+Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
+
+To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Teams, Labels, Projects sections below).
+
+### Update
+
+```
+linear issue update ENG-123 --title "New title"
+linear issue update ENG-123 --priority 1
+linear issue update ENG-123 --state <state-id>
+linear issue update ENG-123 --due-date 2026-06-01
+linear issue update ENG-123 --estimate 5
+```
+
+### Close
+
+Marks the issue as completed using the team's completed workflow state:
+
+```
+linear issue close ENG-123
+```
+
+---
+
+## Comments
+
+```
+linear comment list ENG-123
+linear comment list ENG-123 --limit 10
+linear comment create ENG-123 --body "Confirmed fixed on staging."
+```
+
+---
+
+## Teams
+
+```
+linear team list
+linear team show <team-id>
+```
+
+Use team output to get `id` values needed by other commands, or `key` values for `--team` filters.
+
+---
+
+## Projects
+
+```
+linear project list
+linear project list --limit 20
+linear project show <project-id>
+```
+
+---
+
+## Cycles
+
+```
+linear cycle list
+linear cycle list --team ENG
+linear cycle list --active
+linear cycle show <cycle-id>
+```
+
+---
+
+## Labels
+
+```
+linear label list
+linear label list --team ENG
+```
+
+---
+
+## Templates
+
+### List
+
+```
+linear template list
+linear template list --team ENG
+linear template list --limit 20
+```
+
+Omit `--team` to list all accessible templates. Default limit: 50.
+
+### Show
+
+```
+linear template show <template-id>
+```
+
+### Create
+
+`--name` is required. `--type` defaults to `issue`. `--team` is optional (omit for a global template).
+
+```
+linear template create --name "Bug Report" --team ENG
+linear template create --name "Feature Request" --team ENG \
+  --description "Standard template for new features" \
+  --template-data '{"priority":3,"description":"## Summary\n\n## Acceptance criteria\n"}'
+```
+
+`--template-data` is a JSON object containing issue fields to pre-fill (title, description, priority, assignee, state, labels, estimate, etc.). Defaults to `{}`.
+
+### Update
+
+```
+linear template update <template-id> --name "Revised Bug Report"
+linear template update <template-id> --description "Updated description"
+linear template update <template-id> --template-data '{"priority":1}'
+```
+
+### Delete
+
+```
+linear template delete <template-id>
+```
+
+---
+
+## Current user
+
+```
+linear me
+```
+
+Returns the authenticated user's id, name, email, etc.
+
+---
+
+## Read-only mode
+
+When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue close`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
+
+---
+
+## Common patterns
+
+**Get all my open issues:**
+
+```sh
+linear issue list --assignee me --state "Todo"
+linear issue list --assignee me --state "In Progress"
+```
+
+**Find an issue and extract its branch name for checkout:**
+
+```sh
+linear issue show ENG-123 --field branch_name
+```
+
+**Create an issue and capture its identifier:**
+
+```sh
+linear issue create --title "..." --team ENG | jq -r '.identifier'
+```
+
+**List active cycles for a team:**
+
+```sh
+linear cycle list --team ENG --active
+```
+
+**Find all bugs in a project:**
+
+```sh
+linear issue list --project "Q2 Launch" --label "bug"
+```
+
+---
+
+## Notes
+
+- All IDs (team IDs, user IDs, state IDs, label IDs, project IDs) are UUIDs. Use the list/show commands to discover them before passing to create/update.
+- Issue identifiers (e.g. `ENG-123`) are accepted wherever a raw UUID ID is accepted.
+- Output is always JSON — pipe through `jq` for filtering or extraction.

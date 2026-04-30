@@ -1,0 +1,931 @@
+# Document and DocumentContent types
+#
+# Types in this file:
+#   type Document
+#   type DocumentArchivePayload
+#   type DocumentChildWebhookPayload
+#   type DocumentConnection
+#   type DocumentContent
+#   type DocumentContentChildWebhookPayload
+#   type DocumentContentDraft
+#   type DocumentContentHistoryPayload
+#   type DocumentContentHistoryType
+#   input DocumentCreateInput
+#   type DocumentEdge
+#   type DocumentNotification
+#   type DocumentPayload
+#   type DocumentSearchPayload
+#   type DocumentSearchResult
+#   type DocumentSearchResultEdge
+#   input DocumentUpdateInput
+#   type DocumentWebhookPayload
+
+"""
+A document that can be attached to different entities.
+"""
+type Document implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The color of the icon.
+  """
+  color: String
+  """
+  Comments associated with the document.
+  """
+  comments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The documents content in markdown format.
+  """
+  content: String
+  """
+  [Internal] The documents content as YJS state.
+  """
+  contentState: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the document.
+  """
+  creator: User
+  """
+  [Internal] The cycle that the document is associated with.
+  """
+  cycle: Cycle
+  """
+  The ID of the document content associated with the document.
+  """
+  documentContentId: String
+  """
+  The time at which the document was hidden. Null if the entity has not been hidden.
+  """
+  hiddenAt: DateTime
+  """
+  The icon of the document.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the document is associated with.
+  """
+  initiative: Initiative
+  """
+  The issue that the document is associated with.
+  """
+  issue: Issue
+  """
+  The last template that was applied to this document.
+  """
+  lastAppliedTemplate: Template
+  """
+  The project that the document is associated with.
+  """
+  project: Project
+  """
+  [Internal] The release that the document is associated with.
+  """
+  release: Release
+  """
+  The document's unique URL slug.
+  """
+  slugId: String!
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float!
+  """
+  [Internal] A one-sentence AI-generated summary of the document content.
+  """
+  summary: String
+  """
+  [Internal] The team that the document is associated with.
+  """
+  team: Team
+  """
+  The document title.
+  """
+  title: String!
+  """
+  A flag that indicates whether the document is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the document.
+  """
+  updatedBy: User
+  """
+  The canonical url for the document.
+  """
+  url: String!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type DocumentArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Document
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a document.
+"""
+
+"""
+Certain properties of a document.
+"""
+type DocumentChildWebhookPayload {
+  """
+  The ID of the document.
+  """
+  id: String!
+  """
+  The initiative this document belongs to.
+  """
+  initiative: InitiativeChildWebhookPayload
+  """
+  The ID of the initiative this document belongs to.
+  """
+  initiativeId: String
+  """
+  The project this document belongs to.
+  """
+  project: ProjectChildWebhookPayload
+  """
+  The ID of the project this document belongs to.
+  """
+  projectId: String
+  """
+  The title of the document.
+  """
+  title: String!
+}
+
+type DocumentConnection {
+  edges: [DocumentEdge!]!
+  nodes: [Document!]!
+  pageInfo: PageInfo!
+}
+
+"""
+A document content for a project.
+"""
+
+"""
+A document content for a project.
+"""
+type DocumentContent implements Node {
+  """
+  The AI prompt rules that the content is associated with.
+  """
+  aiPromptRules: AiPromptRules
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The document content in markdown format.
+  """
+  content: String
+  """
+  The document content state as a base64 encoded string.
+  """
+  contentState: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The document that the content is associated with.
+  """
+  document: Document
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the content is associated with.
+  """
+  initiative: Initiative
+  """
+  The issue that the content is associated with.
+  """
+  issue: Issue
+  """
+  The project that the content is associated with.
+  """
+  project: Project
+  """
+  The project milestone that the content is associated with.
+  """
+  projectMilestone: ProjectMilestone
+  """
+  [Internal] The pull request that the content is associated with.
+  """
+  pullRequest: PullRequest
+  """
+  The time at which the document content was restored from a previous version.
+  """
+  restoredAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The welcome message that the content is associated with.
+  """
+  welcomeMessage: WelcomeMessage
+}
+
+"""
+Certain properties of a document content.
+"""
+
+"""
+Certain properties of a document content.
+"""
+type DocumentContentChildWebhookPayload {
+  """
+  The document this document content belongs to.
+  """
+  document: DocumentChildWebhookPayload
+  """
+  The project this document belongs to.
+  """
+  project: ProjectChildWebhookPayload
+}
+
+"""
+A draft revision of document content, pending user review.
+"""
+
+"""
+A draft revision of document content, pending user review.
+"""
+type DocumentContentDraft implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The draft content state as a base64 encoded Yjs state update.
+  """
+  contentState: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  documentContent: DocumentContent!
+  documentContentId: String!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  user: User!
+  userId: String!
+}
+
+type DocumentContentHistoryPayload {
+  """
+  The document content history entries.
+  """
+  history: [DocumentContentHistoryType!]!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type DocumentContentHistoryType {
+  """
+  The ID of the author of the change.
+  """
+  actorIds: [String!]
+  """
+  [Internal] The document content as Prosemirror document.
+  """
+  contentData: JSON
+  """
+  The date when the document content history snapshot was taken. This can be different than createdAt since the content is captured from its state at the previously known updatedAt timestamp in the case of an update. On document create, these timestamps can be the same.
+  """
+  contentDataSnapshotAt: DateTime!
+  """
+  The date when the document content history entry was created.
+  """
+  createdAt: DateTime!
+  """
+  The UUID of the document content history entry.
+  """
+  id: String!
+  """
+  Metadata associated with the history item.
+  """
+  metadata: JSON
+}
+
+input DocumentCreateInput {
+  """
+  The color of the icon.
+  """
+  color: String
+  """
+  The document content as markdown.
+  """
+  content: String
+  """
+  [Internal] Related cycle for the document.
+  """
+  cycleId: String
+  """
+  The icon of the document.
+  """
+  icon: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [Internal] Related initiative for the document.
+  """
+  initiativeId: String
+  """
+  Related issue for the document. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  The ID of the last template applied to the document.
+  """
+  lastAppliedTemplateId: String
+  """
+  Related project for the document.
+  """
+  projectId: String
+  """
+  [Internal] Related release for the document.
+  """
+  releaseId: String
+  """
+  [Internal] The resource folder containing the document.
+  """
+  resourceFolderId: String
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float
+  """
+  [INTERNAL] The identifiers of the users subscribing to this document.
+  """
+  subscriberIds: [String!]
+  """
+  [Internal] Related team for the document.
+  """
+  teamId: String
+  """
+  The title of the document.
+  """
+  title: String!
+}
+
+type DocumentEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Document!
+}
+
+"""
+Document filtering options.
+"""
+
+"""
+A document related notification.
+"""
+type DocumentNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  Related comment ID. Null if the notification is not related to a comment.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Related document ID.
+  """
+  documentId: String!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  Related parent comment ID. Null if the notification is not related to a comment.
+  """
+  parentCommentId: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  Name of the reaction emoji related to the notification.
+  """
+  reactionEmoji: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+type DocumentPayload {
+  """
+  The document that was created or updated.
+  """
+  document: Document!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type DocumentSearchPayload {
+  """
+  Archived entities matching the search term along with all their dependencies.
+  """
+  archivePayload: ArchiveResponse!
+  edges: [DocumentSearchResultEdge!]!
+  nodes: [DocumentSearchResult!]!
+  pageInfo: PageInfo!
+  """
+  Total number of results for query without filters applied.
+  """
+  totalCount: Float!
+}
+
+type DocumentSearchResult implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The color of the icon.
+  """
+  color: String
+  """
+  Comments associated with the document.
+  """
+  comments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The documents content in markdown format.
+  """
+  content: String
+  """
+  [Internal] The documents content as YJS state.
+  """
+  contentState: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the document.
+  """
+  creator: User
+  """
+  [Internal] The cycle that the document is associated with.
+  """
+  cycle: Cycle
+  """
+  The ID of the document content associated with the document.
+  """
+  documentContentId: String
+  """
+  The time at which the document was hidden. Null if the entity has not been hidden.
+  """
+  hiddenAt: DateTime
+  """
+  The icon of the document.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the document is associated with.
+  """
+  initiative: Initiative
+  """
+  The issue that the document is associated with.
+  """
+  issue: Issue
+  """
+  The last template that was applied to this document.
+  """
+  lastAppliedTemplate: Template
+  """
+  Metadata related to search result.
+  """
+  metadata: JSONObject!
+  """
+  The project that the document is associated with.
+  """
+  project: Project
+  """
+  [Internal] The release that the document is associated with.
+  """
+  release: Release
+  """
+  The document's unique URL slug.
+  """
+  slugId: String!
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float!
+  """
+  [Internal] A one-sentence AI-generated summary of the document content.
+  """
+  summary: String
+  """
+  [Internal] The team that the document is associated with.
+  """
+  team: Team
+  """
+  The document title.
+  """
+  title: String!
+  """
+  A flag that indicates whether the document is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the document.
+  """
+  updatedBy: User
+  """
+  The canonical url for the document.
+  """
+  url: String!
+}
+
+type DocumentSearchResultEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: DocumentSearchResult!
+}
+
+input DocumentUpdateInput {
+  """
+  The color of the icon.
+  """
+  color: String
+  """
+  The document content as markdown.
+  """
+  content: String
+  """
+  [Internal] Related cycle for the document.
+  """
+  cycleId: String
+  """
+  The time at which the document was hidden.
+  """
+  hiddenAt: DateTime
+  """
+  The icon of the document.
+  """
+  icon: String
+  """
+  [Internal] Related initiative for the document.
+  """
+  initiativeId: String
+  """
+  Related issue for the document. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  The ID of the last template applied to the document.
+  """
+  lastAppliedTemplateId: String
+  """
+  Related project for the document.
+  """
+  projectId: String
+  """
+  [Internal] Related release for the document.
+  """
+  releaseId: String
+  """
+  [Internal] The resource folder containing the document.
+  """
+  resourceFolderId: String
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float
+  """
+  [INTERNAL] The identifiers of the users subscribing to this document.
+  """
+  subscriberIds: [String!]
+  """
+  [Internal] Related team for the document.
+  """
+  teamId: String
+  """
+  The title of the document.
+  """
+  title: String
+  """
+  Whether the document has been trashed.
+  """
+  trashed: Boolean
+}
+
+"""
+Payload for a document webhook.
+"""
+
+"""
+Payload for a document webhook.
+"""
+type DocumentWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The color of the document.
+  """
+  color: String
+  """
+  The content of the document.
+  """
+  content: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the user who created the document.
+  """
+  creatorId: String
+  """
+  The description of the document.
+  """
+  description: String
+  """
+  The time at which the document was hidden.
+  """
+  hiddenAt: String
+  """
+  The icon of the document.
+  """
+  icon: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The ID of the initiative this document belongs to.
+  """
+  initiativeId: String
+  """
+  The ID of the last template that was applied to this document.
+  """
+  lastAppliedTemplateId: String
+  """
+  The ID of the project this document belongs to.
+  """
+  projectId: String
+  """
+  The ID of the resource folder this document belongs to.
+  """
+  resourceFolderId: String
+  """
+  The document's unique URL slug.
+  """
+  slugId: String!
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float!
+  """
+  The IDs of the users who are subscribed to this document.
+  """
+  subscriberIds: [String!]
+  """
+  The title of the document.
+  """
+  title: String!
+  """
+  A flag that indicates whether the document is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who last updated the document.
+  """
+  updatedById: String
+}
+
+"""
+A general purpose draft. Used for comments, project updates, etc.
+"""

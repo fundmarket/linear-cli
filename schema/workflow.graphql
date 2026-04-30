@@ -1,0 +1,670 @@
+# WorkflowState, WorkflowDefinition, TriageResponsibility, TimeSchedule
+#
+# Types in this file:
+#   type TimeSchedule
+#   type TimeScheduleConnection
+#   input TimeScheduleCreateInput
+#   type TimeScheduleEdge
+#   type TimeScheduleEntry
+#   input TimeScheduleEntryInput
+#   type TimeSchedulePayload
+#   input TimeScheduleUpdateInput
+#   type TriageResponsibility
+#   enum TriageResponsibilityAction
+#   type TriageResponsibilityConnection
+#   input TriageResponsibilityCreateInput
+#   type TriageResponsibilityEdge
+#   type TriageResponsibilityManualSelection
+#   input TriageResponsibilityManualSelectionInput
+#   type TriageResponsibilityPayload
+#   input TriageResponsibilityUpdateInput
+#   type WorkflowDefinition
+#   type WorkflowState
+#   type WorkflowStateArchivePayload
+#   type WorkflowStateChildWebhookPayload
+#   type WorkflowStateConnection
+#   input WorkflowStateCreateInput
+#   type WorkflowStateEdge
+#   type WorkflowStatePayload
+#   input WorkflowStateUpdateInput
+
+"""
+A time schedule.
+"""
+type TimeSchedule implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The schedule entries.
+  """
+  entries: [TimeScheduleEntry!]
+  """
+  The identifier of the external schedule.
+  """
+  externalId: String
+  """
+  The URL to the external schedule.
+  """
+  externalUrl: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The identifier of the Linear integration populating the schedule.
+  """
+  integration: Integration
+  """
+  The name of the schedule.
+  """
+  name: String!
+  """
+  The organization of the schedule.
+  """
+  organization: Organization!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type TimeScheduleConnection {
+  edges: [TimeScheduleEdge!]!
+  nodes: [TimeSchedule!]!
+  pageInfo: PageInfo!
+}
+
+input TimeScheduleCreateInput {
+  """
+  The schedule entries.
+  """
+  entries: [TimeScheduleEntryInput!]!
+  """
+  The unique identifier of the external schedule.
+  """
+  externalId: String
+  """
+  The URL to the external schedule.
+  """
+  externalUrl: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the schedule.
+  """
+  name: String!
+}
+
+type TimeScheduleEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: TimeSchedule!
+}
+
+type TimeScheduleEntry {
+  """
+  The end date of the schedule in ISO 8601 date-time format.
+  """
+  endsAt: DateTime!
+  """
+  The start date of the schedule in ISO 8601 date-time format.
+  """
+  startsAt: DateTime!
+  """
+  The email, name or reference to the user on schedule. This is used in case the external user could not be mapped to a Linear user id.
+  """
+  userEmail: String
+  """
+  The Linear user id of the user on schedule. If the user cannot be mapped to a Linear user then `userEmail` can be used as a reference.
+  """
+  userId: String
+}
+
+input TimeScheduleEntryInput {
+  """
+  The end date of the schedule in ISO 8601 date-time format.
+  """
+  endsAt: DateTime!
+  """
+  The start date of the schedule in ISO 8601 date-time format.
+  """
+  startsAt: DateTime!
+  """
+  The email, name or reference to the user on schedule. This is used in case the external user could not be mapped to a Linear user id.
+  """
+  userEmail: String
+  """
+  The Linear user id of the user on schedule. If the user cannot be mapped to a Linear user then `userEmail` can be used as a reference.
+  """
+  userId: String
+}
+
+type TimeSchedulePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  timeSchedule: TimeSchedule!
+}
+
+input TimeScheduleUpdateInput {
+  """
+  The schedule entries.
+  """
+  entries: [TimeScheduleEntryInput!]
+  """
+  The unique identifier of the external schedule.
+  """
+  externalId: String
+  """
+  The URL to the external schedule.
+  """
+  externalUrl: String
+  """
+  The name of the schedule.
+  """
+  name: String
+}
+
+"""
+Represents a date in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+
+"""
+A team's triage responsibility.
+"""
+type TriageResponsibility implements Node {
+  """
+  The action to take when an issue is added to triage.
+  """
+  action: TriageResponsibilityAction!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user currently responsible for triage.
+  """
+  currentUser: User
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Set of users used for triage responsibility.
+  """
+  manualSelection: TriageResponsibilityManualSelection
+  """
+  The team to which the triage responsibility belongs to.
+  """
+  team: Team!
+  """
+  The time schedule used for scheduling.
+  """
+  timeSchedule: TimeSchedule
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+Which action should be taken after an issue is added to triage.
+"""
+
+"""
+Which action should be taken after an issue is added to triage.
+"""
+enum TriageResponsibilityAction {
+  assign
+  notify
+}
+
+type TriageResponsibilityConnection {
+  edges: [TriageResponsibilityEdge!]!
+  nodes: [TriageResponsibility!]!
+  pageInfo: PageInfo!
+}
+
+input TriageResponsibilityCreateInput {
+  """
+  The action to take when an issue is added to triage.
+  """
+  action: String!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The manual selection of users responsible for triage.
+  """
+  manualSelection: TriageResponsibilityManualSelectionInput
+  """
+  The identifier of the team associated with the triage responsibility.
+  """
+  teamId: String!
+  """
+  The identifier of the time schedule used for scheduling triage responsibility
+  """
+  timeScheduleId: String
+}
+
+type TriageResponsibilityEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: TriageResponsibility!
+}
+
+type TriageResponsibilityManualSelection {
+  """
+  [Internal] The index of the current userId used for the assign action when having more than one user.
+  """
+  assignmentIndex: Int
+  """
+  The set of users responsible for triage.
+  """
+  userIds: [String!]!
+}
+
+"""
+Manual triage responsibility using a set of users.
+"""
+
+"""
+Manual triage responsibility using a set of users.
+"""
+input TriageResponsibilityManualSelectionInput {
+  """
+  [Internal] The index of the current userId used for the assign action when having more than one user.
+  """
+  assignmentIndex: Int
+  """
+  The set of users responsible for triage.
+  """
+  userIds: [String!]!
+}
+
+type TriageResponsibilityPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  triageResponsibility: TriageResponsibility!
+}
+
+input TriageResponsibilityUpdateInput {
+  """
+  The action to take when an issue is added to triage.
+  """
+  action: String
+  """
+  The manual selection of users responsible for triage.
+  """
+  manualSelection: TriageResponsibilityManualSelectionInput
+  """
+  The identifier of the time schedule used for scheduling triage responsibility.
+  """
+  timeScheduleId: String
+}
+
+"""
+The type of error that occurred during triage rule execution.
+"""
+
+type WorkflowDefinition implements Node {
+  """
+  An array of activities that will be executed as part of the workflow.
+  """
+  activities: JSONObject!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The conditions that need to be match for the workflow to be triggered.
+  """
+  conditions: JSONObject
+  """
+  The type of view to which this workflow's context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the workflow.
+  """
+  creator: User!
+  """
+  The context custom view associated with the workflow.
+  """
+  customView: CustomView
+  """
+  The contextual cycle view associated with the workflow.
+  """
+  cycle: Cycle
+  """
+  The description of the workflow.
+  """
+  description: String
+  enabled: Boolean!
+  """
+  The name of the group that the workflow belongs to.
+  """
+  groupName: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the workflow.
+  """
+  initiative: Initiative
+  """
+  The contextual label view associated with the workflow.
+  """
+  label: IssueLabel
+  """
+  The date when the workflow was last executed.
+  """
+  lastExecutedAt: DateTime
+  """
+  The user who last updated the workflow.
+  """
+  lastUpdatedBy: User
+  """
+  The name of the workflow.
+  """
+  name: String!
+  """
+  The contextual project view associated with the workflow.
+  """
+  project: Project
+  """
+  The workflow definition's unique URL slug.
+  """
+  slugId: String!
+  """
+  The sort order of the workflow definition within its siblings.
+  """
+  sortOrder: String!
+  """
+  The team associated with the workflow. If not set, the workflow is associated with the entire organization.
+  """
+  team: Team
+  """
+  The type of the event that triggers off the workflow.
+  """
+  trigger: WorkflowTrigger!
+  """
+  The object type (e.g. Issue) that triggers this workflow.
+  """
+  triggerType: WorkflowTriggerType!
+  """
+  The type of the workflow.
+  """
+  type: WorkflowType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The contextual user view associated with the workflow.
+  """
+  user: User
+  """
+  The type of user view to which this workflow's context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+"""
+A state in a team workflow.
+"""
+
+"""
+A state in a team workflow.
+"""
+type WorkflowState implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The state's UI color as a HEX string.
+  """
+  color: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Description of the state.
+  """
+  description: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The state inherited from
+  """
+  inheritedFrom: WorkflowState
+  """
+  Issues belonging in this state.
+  """
+  issues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  The state's name.
+  """
+  name: String!
+  """
+  The position of the state in the team flow.
+  """
+  position: Float!
+  """
+  The team to which this state belongs to.
+  """
+  team: Team!
+  """
+  The type of the state. One of "triage", "backlog", "unstarted", "started", "completed", "canceled", "duplicate".
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type WorkflowStateArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: WorkflowState
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a workflow state.
+"""
+
+"""
+Certain properties of a workflow state.
+"""
+type WorkflowStateChildWebhookPayload {
+  """
+  The color of the workflow state.
+  """
+  color: String!
+  """
+  The ID of the workflow state.
+  """
+  id: String!
+  """
+  The name of the workflow state.
+  """
+  name: String!
+  """
+  The type of the workflow state.
+  """
+  type: String!
+}
+
+type WorkflowStateConnection {
+  edges: [WorkflowStateEdge!]!
+  nodes: [WorkflowState!]!
+  pageInfo: PageInfo!
+}
+
+input WorkflowStateCreateInput {
+  """
+  The color of the state.
+  """
+  color: String!
+  """
+  The description of the state.
+  """
+  description: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the state.
+  """
+  name: String!
+  """
+  The position of the state.
+  """
+  position: Float
+  """
+  The team associated with the state.
+  """
+  teamId: String!
+  """
+  The workflow type.
+  """
+  type: String!
+}
+
+type WorkflowStateEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: WorkflowState!
+}
+
+"""
+Workflow state filtering options.
+"""
+
+type WorkflowStatePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The state that was created or updated.
+  """
+  workflowState: WorkflowState!
+}
+
+"""
+Issue workflow state sorting options.
+"""
+
+input WorkflowStateUpdateInput {
+  """
+  The color of the state.
+  """
+  color: String
+  """
+  The description of the state.
+  """
+  description: String
+  """
+  The name of the state.
+  """
+  name: String
+  """
+  The position of the state.
+  """
+  position: Float
+}

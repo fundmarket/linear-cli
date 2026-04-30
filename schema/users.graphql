@@ -1,0 +1,1124 @@
+# User entity and related types (accounts, settings)
+#
+# Types in this file:
+#   type User
+#   type UserActorWebhookPayload
+#   type UserAdminPayload
+#   type UserChildWebhookPayload
+#   type UserConnection
+#   enum UserContextViewType
+#   type UserEdge
+#   enum UserFlagType
+#   enum UserFlagUpdateOperation
+#   type UserNotificationSubscription
+#   type UserPayload
+#   enum UserRoleType
+#   type UserSettings
+#   type UserSettingsCustomSidebarTheme
+#   type UserSettingsCustomTheme
+#   type UserSettingsFlagPayload
+#   type UserSettingsFlagsResetPayload
+#   type UserSettingsPayload
+#   type UserSettingsTheme
+#   enum UserSettingsThemeDeviceType
+#   enum UserSettingsThemeMode
+#   enum UserSettingsThemePreset
+#   input UserSettingsUpdateInput
+#   input UserSortInput
+#   input UserUpdateInput
+#   type UserWebhookPayload
+
+"""
+A user that has access to the the resources of an organization.
+"""
+type User implements Node {
+  """
+  Whether the user account is active or disabled (suspended).
+  """
+  active: Boolean!
+  """
+  Whether the user is an organization administrator.
+  """
+  admin: Boolean!
+  """
+  Whether the user is an app.
+  """
+  app: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Issues assigned to the user.
+  """
+  assignedIssues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  The background color of the avatar for users without set avatar.
+  """
+  avatarBackgroundColor: String!
+  """
+  An URL to the user's avatar image.
+  """
+  avatarUrl: String
+  """
+  [DEPRECATED] Hash for the user to be used in calendar URLs.
+  """
+  calendarHash: String
+  """
+  Whether this user can access any public team in the organization.
+  """
+  canAccessAnyPublicTeam: Boolean!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Number of issues created.
+  """
+  createdIssueCount: Int!
+  """
+  Issues created by the user.
+  """
+  createdIssues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  Issues delegated to this user.
+  """
+  delegatedIssues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  A short description of the user, either its title or bio.
+  """
+  description: String
+  """
+  Reason why is the account disabled.
+  """
+  disableReason: String
+  """
+  The user's display (nick) name. Unique within each organization.
+  """
+  displayName: String!
+  """
+  The user's drafts
+  """
+  drafts(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): DraftConnection!
+  """
+  The user's email address.
+  """
+  email: String!
+  """
+  [INTERNAL] The user's pinned feeds.
+  """
+  feedFacets(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): FacetConnection!
+  """
+  The user's GitHub user ID.
+  """
+  gitHubUserId: String
+  """
+  Whether the user is a guest in the workspace and limited to accessing a subset of teams.
+  """
+  guest: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [INTERNAL] Identity provider the user is managed by.
+  """
+  identityProvider: IdentityProvider
+  """
+  The initials of the user.
+  """
+  initials: String!
+  """
+  [DEPRECATED] Unique hash for the user to be used in invite URLs.
+  """
+  inviteHash: String! @deprecated(reason: "This hash is not in use anymore, this value will always be empty.")
+  """
+  Whether the user is assignable.
+  """
+  isAssignable: Boolean!
+  """
+  Whether the user is the currently authenticated user.
+  """
+  isMe: Boolean!
+  """
+  Whether the user is mentionable.
+  """
+  isMentionable: Boolean!
+  """
+  The user's issue drafts
+  """
+  issueDrafts(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueDraftConnection!
+  """
+  The last time the user was seen online.
+  """
+  lastSeen: DateTime
+  """
+  The user's full name.
+  """
+  name: String!
+  """
+  Organization the user belongs to.
+  """
+  organization: Organization!
+  """
+  Whether the user is an organization owner.
+  """
+  owner: Boolean!
+  """
+  The emoji to represent the user current status.
+  """
+  statusEmoji: String
+  """
+  The label of the user current status.
+  """
+  statusLabel: String
+  """
+  A date at which the user current status should be cleared.
+  """
+  statusUntilAt: DateTime
+  """
+  Whether this agent user supports agent sessions.
+  """
+  supportsAgentSessions: Boolean!
+  """
+  Memberships associated with the user. For easier access of the same data, use `teams` query.
+  """
+  teamMemberships(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TeamMembershipConnection!
+  """
+  Teams the user is part of.
+  """
+  teams(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned teams.
+    """
+    filter: TeamFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TeamConnection!
+  """
+  The local timezone of the user.
+  """
+  timezone: String
+  """
+  The user's job title.
+  """
+  title: String
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  User's profile URL.
+  """
+  url: String!
+}
+
+"""
+User actor payload for webhooks.
+"""
+
+"""
+User actor payload for webhooks.
+"""
+type UserActorWebhookPayload {
+  """
+  The avatar URL of the user.
+  """
+  avatarUrl: String
+  """
+  The email of the user.
+  """
+  email: String!
+  """
+  The ID of the user.
+  """
+  id: String!
+  """
+  The name of the user.
+  """
+  name: String!
+  """
+  The type of actor.
+  """
+  type: String!
+  """
+  The URL of the user.
+  """
+  url: String!
+}
+
+type UserAdminPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a user.
+"""
+
+"""
+Certain properties of a user.
+"""
+type UserChildWebhookPayload {
+  """
+  The avatar URL of the user.
+  """
+  avatarUrl: String
+  """
+  The email of the user.
+  """
+  email: String!
+  """
+  The ID of the user.
+  """
+  id: String!
+  """
+  The name of the user.
+  """
+  name: String!
+  """
+  The URL of the user.
+  """
+  url: String!
+}
+
+"""
+User filtering options.
+"""
+
+type UserConnection {
+  edges: [UserEdge!]!
+  nodes: [User!]!
+  pageInfo: PageInfo!
+}
+
+enum UserContextViewType {
+  assigned
+}
+
+"""
+User display name sorting options.
+"""
+
+type UserEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: User!
+}
+
+"""
+User filtering options.
+"""
+
+"""
+The types of flags that the user can have.
+"""
+enum UserFlagType {
+  agentExamplesDismissed
+  all
+  analyticsWelcomeDismissed
+  canPlaySnake
+  canPlayTetris
+  commandMenuClearShortcutTip
+  completedOnboarding
+  cycleWelcomeDismissed
+  desktopDownloadToastDismissed
+  desktopInstalled
+  desktopTabsOnboardingDismissed
+  dueDateShortcutMigration
+  editorSlashCommandUsed
+  emptyActiveIssuesDismissed
+  emptyBacklogDismissed
+  emptyCustomViewsDismissed
+  emptyMyIssuesDismissed
+  emptyParagraphSlashCommandTip
+  figmaPluginBannerDismissed
+  figmaPromptDismissed
+  helpIslandFeatureInsightsDismissed
+  importBannerDismissed
+  initiativesBannerDismissed
+  insightsHelpDismissed
+  insightsWelcomeDismissed
+  issueLabelSuggestionUsed
+  issueMovePromptCompleted
+  joinTeamIntroductionDismissed
+  listSelectionTip
+  migrateThemePreference
+  milestoneOnboardingIsSeenAndDismissed
+  projectBacklogWelcomeDismissed
+  projectBoardOnboardingIsSeenAndDismissed
+  projectUpdatesWelcomeDismissed
+  projectWelcomeDismissed
+  pulseWelcomeDismissed
+  rewindBannerDismissed
+  slackAgentPromoFromCreateNewIssueShown
+  slackBotWelcomeMessageShown
+  slackCommentReactionTipShown
+  teamsBotWelcomeMessageShown
+  teamsPageIntroductionDismissed
+  threadedCommentsNudgeIsSeen
+  triageWelcomeDismissed
+  tryCodexDismissed
+  tryCursorDismissed
+  tryCyclesDismissed
+  tryGithubDismissed
+  tryInvitePeopleDismissed
+  tryRoadmapsDismissed
+  tryTriageDismissed
+  updatedSlackThreadSyncIntegration
+}
+
+"""
+Operations that can be applied to UserFlagType.
+"""
+
+"""
+Operations that can be applied to UserFlagType.
+"""
+enum UserFlagUpdateOperation {
+  clear
+  decr
+  incr
+  lock
+}
+
+"""
+User name sorting options.
+"""
+
+"""
+A user notification subscription.
+"""
+type UserNotificationSubscription implements Entity & Node & NotificationSubscription {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The contextual custom view associated with the notification subscription.
+  """
+  customView: CustomView
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the notification subscription.
+  """
+  initiative: Initiative
+  """
+  The contextual label view associated with the notification subscription.
+  """
+  label: IssueLabel
+  """
+  The type of subscription.
+  """
+  notificationSubscriptionTypes: [String!]!
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team associated with the notification subscription.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user subscribed to.
+  """
+  user: User!
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+type UserPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The user that was created or updated.
+  """
+  user: User
+}
+
+"""
+The different permission roles available to users on an organization.
+"""
+
+"""
+The different permission roles available to users on an organization.
+"""
+enum UserRoleType {
+  admin
+  app
+  guest
+  owner
+  user
+}
+
+"""
+The settings of a user as a JSON object.
+"""
+
+"""
+The settings of a user as a JSON object.
+"""
+type UserSettings implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Whether to auto-assign newly created issues to the current user by default.
+  """
+  autoAssignToSelf: Boolean!
+  """
+  Hash for the user to be used in calendar URLs.
+  """
+  calendarHash: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user's last seen time for the pulse feed.
+  """
+  feedLastSeenTime: DateTime
+  """
+  The user's feed summary schedule preference.
+  """
+  feedSummarySchedule: FeedSummarySchedule
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The user's notification category preferences.
+  """
+  notificationCategoryPreferences: NotificationCategoryPreferences!
+  """
+  The user's notification channel preferences.
+  """
+  notificationChannelPreferences: NotificationChannelPreferences!
+  """
+  The notification delivery preferences for the user. Note: notificationDisabled field is deprecated in favor of notificationChannelPreferences.
+  """
+  notificationDeliveryPreferences: NotificationDeliveryPreferences!
+  """
+  Whether to show full user names instead of display names.
+  """
+  showFullUserNames: Boolean!
+  """
+  Whether this user is subscribed to changelog email or not.
+  """
+  subscribedToChangelog: Boolean!
+  """
+  Whether this user is subscribed to DPA emails or not.
+  """
+  subscribedToDPA: Boolean!
+  """
+  Whether this user is subscribed to invite accepted emails or not.
+  """
+  subscribedToInviteAccepted: Boolean!
+  """
+  Whether this user is subscribed to privacy and legal update emails or not.
+  """
+  subscribedToPrivacyLegalUpdates: Boolean!
+  """
+  The user's theme for a given mode and device type.
+  """
+  theme(
+    """
+    The device type.
+    """
+    deviceType: UserSettingsThemeDeviceType = desktop
+    """
+    The theme color mode.
+    """
+    mode: UserSettingsThemeMode = light
+  ): UserSettingsTheme
+  """
+  The email types the user has unsubscribed from.
+  """
+  unsubscribedFrom: [String!]!
+    @deprecated(reason: "Use individual subscription fields instead. This field's value is now outdated.")
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user associated with these settings.
+  """
+  user: User!
+}
+
+type UserSettingsCustomSidebarTheme {
+  """
+  The accent color in LCH format.
+  """
+  accent: [Float!]!
+  """
+  The base color in LCH format.
+  """
+  base: [Float!]!
+  """
+  The contrast value.
+  """
+  contrast: Int!
+}
+
+type UserSettingsCustomTheme {
+  """
+  The accent color in LCH format.
+  """
+  accent: [Float!]!
+  """
+  The base color in LCH format.
+  """
+  base: [Float!]!
+  """
+  The contrast value.
+  """
+  contrast: Int!
+  """
+  Optional sidebar theme colors.
+  """
+  sidebar: UserSettingsCustomSidebarTheme
+}
+
+type UserSettingsFlagPayload {
+  """
+  The flag key which was updated.
+  """
+  flag: String
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The flag value after update.
+  """
+  value: Int
+}
+
+type UserSettingsFlagsResetPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type UserSettingsPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The user's settings.
+  """
+  userSettings: UserSettings!
+}
+
+type UserSettingsTheme {
+  """
+  The custom theme definition, only present when preset is 'custom'.
+  """
+  custom: UserSettingsCustomTheme
+  """
+  The theme preset.
+  """
+  preset: UserSettingsThemePreset!
+}
+
+"""
+Device type for theme
+"""
+
+"""
+Device type for theme
+"""
+enum UserSettingsThemeDeviceType {
+  desktop
+  mobileWeb
+}
+
+"""
+Theme color mode
+"""
+
+"""
+Theme color mode
+"""
+enum UserSettingsThemeMode {
+  dark
+  light
+}
+
+"""
+Theme preset options
+"""
+
+"""
+Theme preset options
+"""
+enum UserSettingsThemePreset {
+  classicDark
+  custom
+  dark
+  light
+  magicBlue
+  pureLight
+  system
+}
+
+input UserSettingsUpdateInput {
+  """
+  [Internal] The user's last seen time for the pulse feed.
+  """
+  feedLastSeenTime: DateTime
+  """
+  [Internal] How often to generate a feed summary.
+  """
+  feedSummarySchedule: FeedSummarySchedule
+  """
+  The user's notification category preferences.
+  """
+  notificationCategoryPreferences: NotificationCategoryPreferencesInput
+  """
+  The user's notification channel preferences.
+  """
+  notificationChannelPreferences: PartialNotificationChannelPreferencesInput
+  """
+  The user's notification delivery preferences.
+  """
+  notificationDeliveryPreferences: NotificationDeliveryPreferencesInput
+  """
+  The user's settings.
+  """
+  settings: JSONObject
+  """
+  Whether this user is subscribed to changelog email or not.
+  """
+  subscribedToChangelog: Boolean
+  """
+  Whether this user is subscribed to DPA emails or not.
+  """
+  subscribedToDPA: Boolean
+  """
+  Whether this user is subscribed to general marketing communications or not.
+  """
+  subscribedToGeneralMarketingCommunications: Boolean
+  """
+  Whether this user is subscribed to invite accepted emails or not.
+  """
+  subscribedToInviteAccepted: Boolean
+  """
+  Whether this user is subscribed to privacy and legal update emails or not.
+  """
+  subscribedToPrivacyLegalUpdates: Boolean
+  """
+  [Internal] The user's usage warning history.
+  """
+  usageWarningHistory: JSONObject
+}
+
+"""
+User sorting options.
+"""
+
+"""
+User sorting options.
+"""
+input UserSortInput {
+  """
+  Sort by user display name
+  """
+  displayName: UserDisplayNameSort
+  """
+  Sort by user name
+  """
+  name: UserNameSort
+}
+
+input UserUpdateInput {
+  """
+  The avatar image URL of the user.
+  """
+  avatarUrl: String
+  """
+  The user description or a short bio.
+  """
+  description: String
+  """
+  The display name of the user.
+  """
+  displayName: String
+  """
+  The name of the user.
+  """
+  name: String
+  """
+  The emoji part of the user status.
+  """
+  statusEmoji: String
+  """
+  The label part of the user status.
+  """
+  statusLabel: String
+  """
+  When the user status should be cleared.
+  """
+  statusUntilAt: DateTime
+  """
+  The local timezone of the user.
+  """
+  timezone: String
+  """
+  The user's job title.
+  """
+  title: String
+}
+
+"""
+Payload for a user webhook.
+"""
+
+"""
+Payload for a user webhook.
+"""
+type UserWebhookPayload {
+  """
+  Whether the user is active.
+  """
+  active: Boolean!
+  """
+  Whether the user is an admin.
+  """
+  admin: Boolean!
+  """
+  Whether the user is an app.
+  """
+  app: Boolean!
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The avatar URL of the user.
+  """
+  avatarUrl: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The description of the user.
+  """
+  description: String
+  """
+  The reason the user is disabled.
+  """
+  disableReason: String
+  """
+  The display name of the user.
+  """
+  displayName: String!
+  """
+  The email of the user.
+  """
+  email: String!
+  """
+  Whether the user is a guest.
+  """
+  guest: Boolean!
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The name of the user.
+  """
+  name: String!
+  """
+  Whether the user is an owner.
+  """
+  owner: Boolean
+  """
+  The local timezone of the user.
+  """
+  timezone: String
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the user.
+  """
+  url: String!
+}
+
+"""
+View preferences.
+"""

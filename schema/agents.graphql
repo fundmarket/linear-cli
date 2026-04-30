@@ -1,0 +1,1034 @@
+# AgentActivity and AgentSession types (Linear coding agents)
+#
+# Types in this file:
+#   type AgentActivity
+#   type AgentActivityActionContent
+#   type AgentActivityConnection
+#   union AgentActivityContent
+#   input AgentActivityCreateInput
+#   input AgentActivityCreatePromptInput
+#   type AgentActivityEdge
+#   type AgentActivityElicitationContent
+#   type AgentActivityErrorContent
+#   type AgentActivityPayload
+#   type AgentActivityPromptContent
+#   input AgentActivityPromptCreateInputContent
+#   type AgentActivityResponseContent
+#   enum AgentActivitySignal
+#   type AgentActivityThoughtContent
+#   enum AgentActivityType
+#   type AgentActivityWebhookPayload
+#   type AgentSession
+#   type AgentSessionConnection
+#   input AgentSessionCreateInput
+#   input AgentSessionCreateOnComment
+#   input AgentSessionCreateOnIssue
+#   type AgentSessionEdge
+#   type AgentSessionEventWebhookPayload
+#   type AgentSessionExternalLink
+#   input AgentSessionExternalUrlInput
+#   type AgentSessionPayload
+#   enum AgentSessionStatus
+#   type AgentSessionToPullRequest
+#   type AgentSessionToPullRequestConnection
+#   type AgentSessionToPullRequestEdge
+#   enum AgentSessionType
+#   input AgentSessionUpdateExternalUrlInput
+#   input AgentSessionUpdateInput
+#   input AgentSessionUserStateInput
+#   type AgentSessionWebhookPayload
+
+"""
+An activity within an agent context.
+"""
+type AgentActivity implements Node {
+  """
+  The agent session this activity belongs to.
+  """
+  agentSession: AgentSession!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The content of the activity
+  """
+  content: AgentActivityContent!
+  """
+  [Internal] Metadata about user-provided contextual information for this agent activity.
+  """
+  contextualMetadata: JSON
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Whether the activity is ephemeral, and should disappear after the next agent activity.
+  """
+  ephemeral: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  An optional modifier that provides additional instructions on how the activity should be interpreted.
+  """
+  signal: AgentActivitySignal
+  """
+  Metadata about this agent activity's signal.
+  """
+  signalMetadata: JSON
+  """
+  The comment this activity is linked to.
+  """
+  sourceComment: Comment
+  """
+  Metadata about the external source that created this agent activity.
+  """
+  sourceMetadata: JSON
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who created this agent activity.
+  """
+  user: User!
+}
+
+"""
+Content for an action activity (tool call or action).
+"""
+
+"""
+Content for an action activity (tool call or action).
+"""
+type AgentActivityActionContent {
+  """
+  The action being performed.
+  """
+  action: String!
+  """
+  The parameters for the action, e.g. a file path, a keyword, etc.
+  """
+  parameter: String!
+  """
+  The result of the action in Markdown format.
+  """
+  result: String
+  """
+  [Internal] The result content as ProseMirror document.
+  """
+  resultData: JSONObject
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+type AgentActivityConnection {
+  edges: [AgentActivityEdge!]!
+  nodes: [AgentActivity!]!
+  pageInfo: PageInfo!
+}
+
+"""
+Content for different types of agent activities.
+"""
+
+"""
+Content for different types of agent activities.
+"""
+union AgentActivityContent =
+  | AgentActivityActionContent
+  | AgentActivityElicitationContent
+  | AgentActivityErrorContent
+  | AgentActivityPromptContent
+  | AgentActivityResponseContent
+  | AgentActivityThoughtContent
+
+input AgentActivityCreateInput {
+  """
+  The agent session this activity belongs to.
+  """
+  agentSessionId: String!
+  """
+  The content payload of the agent activity. This object is not strictly typed.
+  See https://linear.app/developers/agent-interaction#activity-content-payload for typing details.
+  """
+  content: JSONObject!
+  """
+  [Internal] Metadata about user-provided contextual information for this agent activity.
+  """
+  contextualMetadata: JSONObject
+  """
+  Whether the activity is ephemeral, and should disappear after the next activity. Defaults to false.
+  """
+  ephemeral: Boolean
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  An optional modifier that provides additional instructions on how the activity should be interpreted.
+  """
+  signal: AgentActivitySignal
+  """
+  Metadata about this agent activity's signal.
+  """
+  signalMetadata: JSONObject
+}
+
+"""
+[Internal] Input for creating prompt-type agent activities (created by users).
+"""
+
+"""
+[Internal] Input for creating prompt-type agent activities (created by users).
+"""
+input AgentActivityCreatePromptInput {
+  """
+  The agent session this activity belongs to.
+  """
+  agentSessionId: String!
+  """
+  The content payload of the prompt agent activity.
+  """
+  content: AgentActivityPromptCreateInputContent!
+  """
+  [Internal] Metadata about user-provided contextual information for this agent activity.
+  """
+  contextualMetadata: JSONObject
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  An optional modifier that provides additional instructions on how the activity should be interpreted.
+  """
+  signal: AgentActivitySignal
+  """
+  Metadata about this agent activity's signal.
+  """
+  signalMetadata: JSONObject
+  """
+  The comment that contains the content of this activity.
+  """
+  sourceCommentId: String
+}
+
+type AgentActivityEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: AgentActivity!
+}
+
+"""
+Content for an elicitation activity.
+"""
+
+"""
+Content for an elicitation activity.
+"""
+type AgentActivityElicitationContent {
+  """
+  The elicitation message in Markdown format.
+  """
+  body: String!
+  """
+  [Internal] The elicitation content as ProseMirror document.
+  """
+  bodyData: JSONObject!
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+"""
+Content for an error activity.
+"""
+
+"""
+Content for an error activity.
+"""
+type AgentActivityErrorContent {
+  """
+  The error message in Markdown format.
+  """
+  body: String!
+  """
+  [Internal] The error content as ProseMirror document.
+  """
+  bodyData: JSONObject!
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+"""
+Agent activity filtering options.
+"""
+
+type AgentActivityPayload {
+  """
+  The agent activity that was created or updated.
+  """
+  agentActivity: AgentActivity!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Content for a prompt activity.
+"""
+
+"""
+Content for a prompt activity.
+"""
+type AgentActivityPromptContent {
+  """
+  A message requesting additional information or action from user.
+  """
+  body: String!
+  """
+  [Internal] The prompt content as ProseMirror document.
+  """
+  bodyData: JSONObject!
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+"""
+[Internal] Input for creating prompt-type agent activities (created by users).
+"""
+
+"""
+[Internal] Input for creating prompt-type agent activities (created by users).
+"""
+input AgentActivityPromptCreateInputContent {
+  """
+  A message requesting additional information or action from user in markdown format.
+  """
+  body: String
+  """
+  [Internal] The prompt content as a ProseMirror document.
+  """
+  bodyData: JSON
+  """
+  The type of activity.
+  """
+  type: AgentActivityType! = prompt
+}
+
+"""
+Content for a response activity.
+"""
+
+"""
+Content for a response activity.
+"""
+type AgentActivityResponseContent {
+  """
+  The response content in Markdown format.
+  """
+  body: String!
+  """
+  [Internal] The response content as ProseMirror document.
+  """
+  bodyData: JSONObject!
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+"""
+A modifier that provides additional instructions on how the activity should be interpreted.
+"""
+
+"""
+A modifier that provides additional instructions on how the activity should be interpreted.
+"""
+enum AgentActivitySignal {
+  auth
+  continue
+  select
+  stop
+}
+
+"""
+Content for a thought activity.
+"""
+
+"""
+Content for a thought activity.
+"""
+type AgentActivityThoughtContent {
+  """
+  The thought content in Markdown format.
+  """
+  body: String!
+  """
+  [Internal] The thought content as ProseMirror document.
+  """
+  bodyData: JSONObject!
+  """
+  The type of activity.
+  """
+  type: AgentActivityType!
+}
+
+"""
+The type of an agent activity.
+"""
+
+"""
+The type of an agent activity.
+"""
+enum AgentActivityType {
+  action
+  elicitation
+  error
+  prompt
+  response
+  thought
+}
+
+"""
+Payload for an agent activity webhook.
+"""
+
+"""
+Payload for an agent activity webhook.
+"""
+type AgentActivityWebhookPayload {
+  """
+  The ID of the agent session that this activity belongs to.
+  """
+  agentSessionId: String!
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The content of the agent activity.
+  """
+  content: JSONObject!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  An optional modifier that provides additional instructions on how the activity should be interpreted.
+  """
+  signal: String
+  """
+  Metadata about this agent activity's signal.
+  """
+  signalMetadata: JSONObject
+  """
+  The ID of the comment this activity is linked to.
+  """
+  sourceCommentId: String
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The user who created this agent activity.
+  """
+  user: UserChildWebhookPayload!
+  """
+  The ID of the user who created this agent activity.
+  """
+  userId: String!
+}
+
+"""
+A session for agent activities and state management.
+"""
+
+"""
+A session for agent activities and state management.
+"""
+type AgentSession implements Node {
+  """
+  Activities associated with this agent session.
+  """
+  activities(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned agent activities.
+    """
+    filter: AgentActivityFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AgentActivityConnection!
+  """
+  The agent user that is associated with this agent session.
+  """
+  appUser: User!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The comment this agent session is associated with.
+  """
+  comment: Comment
+  """
+  Serialized JSON representing the contexts this session is related to, for direct chat sessions.
+  """
+  context: JSON!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The human user responsible for the agent session. Null if the session was initiated via automation or by an agent user, with no responsible human user.
+  """
+  creator: User
+  """
+  The time the agent session was dismissed.
+  """
+  dismissedAt: DateTime
+  """
+  The user who dismissed the agent session.
+  """
+  dismissedBy: User
+  """
+  The time the agent session ended.
+  """
+  endedAt: DateTime
+  """
+  The URL of an external agent-hosted page associated with this session.
+  """
+  externalLink: String @deprecated(reason: "Use externalUrls instead.")
+  """
+  External links associated with this session.
+  """
+  externalLinks: [AgentSessionExternalLink!]!
+  """
+  URLs of external resources associated with this session.
+  """
+  externalUrls: JSON! @deprecated(reason: "Use externalLinks instead.")
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue this agent session is associated with.
+  """
+  issue: Issue
+  """
+  A dynamically updated list of the agent's execution strategy.
+  """
+  plan: JSON
+  """
+  [Internal] Pull requests associated with this agent session.
+  """
+  pullRequests(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AgentSessionToPullRequestConnection!
+  """
+  The comment that this agent session was spawned from, if from a different thread.
+  """
+  sourceComment: Comment
+  """
+  Metadata about the external source that created this agent session.
+  """
+  sourceMetadata: JSON
+  """
+  The time the agent session started.
+  """
+  startedAt: DateTime
+  """
+  The current status of the agent session.
+  """
+  status: AgentSessionStatus!
+  """
+  A summary of the activities in this session.
+  """
+  summary: String
+  """
+  [DEPRECATED] The type of the agent session.
+  """
+  type: AgentSessionType @deprecated(reason: "This field is slated for removal.")
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Agent session URL.
+  """
+  url: String
+}
+
+type AgentSessionConnection {
+  edges: [AgentSessionEdge!]!
+  nodes: [AgentSession!]!
+  pageInfo: PageInfo!
+}
+
+input AgentSessionCreateInput {
+  """
+  The app user (agent) to create a session for.
+  """
+  appUserId: String!
+  """
+  [Internal] Serialized JSON representing the page contexts this session is related to. Used for direct chat sessions to provide context about the current page (e.g., Issue, Project).
+  """
+  context: JSONObject
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The issue that this session will be associated with. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+}
+
+input AgentSessionCreateOnComment {
+  """
+  The root comment that this session will be associated with.
+  """
+  commentId: String!
+  """
+  The URL of an external agent-hosted page associated with this session.
+  """
+  externalLink: String
+  """
+  URLs of external resources associated with this session.
+  """
+  externalUrls: [AgentSessionExternalUrlInput!]
+}
+
+input AgentSessionCreateOnIssue {
+  """
+  The URL of an external agent-hosted page associated with this session.
+  """
+  externalLink: String
+  """
+  URLs of external resources associated with this session.
+  """
+  externalUrls: [AgentSessionExternalUrlInput!]
+  """
+  The issue that this session will be associated with. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String!
+}
+
+type AgentSessionEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: AgentSession!
+}
+
+"""
+Payload for agent session webhook events.
+"""
+
+"""
+Payload for agent session webhook events.
+"""
+type AgentSessionEventWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The agent activity that was created.
+  """
+  agentActivity: AgentActivityWebhookPayload
+  """
+  The agent session that the event belongs to.
+  """
+  agentSession: AgentSessionWebhookPayload!
+  """
+  ID of the app user the agent session belongs to.
+  """
+  appUserId: String!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  Guidance to inform the agent's behavior, which comes from configuration at the level of the workspace, parent teams, and/or current team for this session. The nearest team-specific guidance should take highest precendence.
+  """
+  guidance: [GuidanceRuleWebhookPayload!]
+  """
+  ID of the OAuth client the app user is tied to.
+  """
+  oauthClientId: String!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The previous comments in the thread before this agent was mentioned and the session was initiated, if any. Present only for `created` events where the session was initiated by mentioning the agent in a child comment of a thread.
+  """
+  previousComments: [CommentChildWebhookPayload!]
+  """
+  A formatted prompt string containing the relevant context for the agent session, including issue details, comments, and guidance. Present only for `created` events.
+  """
+  promptContext: String
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+An external link associated with an agent session.
+"""
+
+"""
+An external link associated with an agent session.
+"""
+type AgentSessionExternalLink {
+  """
+  Label for the link.
+  """
+  label: String!
+  """
+  The URL of the external resource.
+  """
+  url: String!
+}
+
+"""
+Input for an external URL associated with an agent session.
+"""
+
+"""
+Input for an external URL associated with an agent session.
+"""
+input AgentSessionExternalUrlInput {
+  """
+  Label for the URL.
+  """
+  label: String!
+  """
+  The URL of the external resource.
+  """
+  url: String!
+}
+
+type AgentSessionPayload {
+  """
+  The agent session that was created or updated.
+  """
+  agentSession: AgentSession!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The status of an agent session.
+"""
+
+"""
+The status of an agent session.
+"""
+enum AgentSessionStatus {
+  active
+  awaitingInput
+  complete
+  error
+  pending
+  stale
+}
+
+"""
+Join table between agent sessions and pull requests.
+"""
+
+"""
+Join table between agent sessions and pull requests.
+"""
+type AgentSessionToPullRequest implements Node {
+  """
+  The agent session that the pull request is associated with.
+  """
+  agentSession: AgentSession!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The pull request that the agent session is associated with.
+  """
+  pullRequest: PullRequest!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type AgentSessionToPullRequestConnection {
+  edges: [AgentSessionToPullRequestEdge!]!
+  nodes: [AgentSessionToPullRequest!]!
+  pageInfo: PageInfo!
+}
+
+type AgentSessionToPullRequestEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: AgentSessionToPullRequest!
+}
+
+"""
+[DEPRECATED] The type of an agent session.
+"""
+
+"""
+[DEPRECATED] The type of an agent session.
+"""
+enum AgentSessionType {
+  commentThread
+}
+
+input AgentSessionUpdateExternalUrlInput {
+  """
+  URLs of external resources to be added to this session.
+  """
+  addedExternalUrls: [AgentSessionExternalUrlInput!]
+  """
+  The URL of an external agent-hosted page associated with this session.
+  """
+  externalLink: String
+  """
+  URLs of external resources associated with this session. Replaces existing URLs.
+  """
+  externalUrls: [AgentSessionExternalUrlInput!]
+  """
+  URLs to be removed from this session.
+  """
+  removedExternalUrls: [String!]
+}
+
+input AgentSessionUpdateInput {
+  """
+  URLs of external resources to be added to this session. Only updatable by the OAuth application that owns the session.
+  """
+  addedExternalUrls: [AgentSessionExternalUrlInput!]
+  """
+  [Internal] The time the agent session was dismissed. Only updatable by internal clients.
+  """
+  dismissedAt: DateTime
+  """
+  The URL of an external agent-hosted page associated with this session. Only updatable by the OAuth application that owns the session.
+  """
+  externalLink: String
+  """
+  URLs of external resources associated with this session. Replaces existing URLs. Only updatable by the OAuth application that owns the session. If supplied, addedExternalUrls and removedExternalUrls are ignored.
+  """
+  externalUrls: [AgentSessionExternalUrlInput!]
+  """
+  A dynamically updated list of the agent's execution strategy. Only updatable by the OAuth application that owns the session.
+  """
+  plan: JSONObject
+  """
+  URLs to be removed from this session. Only updatable by the OAuth application that owns the session.
+  """
+  removedExternalUrls: [String!]
+  """
+  [Internal] User-specific state for the agent session. Only updatable by internal clients.
+  """
+  userState: [AgentSessionUserStateInput!]
+}
+
+input AgentSessionUserStateInput {
+  """
+  The time at which the user most recently viewed the session.
+  """
+  lastReadAt: DateTime
+  """
+  The ID of the user this state belongs to.
+  """
+  userId: String!
+}
+
+"""
+Payload for an agent session webhook.
+"""
+
+"""
+Payload for an agent session webhook.
+"""
+type AgentSessionWebhookPayload {
+  """
+  The ID of the agent that the agent session belongs to.
+  """
+  appUserId: String!
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The root comment of the thread this agent session is attached to.
+  """
+  comment: CommentChildWebhookPayload
+  """
+  The ID of the root comment of the thread this agent session is attached to.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The human user responsible for the agent session. Unset if the session was initiated via automation or by an agent user, with no responsible human user.
+  """
+  creator: UserChildWebhookPayload
+  """
+  The ID of the human user responsible for the agent session. Unset if the session was initiated via automation or by an agent user, with no responsible human user.
+  """
+  creatorId: String
+  """
+  The time the agent session ended.
+  """
+  endedAt: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this agent session is associated with.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload
+  """
+  The ID of the issue this agent session is associated with.
+  """
+  issueId: String
+  """
+  The ID of the organization that the agent session belongs to.
+  """
+  organizationId: String!
+  """
+  The ID of the comment that this agent session was spawned from, if from a different thread.
+  """
+  sourceCommentId: String
+  """
+  Metadata about the external source that created this agent session.
+  """
+  sourceMetadata: JSONObject
+  """
+  The time the agent session started working.
+  """
+  startedAt: String
+  """
+  The current status of the agent session.
+  """
+  status: String!
+  """
+  A summary of the activities in this session.
+  """
+  summary: String
+  """
+  The type of the agent session.
+  """
+  type: String!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the agent session.
+  """
+  url: String
+}
+
+"""
+[Internal] A conversation between a user and an LLM.
+"""

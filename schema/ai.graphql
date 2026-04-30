@@ -1,0 +1,1409 @@
+# AiConversation and AiPrompt types (Linear AI features)
+#
+# Types in this file:
+#   type AiConversation
+#   interface AiConversationBasePart
+#   interface AiConversationBaseToolCall
+#   interface AiConversationBaseWidget
+#   type AiConversationCodeIntelligenceToolCall
+#   type AiConversationCodeIntelligenceToolCallArgs
+#   type AiConversationCreateEntityToolCall
+#   type AiConversationCreateEntityToolCallArgs
+#   type AiConversationDeleteEntityToolCall
+#   type AiConversationDeleteEntityToolCallArgs
+#   type AiConversationEntityCardWidget
+#   type AiConversationEntityCardWidgetArgs
+#   enum AiConversationEntityCardWidgetArgsAction
+#   enum AiConversationEntityCardWidgetArgsType
+#   type AiConversationEntityListWidget
+#   type AiConversationEntityListWidgetArgs
+#   enum AiConversationEntityListWidgetArgsAction
+#   type AiConversationEntityListWidgetArgsEntities
+#   enum AiConversationEntityListWidgetArgsEntitiesType
+#   type AiConversationGetMicrosoftTeamsConversationHistoryToolCall
+#   type AiConversationGetPullRequestDiffToolCall
+#   type AiConversationGetPullRequestDiffToolCallArgs
+#   type AiConversationGetPullRequestFileToolCall
+#   type AiConversationGetPullRequestFileToolCallArgs
+#   type AiConversationGetSlackConversationHistoryToolCall
+#   enum AiConversationInitialSource
+#   type AiConversationInvokeMcpToolToolCall
+#   type AiConversationInvokeMcpToolToolCallArgs
+#   type AiConversationInvokeMcpToolToolCallArgsServer
+#   type AiConversationInvokeMcpToolToolCallArgsTool
+#   type AiConversationNavigateToPageToolCall
+#   type AiConversationNavigateToPageToolCallArgs
+#   type AiConversationNavigateToPageToolCallResult
+#   union AiConversationPart
+#   type AiConversationPartMetadata
+#   enum AiConversationPartPhase
+#   enum AiConversationPartType
+#   type AiConversationPromptPart
+#   type AiConversationQueryActivityToolCall
+#   type AiConversationQueryActivityToolCallArgs
+#   type AiConversationQueryUpdatesToolCall
+#   type AiConversationQueryUpdatesToolCallArgs
+#   enum AiConversationQueryUpdatesToolCallArgsUpdateType
+#   type AiConversationQueryViewToolCall
+#   type AiConversationQueryViewToolCallArgs
+#   enum AiConversationQueryViewToolCallArgsMode
+#   type AiConversationQueryViewToolCallArgsView
+#   type AiConversationReasoningPart
+#   type AiConversationResearchToolCall
+#   type AiConversationResearchToolCallArgs
+#   type AiConversationResearchToolCallResult
+#   type AiConversationRestoreEntityToolCall
+#   type AiConversationRestoreEntityToolCallArgs
+#   type AiConversationRetrieveEntitiesToolCall
+#   type AiConversationRetrieveEntitiesToolCallArgs
+#   type AiConversationSearchDocumentationToolCall
+#   type AiConversationSearchEntitiesToolCall
+#   type AiConversationSearchEntitiesToolCallArgs
+#   type AiConversationSearchEntitiesToolCallResult
+#   type AiConversationSearchEntitiesToolCallResultEntities
+#   enum AiConversationStatus
+#   type AiConversationSuggestValuesToolCall
+#   type AiConversationSuggestValuesToolCallArgs
+#   type AiConversationTextPart
+#   enum AiConversationTool
+#   union AiConversationToolCall
+#   type AiConversationToolCallPart
+#   type AiConversationToolDisplayInfo
+#   type AiConversationTranscribeMediaToolCall
+#   type AiConversationTranscribeVideoToolCall
+#   type AiConversationUpdateEntityToolCall
+#   type AiConversationUpdateEntityToolCallArgs
+#   type AiConversationWebSearchToolCall
+#   type AiConversationWebSearchToolCallArgs
+#   union AiConversationWidget
+#   type AiConversationWidgetDisplayInfo
+#   enum AiConversationWidgetName
+#   type AiConversationWidgetPart
+#   type AiPromptProgress
+#   type AiPromptProgressConnection
+#   type AiPromptProgressEdge
+#   enum AiPromptProgressStatus
+#   type AiPromptRules
+#   enum AiPromptType
+
+"""
+[Internal] A conversation between a user and an LLM.
+"""
+type AiConversation implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Serialized JSON representing the contexts this conversation is related to.
+  """
+  context: JSONObject!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  [Internal] The log ID of the AI response.
+  """
+  evalLogId: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initial source of the conversation.
+  """
+  initialSource: AiConversationInitialSource!
+  """
+  The iteration ID of the conversation in agentic workflow.
+  """
+  iterationId: String
+  """
+  The parts of the conversation.
+  """
+  parts: [AiConversationPart!]
+  """
+  The time at when the user marked the conversation as read. Null, if the user hasn't read the conversation.
+  """
+  readAt: DateTime
+  """
+  The status of the conversation.
+  """
+  status: AiConversationStatus!
+  """
+  A summary of the conversation.
+  """
+  summary: String
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who the conversation belongs to.
+  """
+  user: User
+  """
+  [Internal] The workflow definition that created this conversation.
+  """
+  workflowDefinition: WorkflowDefinition
+}
+
+"""
+A base part in an AI conversation.
+"""
+
+"""
+A base part in an AI conversation.
+"""
+interface AiConversationBasePart {
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+}
+
+interface AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+interface AiConversationBaseWidget {
+  """
+  Display information for the widget, including ProseMirror and Markdown representations.
+  """
+  displayInfo: AiConversationWidgetDisplayInfo
+  """
+  The name of the widget.
+  """
+  name: AiConversationWidgetName!
+  """
+  The arguments of the widget.
+  """
+  rawArgs: JSON
+}
+
+type AiConversationCodeIntelligenceToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationCodeIntelligenceToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationCodeIntelligenceToolCallArgs {
+  question: String!
+}
+
+type AiConversationCreateEntityToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationCreateEntityToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationCreateEntityToolCallArgs {
+  count: Float
+  type: String!
+}
+
+type AiConversationDeleteEntityToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationDeleteEntityToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationDeleteEntityToolCallArgs {
+  entity: AiConversationSearchEntitiesToolCallResultEntities!
+}
+
+type AiConversationEntityCardWidget implements AiConversationBaseWidget {
+  """
+  The arguments to the widget.
+  """
+  args: AiConversationEntityCardWidgetArgs
+  """
+  Display information for the widget, including ProseMirror and Markdown representations.
+  """
+  displayInfo: AiConversationWidgetDisplayInfo
+  """
+  The name of the widget.
+  """
+  name: AiConversationWidgetName!
+  """
+  The arguments of the widget.
+  """
+  rawArgs: JSON
+}
+
+type AiConversationEntityCardWidgetArgs {
+  """
+  The action performed on the entity (leave empty if just found)
+  """
+  action: AiConversationEntityCardWidgetArgsAction
+  """
+  The UUID of the entity to display
+  """
+  id: String!
+  """
+  @deprecated Optional note to display about the entity
+  """
+  note: String @deprecated(reason: "Optional note to display about the entity")
+  """
+  [Internal] The entity type
+  """
+  type: AiConversationEntityCardWidgetArgsType!
+}
+
+"""
+The action performed on the entity (leave empty if just found)
+"""
+
+"""
+The action performed on the entity (leave empty if just found)
+"""
+enum AiConversationEntityCardWidgetArgsAction {
+  created
+  updated
+}
+
+"""
+[Internal] The entity type
+"""
+
+"""
+[Internal] The entity type
+"""
+enum AiConversationEntityCardWidgetArgsType {
+  AiPrompt
+  CustomView
+  Customer
+  CustomerNeed
+  Document
+  Initiative
+  InitiativeUpdate
+  Issue
+  Project
+  ProjectUpdate
+  PullRequest
+  Release
+  ReleasePipeline
+  Team
+  Template
+}
+
+type AiConversationEntityListWidget implements AiConversationBaseWidget {
+  """
+  The arguments to the widget.
+  """
+  args: AiConversationEntityListWidgetArgs
+  """
+  Display information for the widget, including ProseMirror and Markdown representations.
+  """
+  displayInfo: AiConversationWidgetDisplayInfo
+  """
+  The name of the widget.
+  """
+  name: AiConversationWidgetName!
+  """
+  The arguments of the widget.
+  """
+  rawArgs: JSON
+}
+
+type AiConversationEntityListWidgetArgs {
+  """
+  The action performed on the entities (leave empty if just found)
+  """
+  action: AiConversationEntityListWidgetArgsAction
+  """
+  Total number of entities in the list
+  """
+  count: Float
+  entities: [AiConversationEntityListWidgetArgsEntities!]!
+}
+
+"""
+The action performed on the entities (leave empty if just found)
+"""
+
+"""
+The action performed on the entities (leave empty if just found)
+"""
+enum AiConversationEntityListWidgetArgsAction {
+  created
+  updated
+}
+
+type AiConversationEntityListWidgetArgsEntities {
+  """
+  Entity UUID
+  """
+  id: String!
+  """
+  @deprecated Optional note to display about the entity
+  """
+  note: String @deprecated(reason: "Optional note to display about the entity")
+  """
+  [Internal] The entity type
+  """
+  type: AiConversationEntityListWidgetArgsEntitiesType!
+}
+
+"""
+[Internal] The entity type
+"""
+
+"""
+[Internal] The entity type
+"""
+enum AiConversationEntityListWidgetArgsEntitiesType {
+  AiPrompt
+  CustomView
+  Customer
+  CustomerNeed
+  Document
+  Initiative
+  InitiativeUpdate
+  Issue
+  Project
+  ProjectUpdate
+  PullRequest
+  Release
+  ReleasePipeline
+  Team
+  Template
+}
+
+type AiConversationGetMicrosoftTeamsConversationHistoryToolCall implements AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationGetPullRequestDiffToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationGetPullRequestDiffToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationGetPullRequestDiffToolCallArgs {
+  entity: AiConversationSearchEntitiesToolCallResultEntities!
+}
+
+type AiConversationGetPullRequestFileToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationGetPullRequestFileToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationGetPullRequestFileToolCallArgs {
+  entity: AiConversationSearchEntitiesToolCallResultEntities!
+  path: String!
+}
+
+type AiConversationGetSlackConversationHistoryToolCall implements AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+"""
+The initial source of an AI conversation.
+"""
+
+"""
+The initial source of an AI conversation.
+"""
+enum AiConversationInitialSource {
+  comment
+  directChat
+  microsoftTeams
+  pullRequestComment
+  slack
+  workflow
+}
+
+type AiConversationInvokeMcpToolToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationInvokeMcpToolToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationInvokeMcpToolToolCallArgs {
+  server: AiConversationInvokeMcpToolToolCallArgsServer!
+  tool: AiConversationInvokeMcpToolToolCallArgsTool!
+}
+
+type AiConversationInvokeMcpToolToolCallArgsServer {
+  integrationId: String!
+  name: String!
+  title: String
+}
+
+type AiConversationInvokeMcpToolToolCallArgsTool {
+  name: String!
+  title: String
+}
+
+type AiConversationNavigateToPageToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationNavigateToPageToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+  """
+  The result of the tool call.
+  """
+  result: AiConversationNavigateToPageToolCallResult
+}
+
+type AiConversationNavigateToPageToolCallArgs {
+  entityType: String
+  identifier: String
+}
+
+type AiConversationNavigateToPageToolCallResult {
+  newTab: Boolean
+  url: String!
+}
+
+"""
+A part in an AI conversation.
+"""
+
+"""
+A part in an AI conversation.
+"""
+union AiConversationPart =
+  | AiConversationPromptPart
+  | AiConversationReasoningPart
+  | AiConversationTextPart
+  | AiConversationToolCallPart
+  | AiConversationWidgetPart
+
+"""
+Metadata about a part in an AI conversation.
+"""
+
+"""
+Metadata about a part in an AI conversation.
+"""
+type AiConversationPartMetadata {
+  """
+  The ended timestamp of the part.
+  """
+  endedAt: String
+  """
+  The eval log ID of the part.
+  """
+  evalLogId: String
+  """
+  AI feedback state for this part.
+  """
+  feedback: JSONObject
+  """
+  The phase during which the part was generated.
+  """
+  phase: AiConversationPartPhase
+  """
+  The started timestamp of the part.
+  """
+  startedAt: String
+  """
+  The turn ID of the part.
+  """
+  turnId: String!
+}
+
+"""
+The phase during which a conversation part was generated.
+"""
+
+"""
+The phase during which a conversation part was generated.
+"""
+enum AiConversationPartPhase {
+  answer
+  commentary
+}
+
+"""
+The type of a part in an AI conversation.
+"""
+
+"""
+The type of a part in an AI conversation.
+"""
+enum AiConversationPartType {
+  prompt
+  reasoning
+  text
+  toolCall
+  widget
+  widgetPlaceholder
+}
+
+"""
+A prompt part in an AI conversation.
+"""
+
+"""
+A prompt part in an AI conversation.
+"""
+type AiConversationPromptPart implements AiConversationBasePart {
+  """
+  The Markdown body of the prompt part.
+  """
+  body: String!
+  """
+  The data of the prompt part.
+  """
+  bodyData: JSONObject!
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+  """
+  The user who created the prompt part.
+  """
+  user: User
+}
+
+type AiConversationQueryActivityToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationQueryActivityToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationQueryActivityToolCallArgs {
+  entities: [AiConversationSearchEntitiesToolCallResultEntities!]
+}
+
+type AiConversationQueryUpdatesToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationQueryUpdatesToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationQueryUpdatesToolCallArgs {
+  entity: AiConversationSearchEntitiesToolCallResultEntities
+  updateType: AiConversationQueryUpdatesToolCallArgsUpdateType!
+}
+
+enum AiConversationQueryUpdatesToolCallArgsUpdateType {
+  InitiativeUpdate
+  ProjectUpdate
+}
+
+type AiConversationQueryViewToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationQueryViewToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationQueryViewToolCallArgs {
+  filter: String
+  mode: AiConversationQueryViewToolCallArgsMode!
+  view: AiConversationQueryViewToolCallArgsView!
+}
+
+enum AiConversationQueryViewToolCallArgsMode {
+  insight
+  list
+}
+
+type AiConversationQueryViewToolCallArgsView {
+  group: AiConversationSearchEntitiesToolCallResultEntities
+  predefinedView: String
+  type: String!
+}
+
+"""
+A reasoning part in an AI conversation.
+"""
+
+"""
+A reasoning part in an AI conversation.
+"""
+type AiConversationReasoningPart implements AiConversationBasePart {
+  """
+  The Markdown body of the reasoning part.
+  """
+  body: String!
+  """
+  The data of the reasoning part.
+  """
+  bodyData: JSONObject!
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The title of the reasoning part.
+  """
+  title: String
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+}
+
+type AiConversationResearchToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationResearchToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+  """
+  The result of the tool call.
+  """
+  result: AiConversationResearchToolCallResult
+}
+
+type AiConversationResearchToolCallArgs {
+  context: String!
+  query: String!
+  subjects: [AiConversationSearchEntitiesToolCallResultEntities!]
+}
+
+type AiConversationResearchToolCallResult {
+  progressId: String
+}
+
+type AiConversationRestoreEntityToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationRestoreEntityToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationRestoreEntityToolCallArgs {
+  entity: AiConversationSearchEntitiesToolCallResultEntities!
+}
+
+type AiConversationRetrieveEntitiesToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationRetrieveEntitiesToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationRetrieveEntitiesToolCallArgs {
+  entities: [AiConversationSearchEntitiesToolCallResultEntities!]!
+}
+
+type AiConversationSearchDocumentationToolCall implements AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationSearchEntitiesToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationSearchEntitiesToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+  """
+  The result of the tool call.
+  """
+  result: AiConversationSearchEntitiesToolCallResult
+}
+
+type AiConversationSearchEntitiesToolCallArgs {
+  queries: [String!]!
+  type: String
+}
+
+type AiConversationSearchEntitiesToolCallResult {
+  entities: [AiConversationSearchEntitiesToolCallResultEntities!]!
+}
+
+type AiConversationSearchEntitiesToolCallResultEntities {
+  id: String!
+  type: String!
+}
+
+"""
+The status of an AI conversation.
+"""
+
+"""
+The status of an AI conversation.
+"""
+enum AiConversationStatus {
+  active
+  awaitingInput
+  complete
+  error
+  pending
+}
+
+type AiConversationSuggestValuesToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationSuggestValuesToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationSuggestValuesToolCallArgs {
+  field: String!
+  query: String
+}
+
+"""
+A text part in an AI conversation.
+"""
+
+"""
+A text part in an AI conversation.
+"""
+type AiConversationTextPart implements AiConversationBasePart {
+  """
+  The Markdown body of the text part.
+  """
+  body: String!
+  """
+  The data of the text part.
+  """
+  bodyData: JSONObject!
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+}
+
+"""
+The name of a tool that was called in an AI conversation.
+"""
+
+"""
+The name of a tool that was called in an AI conversation.
+"""
+enum AiConversationTool {
+  CodeIntelligence
+  CreateEntity
+  DeleteEntity
+  GetMicrosoftTeamsConversationHistory
+  GetPullRequestDiff
+  GetPullRequestFile
+  GetSlackConversationHistory
+  InvokeMcpTool
+  NavigateToPage
+  QueryActivity
+  QueryUpdates
+  QueryView
+  Research
+  RestoreEntity
+  RetrieveEntities
+  SearchDocumentation
+  SearchEntities
+  SuggestValues
+  TranscribeMedia
+  TranscribeVideo
+  UpdateEntity
+  WebSearch
+}
+
+"""
+The tool call.
+"""
+
+"""
+The tool call.
+"""
+union AiConversationToolCall =
+  | AiConversationCodeIntelligenceToolCall
+  | AiConversationCreateEntityToolCall
+  | AiConversationDeleteEntityToolCall
+  | AiConversationGetMicrosoftTeamsConversationHistoryToolCall
+  | AiConversationGetPullRequestDiffToolCall
+  | AiConversationGetPullRequestFileToolCall
+  | AiConversationGetSlackConversationHistoryToolCall
+  | AiConversationInvokeMcpToolToolCall
+  | AiConversationNavigateToPageToolCall
+  | AiConversationQueryActivityToolCall
+  | AiConversationQueryUpdatesToolCall
+  | AiConversationQueryViewToolCall
+  | AiConversationResearchToolCall
+  | AiConversationRestoreEntityToolCall
+  | AiConversationRetrieveEntitiesToolCall
+  | AiConversationSearchDocumentationToolCall
+  | AiConversationSearchEntitiesToolCall
+  | AiConversationSuggestValuesToolCall
+  | AiConversationTranscribeMediaToolCall
+  | AiConversationTranscribeVideoToolCall
+  | AiConversationUpdateEntityToolCall
+  | AiConversationWebSearchToolCall
+
+"""
+A tool call part in an AI conversation.
+"""
+
+"""
+A tool call part in an AI conversation.
+"""
+type AiConversationToolCallPart implements AiConversationBasePart {
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The tool call part.
+  """
+  toolCall: AiConversationToolCall!
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+}
+
+type AiConversationToolDisplayInfo {
+  activeLabel: String!
+  detail: String
+  icon: String!
+  inactiveLabel: String!
+  result: String
+}
+
+type AiConversationTranscribeMediaToolCall implements AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationTranscribeVideoToolCall implements AiConversationBaseToolCall {
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationUpdateEntityToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationUpdateEntityToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationUpdateEntityToolCallArgs {
+  entities: [AiConversationSearchEntitiesToolCallResultEntities!]
+  entity: AiConversationSearchEntitiesToolCallResultEntities
+}
+
+type AiConversationWebSearchToolCall implements AiConversationBaseToolCall {
+  """
+  The arguments to the tool call.
+  """
+  args: AiConversationWebSearchToolCallArgs
+  displayInfo: AiConversationToolDisplayInfo!
+  """
+  The name of the tool that was called.
+  """
+  name: AiConversationTool!
+  """
+  The arguments of the tool call.
+  """
+  rawArgs: JSON
+  """
+  The result of the tool call.
+  """
+  rawResult: JSON
+}
+
+type AiConversationWebSearchToolCallArgs {
+  query: String
+  url: String
+}
+
+"""
+The widget.
+"""
+
+"""
+The widget.
+"""
+union AiConversationWidget = AiConversationEntityCardWidget | AiConversationEntityListWidget
+
+type AiConversationWidgetDisplayInfo {
+  """
+  The Markdown representation of the widget content.
+  """
+  body: String!
+  """
+  The ProseMirror data representation of the widget content.
+  """
+  bodyData: JSONObject!
+}
+
+"""
+The name of a widget in an AI conversation.
+"""
+
+"""
+The name of a widget in an AI conversation.
+"""
+enum AiConversationWidgetName {
+  EntityCard
+  EntityList
+}
+
+"""
+A widget part in an AI conversation.
+"""
+
+"""
+A widget part in an AI conversation.
+"""
+type AiConversationWidgetPart implements AiConversationBasePart {
+  """
+  The ID of the part.
+  """
+  id: String!
+  """
+  The metadata of the part.
+  """
+  metadata: AiConversationPartMetadata!
+  """
+  The type of the part.
+  """
+  type: AiConversationPartType!
+  """
+  The widget.
+  """
+  widget: AiConversationWidget!
+}
+
+"""
+[Internal] A prompt workflow progress.
+"""
+
+"""
+[Internal] A prompt workflow progress.
+"""
+type AiPromptProgress implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] The log ID for the prompt workflow, if available.
+  """
+  logId: String
+  """
+  [Internal] The metadata for the prompt workflow.
+  """
+  metadata: JSONObject!
+  """
+  [Internal] The status of the prompt workflow.
+  """
+  status: AiPromptProgressStatus!
+  """
+  [Internal] The type of AI prompt workflow.
+  """
+  type: AiPromptType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type AiPromptProgressConnection {
+  edges: [AiPromptProgressEdge!]!
+  nodes: [AiPromptProgress!]!
+  pageInfo: PageInfo!
+}
+
+type AiPromptProgressEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: AiPromptProgress!
+}
+
+"""
+[Internal] AI prompt progress filtering options.
+"""
+
+"""
+[Internal] The status of a prompt workflow.
+"""
+enum AiPromptProgressStatus {
+  canceled
+  created
+  failed
+  finished
+  inProgress
+}
+
+"""
+[Internal] Comparator for the AI prompt workflow status.
+"""
+
+"""
+AI prompt rules for a team.
+"""
+type AiPromptRules implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the AI prompt rules.
+  """
+  updatedBy: User
+}
+
+"""
+The type of AI prompt workflow.
+"""
+
+"""
+The type of AI prompt workflow.
+"""
+enum AiPromptType {
+  agentGuidance
+  aiConversation
+  codeIntelligence
+  gongIssueIntake
+  initiativeUpdates
+  intercomIssueIntake
+  internalResearch
+  microsoftTeamsIssueIntake
+  productIntelligence
+  projectUpdates
+  slackIssueIntake
+  triageAgent
+  zendeskIssueIntake
+}
+
+"""
+[Internal] Comparator for the AI prompt workflow type.
+"""

@@ -1,0 +1,402 @@
+use crate::error::Error;
+use crate::error::GraphQlError;
+use crate::pagination::Connection;
+use crate::queries::comment::COMMENT_CREATE_MUTATION;
+use crate::queries::comment::CommentCreateInput;
+use crate::queries::comment::CommentCreateResponse;
+use crate::queries::comment::CommentCreateVariables;
+use crate::queries::comment::ISSUE_COMMENTS_QUERY;
+use crate::queries::comment::IssueCommentsResponse;
+use crate::queries::comment::IssueCommentsVariables;
+use crate::queries::cycle::CYCLE_QUERY;
+use crate::queries::cycle::CYCLES_QUERY;
+use crate::queries::cycle::CycleResponse;
+use crate::queries::cycle::CyclesResponse;
+use crate::queries::cycle::CyclesVariables;
+use crate::queries::issue::ISSUE_CREATE_MUTATION;
+use crate::queries::issue::ISSUE_QUERY;
+use crate::queries::issue::ISSUE_UPDATE_MUTATION;
+use crate::queries::issue::ISSUE_WITH_TEAM_STATES_QUERY;
+use crate::queries::issue::ISSUES_QUERY;
+use crate::queries::issue::IdVariable;
+use crate::queries::issue::IdVariable as TemplateIdVariable;
+use crate::queries::issue::IssueCreatePayloadResponse;
+use crate::queries::issue::IssueCreateVariables;
+use crate::queries::issue::IssueResponse;
+use crate::queries::issue::IssueUpdatePayloadResponse;
+use crate::queries::issue::IssueUpdateVariables;
+use crate::queries::issue::IssueWithTeamStatesResponse;
+use crate::queries::issue::IssuesResponse;
+use crate::queries::issue::IssuesVariables;
+use crate::queries::issue::SEARCH_ISSUES_QUERY;
+use crate::queries::issue::SearchIssuesResponse;
+use crate::queries::issue::SearchIssuesVariables;
+use crate::queries::label::LABELS_QUERY;
+use crate::queries::label::LabelsResponse;
+use crate::queries::label::LabelsVariables;
+use crate::queries::project::PROJECT_QUERY;
+use crate::queries::project::PROJECTS_QUERY;
+use crate::queries::project::ProjectResponse;
+use crate::queries::project::ProjectsResponse;
+use crate::queries::project::ProjectsVariables;
+use crate::queries::team::TEAM_QUERY;
+use crate::queries::team::TEAMS_QUERY;
+use crate::queries::team::TeamResponse;
+use crate::queries::team::TeamsResponse;
+use crate::queries::template::TEAM_TEMPLATES_QUERY;
+use crate::queries::template::TEMPLATE_CREATE_MUTATION;
+use crate::queries::template::TEMPLATE_DELETE_MUTATION;
+use crate::queries::template::TEMPLATE_QUERY;
+use crate::queries::template::TEMPLATE_UPDATE_MUTATION;
+use crate::queries::template::TEMPLATES_QUERY;
+use crate::queries::template::TeamTemplatesResponse;
+use crate::queries::template::TemplateCreateResponse;
+use crate::queries::template::TemplateCreateVariables;
+use crate::queries::template::TemplateDeleteResponse;
+use crate::queries::template::TemplateResponse;
+use crate::queries::template::TemplateUpdateResponse;
+use crate::queries::template::TemplateUpdateVariables;
+use crate::queries::template::TemplatesResponse;
+use crate::queries::template::TemplatesVariables;
+use crate::queries::viewer::VIEWER_QUERY;
+use crate::queries::viewer::ViewerResponse;
+use crate::types::Comment;
+use crate::types::Cycle;
+use crate::types::Issue;
+use crate::types::IssueCreateInput;
+use crate::types::IssueLabel;
+use crate::types::IssueTemplate;
+use crate::types::IssueUpdateInput;
+use crate::types::Project;
+use crate::types::Team;
+use crate::types::TemplateCreateInput;
+use crate::types::TemplateUpdateInput;
+use crate::types::User;
+use crate::types::WorkflowState;
+use reqwest::header::AUTHORIZATION;
+use reqwest::header::CONTENT_TYPE;
+use reqwest::header::HeaderMap;
+use reqwest::header::HeaderValue;
+use serde::Deserialize;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+
+const API_URL: &str = "https://api.linear.app/graphql";
+
+#[derive(Debug, Serialize)]
+struct GraphQlRequest<V> {
+    query: String,
+    variables: V,
+}
+
+#[derive(Debug, Deserialize)]
+struct GraphQlResponse<T> {
+    data: Option<T>,
+    errors: Option<Vec<GraphQlError>>,
+}
+
+pub struct LinearClient {
+    http: reqwest::Client,
+}
+
+impl LinearClient {
+    pub fn new(api_key: &str) -> Self {
+        let mut headers = HeaderMap::new();
+        headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+        headers.insert(
+            AUTHORIZATION,
+            HeaderValue::from_str(api_key).expect("API key contains invalid header characters"),
+        );
+
+        let http = reqwest::Client::builder()
+            .default_headers(headers)
+            .build()
+            .expect("failed to build HTTP client");
+
+        Self { http }
+    }
+
+    pub async fn execute<V: Serialize, R: DeserializeOwned>(
+        &self,
+        query: &str,
+        variables: V,
+    ) -> Result<R, Error> {
+        let request = GraphQlRequest {
+            query: query.to_owned(),
+            variables,
+        };
+
+        let response = self.http.post(API_URL).json(&request).send().await?;
+        let body = response.bytes().await?;
+        let graphql: GraphQlResponse<R> = serde_json::from_slice(&body)?;
+
+        if let Some(errors) = graphql.errors
+            && !errors.is_empty()
+        {
+            return Err(Error::GraphQl(errors));
+        }
+
+        graphql.data.ok_or(Error::NoData)
+    }
+
+    pub async fn viewer(&self) -> Result<User, Error> {
+        let response: ViewerResponse = self.execute(VIEWER_QUERY, serde_json::Value::Null).await?;
+        Ok(response.viewer)
+    }
+
+    pub async fn issue(&self, id: &str) -> Result<Issue, Error> {
+        let response: IssueResponse = self
+            .execute(ISSUE_QUERY, IdVariable { id: id.to_owned() })
+            .await?;
+        Ok(response.issue)
+    }
+
+    pub async fn issues(
+        &self,
+        filter: Option<serde_json::Value>,
+        first: Option<i32>,
+        after: Option<String>,
+    ) -> Result<Connection<Issue>, Error> {
+        let response: IssuesResponse = self
+            .execute(
+                ISSUES_QUERY,
+                IssuesVariables {
+                    filter,
+                    first,
+                    after,
+                },
+            )
+            .await?;
+        Ok(response.issues)
+    }
+
+    pub async fn search_issues(
+        &self,
+        term: &str,
+        first: Option<i32>,
+    ) -> Result<Connection<Issue>, Error> {
+        let response: SearchIssuesResponse = self
+            .execute(
+                SEARCH_ISSUES_QUERY,
+                SearchIssuesVariables {
+                    term: term.to_owned(),
+                    first,
+                    after: None,
+                },
+            )
+            .await?;
+        Ok(response.search_issues)
+    }
+
+    pub async fn create_issue(&self, input: IssueCreateInput) -> Result<Issue, Error> {
+        let response: IssueCreatePayloadResponse = self
+            .execute(ISSUE_CREATE_MUTATION, IssueCreateVariables { input })
+            .await?;
+        Ok(response.issue_create.issue)
+    }
+
+    pub async fn update_issue(&self, id: &str, input: IssueUpdateInput) -> Result<Issue, Error> {
+        let response: IssueUpdatePayloadResponse = self
+            .execute(
+                ISSUE_UPDATE_MUTATION,
+                IssueUpdateVariables {
+                    id: id.to_owned(),
+                    input,
+                },
+            )
+            .await?;
+        Ok(response.issue_update.issue)
+    }
+
+    pub async fn issue_team_states(&self, id: &str) -> Result<Vec<WorkflowState>, Error> {
+        let response: IssueWithTeamStatesResponse = self
+            .execute(
+                ISSUE_WITH_TEAM_STATES_QUERY,
+                IdVariable { id: id.to_owned() },
+            )
+            .await?;
+        Ok(response.issue.team.states.nodes)
+    }
+
+    // ── Teams ───────────────────────────────────────────────────────────
+
+    pub async fn team(&self, id: &str) -> Result<Team, Error> {
+        let response: TeamResponse = self
+            .execute(TEAM_QUERY, IdVariable { id: id.to_owned() })
+            .await?;
+        Ok(response.team)
+    }
+
+    pub async fn teams(&self, first: Option<i32>) -> Result<Connection<Team>, Error> {
+        #[derive(Serialize)]
+        struct Vars {
+            #[serde(skip_serializing_if = "Option::is_none")]
+            first: Option<i32>,
+        }
+        let response: TeamsResponse = self.execute(TEAMS_QUERY, Vars { first }).await?;
+        Ok(response.teams)
+    }
+
+    // ── Labels ──────────────────────────────────────────────────────────
+
+    pub async fn labels(
+        &self,
+        filter: Option<serde_json::Value>,
+        first: Option<i32>,
+    ) -> Result<Connection<IssueLabel>, Error> {
+        let response: LabelsResponse = self
+            .execute(LABELS_QUERY, LabelsVariables { filter, first })
+            .await?;
+        Ok(response.issue_labels)
+    }
+
+    // ── Projects ────────────────────────────────────────────────────────
+
+    pub async fn project(&self, id: &str) -> Result<Project, Error> {
+        let response: ProjectResponse = self
+            .execute(PROJECT_QUERY, IdVariable { id: id.to_owned() })
+            .await?;
+        Ok(response.project)
+    }
+
+    pub async fn projects(
+        &self,
+        filter: Option<serde_json::Value>,
+        first: Option<i32>,
+    ) -> Result<Connection<Project>, Error> {
+        let response: ProjectsResponse = self
+            .execute(PROJECTS_QUERY, ProjectsVariables { filter, first })
+            .await?;
+        Ok(response.projects)
+    }
+
+    // ── Cycles ──────────────────────────────────────────────────────────
+
+    pub async fn cycle(&self, id: &str) -> Result<Cycle, Error> {
+        let response: CycleResponse = self
+            .execute(CYCLE_QUERY, IdVariable { id: id.to_owned() })
+            .await?;
+        Ok(response.cycle)
+    }
+
+    pub async fn cycles(
+        &self,
+        filter: Option<serde_json::Value>,
+        first: Option<i32>,
+    ) -> Result<Connection<Cycle>, Error> {
+        let response: CyclesResponse = self
+            .execute(CYCLES_QUERY, CyclesVariables { filter, first })
+            .await?;
+        Ok(response.cycles)
+    }
+
+    // ── Comments ────────────────────────────────────────────────────────
+
+    pub async fn issue_comments(
+        &self,
+        issue_id: &str,
+        first: Option<i32>,
+    ) -> Result<Connection<Comment>, Error> {
+        let response: IssueCommentsResponse = self
+            .execute(
+                ISSUE_COMMENTS_QUERY,
+                IssueCommentsVariables {
+                    id: issue_id.to_owned(),
+                    first,
+                },
+            )
+            .await?;
+        Ok(response.issue.comments)
+    }
+
+    pub async fn create_comment(&self, issue_id: &str, body: &str) -> Result<Comment, Error> {
+        let response: CommentCreateResponse = self
+            .execute(
+                COMMENT_CREATE_MUTATION,
+                CommentCreateVariables {
+                    input: CommentCreateInput {
+                        issue_id: issue_id.to_owned(),
+                        body: body.to_owned(),
+                    },
+                },
+            )
+            .await?;
+        Ok(response.comment_create.comment)
+    }
+
+    // ── Templates ───────────────────────────────────────────────────────
+
+    pub async fn template(&self, id: &str) -> Result<IssueTemplate, Error> {
+        let response: TemplateResponse = self
+            .execute(TEMPLATE_QUERY, TemplateIdVariable { id: id.to_owned() })
+            .await?;
+        Ok(response.template)
+    }
+
+    pub async fn templates(&self, first: Option<i32>) -> Result<Connection<IssueTemplate>, Error> {
+        let response: TemplatesResponse = self
+            .execute(TEMPLATES_QUERY, TemplatesVariables { first, after: None })
+            .await?;
+        Ok(response.templates)
+    }
+
+    pub async fn team_templates(
+        &self,
+        team_id: &str,
+        first: Option<i32>,
+    ) -> Result<Connection<IssueTemplate>, Error> {
+        #[derive(Serialize)]
+        struct Vars {
+            id: String,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            first: Option<i32>,
+        }
+        let response: TeamTemplatesResponse = self
+            .execute(
+                TEAM_TEMPLATES_QUERY,
+                Vars {
+                    id: team_id.to_owned(),
+                    first,
+                },
+            )
+            .await?;
+        Ok(response.team.templates)
+    }
+
+    pub async fn create_template(
+        &self,
+        input: TemplateCreateInput,
+    ) -> Result<IssueTemplate, Error> {
+        let response: TemplateCreateResponse = self
+            .execute(TEMPLATE_CREATE_MUTATION, TemplateCreateVariables { input })
+            .await?;
+        Ok(response.template_create.template)
+    }
+
+    pub async fn update_template(
+        &self,
+        id: &str,
+        input: TemplateUpdateInput,
+    ) -> Result<IssueTemplate, Error> {
+        let response: TemplateUpdateResponse = self
+            .execute(
+                TEMPLATE_UPDATE_MUTATION,
+                TemplateUpdateVariables {
+                    id: id.to_owned(),
+                    input,
+                },
+            )
+            .await?;
+        Ok(response.template_update.template)
+    }
+
+    pub async fn delete_template(&self, id: &str) -> Result<bool, Error> {
+        let response: TemplateDeleteResponse = self
+            .execute(
+                TEMPLATE_DELETE_MUTATION,
+                TemplateIdVariable { id: id.to_owned() },
+            )
+            .await?;
+        Ok(response.template_delete.success)
+    }
+}

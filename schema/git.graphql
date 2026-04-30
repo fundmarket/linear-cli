@@ -1,0 +1,252 @@
+# GitAutomationState and related types
+#
+# Types in this file:
+#   type GitAutomationState
+#   type GitAutomationStateConnection
+#   input GitAutomationStateCreateInput
+#   type GitAutomationStateEdge
+#   type GitAutomationStatePayload
+#   input GitAutomationStateUpdateInput
+#   enum GitAutomationStates
+#   type GitAutomationTargetBranch
+#   input GitAutomationTargetBranchCreateInput
+#   type GitAutomationTargetBranchPayload
+#   input GitAutomationTargetBranchUpdateInput
+
+"""
+A trigger that updates the issue status according to Git automations.
+"""
+type GitAutomationState implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  [DEPRECATED] The target branch, if null, the automation will be triggered on any branch.
+  """
+  branchPattern: String @deprecated(reason: "Use targetBranch instead.")
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The event that triggers the automation.
+  """
+  event: GitAutomationStates!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The associated workflow state.
+  """
+  state: WorkflowState
+  """
+  The target branch associated to this automation state.
+  """
+  targetBranch: GitAutomationTargetBranch
+  """
+  The team to which this automation state belongs.
+  """
+  team: Team!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type GitAutomationStateConnection {
+  edges: [GitAutomationStateEdge!]!
+  nodes: [GitAutomationState!]!
+  pageInfo: PageInfo!
+}
+
+input GitAutomationStateCreateInput {
+  """
+  The event that triggers the automation.
+  """
+  event: GitAutomationStates!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The associated workflow state. If null, will override default behaviour and take no action.
+  """
+  stateId: String
+  """
+  The associated target branch. If null, all branches are targeted.
+  """
+  targetBranchId: String
+  """
+  The team associated with the automation state.
+  """
+  teamId: String!
+}
+
+type GitAutomationStateEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: GitAutomationState!
+}
+
+type GitAutomationStatePayload {
+  """
+  The automation state that was created or updated.
+  """
+  gitAutomationState: GitAutomationState!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input GitAutomationStateUpdateInput {
+  """
+  The event that triggers the automation.
+  """
+  event: GitAutomationStates
+  """
+  The associated workflow state.
+  """
+  stateId: String
+  """
+  The associated target branch. If null, all branches are targeted.
+  """
+  targetBranchId: String
+}
+
+"""
+The various states of a pull/merge request.
+"""
+
+"""
+The various states of a pull/merge request.
+"""
+enum GitAutomationStates {
+  draft
+  merge
+  mergeable
+  review
+  start
+}
+
+"""
+A Git target branch for which there are automations (GitAutomationState).
+"""
+
+"""
+A Git target branch for which there are automations (GitAutomationState).
+"""
+type GitAutomationTargetBranch implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Automation states associated with the target branch.
+  """
+  automationStates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): GitAutomationStateConnection!
+  """
+  The target branch pattern.
+  """
+  branchPattern: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Whether the branch pattern is a regular expression.
+  """
+  isRegex: Boolean!
+  """
+  The team to which this Git target branch automation belongs.
+  """
+  team: Team!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+input GitAutomationTargetBranchCreateInput {
+  """
+  The target branch pattern.
+  """
+  branchPattern: String!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Whether the branch pattern is a regular expression.
+  """
+  isRegex: Boolean = false
+  """
+  The team associated with the Git target branch automation.
+  """
+  teamId: String!
+}
+
+type GitAutomationTargetBranchPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The Git target branch automation that was created or updated.
+  """
+  targetBranch: GitAutomationTargetBranch!
+}
+
+input GitAutomationTargetBranchUpdateInput {
+  """
+  The target branch pattern.
+  """
+  branchPattern: String
+  """
+  Whether the branch pattern is a regular expression.
+  """
+  isRegex: Boolean
+}

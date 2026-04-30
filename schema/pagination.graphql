@@ -1,0 +1,62 @@
+# PageInfo and pagination-related types
+#
+# Types in this file:
+#   type PageInfo
+#   enum PaginationNulls
+#   enum PaginationOrderBy
+#   enum PaginationSortOrder
+
+type PageInfo {
+  """
+  Cursor representing the last result in the paginated results.
+  """
+  endCursor: String
+  """
+  Indicates if there are more results when paginating forward.
+  """
+  hasNextPage: Boolean!
+  """
+  Indicates if there are more results when paginating backward.
+  """
+  hasPreviousPage: Boolean!
+  """
+  Cursor representing the first result in the paginated results.
+  """
+  startCursor: String
+}
+
+"""
+How to treat NULL values, whether they should appear first or last
+"""
+enum PaginationNulls {
+  first
+  last
+}
+
+"""
+By which field should the pagination order by
+"""
+
+"""
+By which field should the pagination order by
+"""
+enum PaginationOrderBy {
+  createdAt
+  updatedAt
+}
+
+"""
+Whether to sort in ascending or descending order
+"""
+
+"""
+Whether to sort in ascending or descending order
+"""
+enum PaginationSortOrder {
+  Ascending
+  Descending
+}
+
+"""
+The paid subscription of an organization.
+"""

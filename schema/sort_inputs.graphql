@@ -1,0 +1,1075 @@
+# Sort input types for pagination ordering
+#
+# Types in this file:
+#   input ApproximateNeedCountSort
+#   input AssigneeSort
+#   input CompletedAtSort
+#   input CreatedAtSort
+#   input CustomViewCreatedAtSort
+#   input CustomViewNameSort
+#   input CustomViewSharedSort
+#   input CustomViewUpdatedAtSort
+#   input CustomerCountSort
+#   input CustomerCreatedAtSort
+#   input CustomerImportantCountSort
+#   input CustomerRevenueSort
+#   input CustomerSort
+#   input CustomerStatusSort
+#   input CycleSort
+#   input DelegateSort
+#   input DueDateSort
+#   input EstimateSort
+#   input InitiativeCreatedAtSort
+#   input InitiativeHealthSort
+#   input InitiativeHealthUpdatedAtSort
+#   input InitiativeManualSort
+#   input InitiativeNameSort
+#   input InitiativeOwnerSort
+#   input InitiativeTargetDateSort
+#   input InitiativeUpdatedAtSort
+#   input LabelGroupSort
+#   input LabelSort
+#   input LinkCountSort
+#   input ManualSort
+#   input MilestoneSort
+#   input NameSort
+#   input OwnerSort
+#   input PrioritySort
+#   input ProjectCreatedAtSort
+#   input ProjectHealthSort
+#   input ProjectLeadSort
+#   input ProjectManualSort
+#   input ProjectNameSort
+#   input ProjectPrioritySort
+#   input ProjectSort
+#   input ProjectStatusSort
+#   input ProjectUpdatedAtSort
+#   input ReleasePipelineNameSort
+#   input ReleaseSort
+#   input ReleaseStageSort
+#   input RevenueSort
+#   input RootIssueSort
+#   input SizeSort
+#   input SlaStatusSort
+#   input StartDateSort
+#   input TargetDateSort
+#   input TeamSort
+#   input TierSort
+#   input TimeInStatusSort
+#   input TitleSort
+#   input UpdatedAtSort
+#   input UserDisplayNameSort
+#   input UserNameSort
+#   input WorkflowStateSort
+
+"""
+Customer approximate need count sorting options.
+"""
+input ApproximateNeedCountSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A generic payload return from entity archive or deletion mutations.
+"""
+
+"""
+Issue assignee sorting options.
+"""
+input AssigneeSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue attachment (e.g. support ticket, pull request).
+"""
+
+"""
+Issue completion date sorting options.
+"""
+input CompletedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue creation date sorting options.
+"""
+input CreatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Payload for custom webhook resource events.
+"""
+
+"""
+Custom view creation date sorting options.
+"""
+input CustomViewCreatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Custom view name sorting options.
+"""
+input CustomViewNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A custom view notification subscription.
+"""
+
+"""
+Custom view shared status sorting options. Ascending order puts shared views last.
+"""
+input CustomViewSharedSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Custom view update date sorting options.
+"""
+input CustomViewUpdatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A customer whose needs will be tied to issues or projects.
+"""
+
+"""
+Issue customer count sorting options.
+"""
+input CustomerCountSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Customer creation date sorting options.
+"""
+input CustomerCreatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue customer important count sorting options.
+"""
+input CustomerImportantCountSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A customer need, expressed through a reference to an issue, project, or comment.
+"""
+
+"""
+Issue customer revenue sorting options.
+"""
+input CustomerRevenueSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue customer sorting options.
+"""
+
+"""
+Issue customer sorting options.
+"""
+input CustomerSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Customer sorting options.
+"""
+
+"""
+Customer status sorting options.
+"""
+input CustomerStatusSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+[DEPRECATED] A type of customer status.
+"""
+
+"""
+Issue cycle sorting options.
+"""
+input CycleSort {
+  """
+  When set to true, cycles will be ordered with a custom order. Current cycle comes first, followed by upcoming cycles in ASC order, followed by previous cycles in DESC order.
+  """
+  currentCycleFirst: Boolean = false
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue delegate sorting options.
+"""
+input DelegateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue due date sorting options.
+"""
+input DueDateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Represents a duration in ISO 8601 format. Accepts ISO 8601 duration strings or integers in milliseconds.
+"""
+
+"""
+Issue estimate sorting options.
+"""
+input EstimateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Initiative creation date sorting options.
+"""
+input InitiativeCreatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Initiative health sorting options.
+"""
+input InitiativeHealthSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Initiative health update date sorting options.
+"""
+
+"""
+Initiative health update date sorting options.
+"""
+input InitiativeHealthUpdatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A initiative history containing relevant change events.
+"""
+
+"""
+Initiative manual sorting options.
+"""
+input InitiativeManualSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Initiative name sorting options.
+"""
+
+"""
+Initiative name sorting options.
+"""
+input InitiativeNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+An initiative related notification.
+"""
+
+"""
+Initiative owner sorting options.
+"""
+input InitiativeOwnerSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+The payload returned by the initiative mutations.
+"""
+
+"""
+Initiative target date sorting options.
+"""
+input InitiativeTargetDateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Join table between projects and initiatives.
+"""
+
+"""
+Initiative update date sorting options.
+"""
+input InitiativeUpdatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Collection filtering options for filtering initiatives by initiative updates.
+"""
+
+"""
+Issue label-group sorting options.
+"""
+input LabelGroupSort {
+  """
+  The label-group id to sort by
+  """
+  labelGroupId: String!
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A label notification subscription.
+"""
+
+"""
+Issue label sorting options.
+"""
+input LabelSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+[ALPHA] Issue link count sorting options.
+"""
+input LinkCountSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue manual sorting options.
+"""
+input ManualSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue project milestone options.
+"""
+input MilestoneSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Customer name sorting options.
+"""
+input NameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Customer owner sorting options.
+"""
+input OwnerSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue priority sorting options.
+"""
+input PrioritySort {
+  """
+  Whether to consider no priority as the highest or lowest priority
+  """
+  noPriorityFirst: Boolean = false
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+[Internal] The scope of product intelligence suggestion data for a team.
+"""
+
+"""
+Project creation date sorting options.
+"""
+input ProjectCreatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Project health sorting options.
+"""
+input ProjectHealthSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+An history associated with a project.
+"""
+
+"""
+Project lead sorting options.
+"""
+input ProjectLeadSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Project manual order sorting options.
+"""
+
+"""
+Project manual order sorting options.
+"""
+input ProjectManualSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A milestone for a project.
+"""
+
+"""
+Project name sorting options.
+"""
+input ProjectNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A project related notification.
+"""
+
+"""
+Project priority sorting options.
+"""
+input ProjectPrioritySort {
+  """
+  Whether to consider no priority as the highest or lowest priority
+  """
+  noPriorityFirst: Boolean = false
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A relation between two projects.
+"""
+
+"""
+Issue project sorting options.
+"""
+input ProjectSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Project sorting options.
+"""
+
+"""
+Project status sorting options.
+"""
+input ProjectStatusSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A type of project status.
+"""
+
+"""
+Project update date sorting options.
+"""
+input ProjectUpdatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Collection filtering options for filtering projects by project updates.
+"""
+
+"""
+Release pipeline name sorting options.
+"""
+input ReleasePipelineNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+[Internal] Issue release sorting options.
+"""
+input ReleaseSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Release sorting options.
+"""
+
+"""
+Release stage sorting options.
+"""
+input ReleaseStageSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A type of release stage.
+"""
+
+"""
+Customer revenue sorting options.
+"""
+input RevenueSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+[Deprecated] A roadmap for projects.
+"""
+
+"""
+Issue root-issue sorting options.
+"""
+input RootIssueSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+  """
+  The sort to apply to the root issues
+  """
+  sort: IssueSortInput!
+}
+
+"""
+Which day count to use for SLA calculations.
+"""
+
+"""
+Customer size sorting options.
+"""
+input SizeSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue SLA status sorting options.
+"""
+input SlaStatusSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Project start date sorting options.
+"""
+input StartDateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Comparator for strings.
+"""
+
+"""
+Project target date sorting options.
+"""
+input TargetDateSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+An organizational unit that contains issues.
+"""
+
+"""
+Issue team sorting options.
+"""
+input TeamSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Customer tier sorting options.
+"""
+input TierSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue time in status sorting options.
+"""
+
+"""
+Issue time in status sorting options.
+"""
+input TimeInStatusSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A time schedule.
+"""
+
+"""
+Issue title sorting options.
+"""
+input TitleSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Issue update date sorting options.
+"""
+input UpdatedAtSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+Object representing Google Cloud upload policy, plus additional data.
+"""
+
+"""
+User display name sorting options.
+"""
+input UserDisplayNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+User name sorting options.
+"""
+input UserNameSort {
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}
+
+"""
+A user notification subscription.
+"""
+
+"""
+Issue workflow state sorting options.
+"""
+input WorkflowStateSort {
+  """
+  Whether to sort closed issues by recency
+  """
+  closedIssuesOrderedByRecency: Boolean = false
+  """
+  Whether nulls should be sorted first or last
+  """
+  nulls: PaginationNulls = last
+  """
+  The order for the individual sort
+  """
+  order: PaginationSortOrder
+}

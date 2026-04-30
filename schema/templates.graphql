@@ -1,0 +1,191 @@
+# Template entity and related types
+#
+# Types in this file:
+#   type Template
+#   type TemplateConnection
+#   input TemplateCreateInput
+#   type TemplateEdge
+#   type TemplatePayload
+#   input TemplateUpdateInput
+
+"""
+A template object used for creating entities faster.
+"""
+type Template implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The color of the template icon.
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the template.
+  """
+  creator: User
+  """
+  Template description.
+  """
+  description: String
+  """
+  [Internal] Whether the template has form fields
+  """
+  hasFormFields: Boolean!
+  """
+  The icon of the template.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The original template inherited from.
+  """
+  inheritedFrom: Template
+  """
+  The date when the template was last applied.
+  """
+  lastAppliedAt: DateTime
+  """
+  The user who last updated the template.
+  """
+  lastUpdatedBy: User
+  """
+  The name of the template.
+  """
+  name: String!
+  """
+  The organization that the template is associated with. If null, the template is associated with a particular team.
+  """
+  organization: Organization!
+  """
+  The sort order of the template.
+  """
+  sortOrder: Float!
+  """
+  The team that the template is associated with. If null, the template is global to the workspace.
+  """
+  team: Team
+  """
+  Template data.
+  """
+  templateData: JSON!
+  """
+  The entity type this template is for.
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type TemplateConnection {
+  edges: [TemplateEdge!]!
+  nodes: [Template!]!
+  pageInfo: PageInfo!
+}
+
+input TemplateCreateInput {
+  """
+  The color of the template icon.
+  """
+  color: String
+  """
+  The template description.
+  """
+  description: String
+  """
+  The icon of the template.
+  """
+  icon: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The template name.
+  """
+  name: String!
+  """
+  The position of the template in the templates list.
+  """
+  sortOrder: Float
+  """
+  The identifier or key of the team associated with the template. If not given, the template will be shared across all teams.
+  """
+  teamId: String
+  """
+  The template data as JSON encoded attributes of the type of entity, such as an issue.
+  """
+  templateData: JSON!
+  """
+  The template type, e.g. 'issue'.
+  """
+  type: String!
+}
+
+type TemplateEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Template!
+}
+
+type TemplatePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The template that was created or updated.
+  """
+  template: Template!
+}
+
+input TemplateUpdateInput {
+  """
+  The color of the template icon.
+  """
+  color: String
+  """
+  The template description.
+  """
+  description: String
+  """
+  The icon of the template.
+  """
+  icon: String
+  """
+  The template name.
+  """
+  name: String
+  """
+  The position of the template in the templates list.
+  """
+  sortOrder: Float
+  """
+  The identifier or key of the team associated with the template. If set to null, the template will be shared across all teams.
+  """
+  teamId: String
+  """
+  The template data as JSON encoded attributes of the type of entity, such as an issue.
+  """
+  templateData: JSON
+}
+
+"""
+Customer tier sorting options.
+"""

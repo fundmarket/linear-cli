@@ -1,0 +1,2020 @@
+# Miscellaneous types (PullRequest, Draft, Emoji, ExternalUser, etc.)
+#
+# Types in this file:
+#   type AsksChannelConnectPayload
+#   type AuditEntry
+#   type AuditEntryConnection
+#   type AuditEntryEdge
+#   type AuditEntryType
+#   input CreateOrganizationInput
+#   type Draft
+#   type DraftConnection
+#   type DraftEdge
+#   type Emoji
+#   type EmojiConnection
+#   input EmojiCreateInput
+#   type EmojiEdge
+#   type EmojiPayload
+#   type EntityExternalLink
+#   type EntityExternalLinkConnection
+#   input EntityExternalLinkCreateInput
+#   type EntityExternalLinkEdge
+#   type EntityExternalLinkPayload
+#   input EntityExternalLinkUpdateInput
+#   type ExternalEntityInfo
+#   type ExternalEntityInfoGithubMetadata
+#   type ExternalEntityInfoJiraMetadata
+#   union ExternalEntityInfoMetadata
+#   type ExternalEntitySlackMetadata
+#   type ExternalUser
+#   type ExternalUserChildWebhookPayload
+#   type ExternalUserConnection
+#   type ExternalUserEdge
+#   type Facet
+#   type FacetConnection
+#   type FacetEdge
+#   enum FacetPageSource
+#   type FeedItem
+#   type FeedItemConnection
+#   type FeedItemEdge
+#   input InheritanceEntityMapping
+#   input JoinOrganizationInput
+#   type LabelNotificationSubscription
+#   type OauthClientApproval
+#   type OauthClientApprovalNotification
+#   enum OtherNotificationType
+#   input PartialNotificationChannelPreferencesInput
+#   type Post
+#   type PostNotification
+#   enum PostType
+#   type PullRequest
+#   type PullRequestCheck
+#   enum PullRequestCheckPresentation
+#   type PullRequestCommit
+#   enum PullRequestMergeMethod
+#   type PullRequestMergeSettings
+#   type PullRequestNotification
+#   input PullRequestReferenceInput
+#   enum PullRequestReviewTool
+#   enum PullRequestStatus
+#   type Summary
+#   enum SummaryGenerationStatus
+#   type SyncedExternalThread
+
+type AsksChannelConnectPayload {
+  """
+  Whether the bot needs to be manually added to the channel.
+  """
+  addBot: Boolean!
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The new Asks Slack channel mapping for the connected channel.
+  """
+  mapping: SlackChannelNameMapping!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Issue assignee sorting options.
+"""
+
+"""
+Workspace audit log entry object.
+"""
+type AuditEntry implements Node {
+  """
+  The user that caused the audit entry to be created.
+  """
+  actor: User
+  """
+  The ID of the user that caused the audit entry to be created.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Country code of request resulting to audit entry.
+  """
+  countryCode: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  IP from actor when entry was recorded.
+  """
+  ip: String
+  """
+  Additional metadata related to the audit entry.
+  """
+  metadata: JSONObject
+  """
+  The organization the audit log belongs to.
+  """
+  organization: Organization
+  """
+  Additional information related to the request which performed the action.
+  """
+  requestInformation: JSONObject
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type AuditEntryConnection {
+  edges: [AuditEntryEdge!]!
+  nodes: [AuditEntry!]!
+  pageInfo: PageInfo!
+}
+
+type AuditEntryEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: AuditEntry!
+}
+
+"""
+Audit entry filtering options.
+"""
+
+type AuditEntryType {
+  """
+  Description of the audit entry type.
+  """
+  description: String!
+  """
+  The audit entry type.
+  """
+  type: String!
+}
+
+"""
+Payload for an audit entry webhook.
+"""
+
+input CreateOrganizationInput {
+  """
+  Whether the organization should allow email domain access.
+  """
+  domainAccess: Boolean
+  """
+  The name of the organization.
+  """
+  name: String!
+  """
+  The timezone of the organization, passed in by client.
+  """
+  timezone: String
+  """
+  The URL key of the organization.
+  """
+  urlKey: String!
+  """
+  JSON serialized UTM parameters associated with the creation of the workspace.
+  """
+  utm: String
+}
+
+"""
+Issue creation date sorting options.
+"""
+
+"""
+A general purpose draft. Used for comments, project updates, etc.
+"""
+type Draft implements Node {
+  """
+  [INTERNAL] Allows for multiple drafts per entity (currently constrained to Pull Requests).
+  """
+  anchor: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The text content as a Prosemirror document.
+  """
+  bodyData: JSON!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The customer need that this draft is referencing.
+  """
+  customerNeed: CustomerNeed
+  """
+  Additional properties for the draft.
+  """
+  data: JSONObject
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative for which this is a draft comment or initiative update.
+  """
+  initiative: Initiative
+  """
+  The initiative update for which this is a draft comment.
+  """
+  initiativeUpdate: InitiativeUpdate
+  """
+  Whether the draft was autogenerated for the user.
+  """
+  isAutogenerated: Boolean! @deprecated(reason: "Use 'data.generationMetadata' instead")
+  """
+  The issue for which this is a draft comment.
+  """
+  issue: Issue
+  """
+  The comment for which this is a draft comment reply.
+  """
+  parentComment: Comment
+  """
+  The post for which this is a draft comment.
+  """
+  post: Post
+  """
+  The project for which this is a draft comment or project update.
+  """
+  project: Project
+  """
+  The project update for which this is a draft comment.
+  """
+  projectUpdate: ProjectUpdate
+  """
+  The team for which this is a draft post.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who created the draft.
+  """
+  user: User!
+  """
+  [INTERNAL] Whether the draft was ported from a local draft.
+  """
+  wasLocalDraft: Boolean!
+}
+
+type DraftConnection {
+  edges: [DraftEdge!]!
+  nodes: [Draft!]!
+  pageInfo: PageInfo!
+}
+
+type DraftEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Draft!
+}
+
+"""
+Issue due date sorting options.
+"""
+
+"""
+A custom emoji.
+"""
+type Emoji implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the emoji.
+  """
+  creator: User
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The emoji's name.
+  """
+  name: String!
+  """
+  The organization that the emoji belongs to.
+  """
+  organization: Organization!
+  """
+  The source of the emoji.
+  """
+  source: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The emoji image URL.
+  """
+  url: String!
+}
+
+type EmojiConnection {
+  edges: [EmojiEdge!]!
+  nodes: [Emoji!]!
+  pageInfo: PageInfo!
+}
+
+input EmojiCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the custom emoji.
+  """
+  name: String!
+  """
+  The URL for the emoji.
+  """
+  url: String!
+}
+
+type EmojiEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Emoji!
+}
+
+type EmojiPayload {
+  """
+  The emoji that was created.
+  """
+  emoji: Emoji!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+A basic entity.
+"""
+
+"""
+An external link for an entity like initiative, etc...
+"""
+type EntityExternalLink implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the link.
+  """
+  creator: User!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the link is associated with.
+  """
+  initiative: Initiative
+  """
+  The link's label.
+  """
+  label: String!
+  """
+  The order of the item in the resources list.
+  """
+  sortOrder: Float!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The link's URL.
+  """
+  url: String!
+}
+
+type EntityExternalLinkConnection {
+  edges: [EntityExternalLinkEdge!]!
+  nodes: [EntityExternalLink!]!
+  pageInfo: PageInfo!
+}
+
+input EntityExternalLinkCreateInput {
+  """
+  [Internal] The cycle associated with the link.
+  """
+  cycleId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The initiative associated with the link.
+  """
+  initiativeId: String
+  """
+  The label for the link.
+  """
+  label: String!
+  """
+  The project associated with the link.
+  """
+  projectId: String
+  """
+  [Internal] The release associated with the link.
+  """
+  releaseId: String
+  """
+  [Internal] The resource folder containing the link.
+  """
+  resourceFolderId: String
+  """
+  The order of the item in the entities resources list.
+  """
+  sortOrder: Float
+  """
+  [Internal] The team associated with the link.
+  """
+  teamId: String
+  """
+  The URL of the link.
+  """
+  url: String!
+}
+
+type EntityExternalLinkEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: EntityExternalLink!
+}
+
+type EntityExternalLinkPayload {
+  """
+  The link that was created or updated.
+  """
+  entityExternalLink: EntityExternalLink!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input EntityExternalLinkUpdateInput {
+  """
+  The label for the link.
+  """
+  label: String
+  """
+  [Internal] The resource folder containing the link.
+  """
+  resourceFolderId: String
+  """
+  The order of the item in the entities resources list.
+  """
+  sortOrder: Float
+  """
+  The URL of the link.
+  """
+  url: String
+}
+
+"""
+Payload for entity-related webhook events.
+"""
+
+"""
+Information about an external entity.
+"""
+type ExternalEntityInfo {
+  """
+  The id of the external entity.
+  """
+  id: String!
+  """
+  Metadata about the external entity.
+  """
+  metadata: ExternalEntityInfoMetadata
+  """
+  The name of the service this entity is synced with.
+  """
+  service: ExternalSyncService!
+}
+
+"""
+Metadata about the external GitHub entity.
+"""
+
+"""
+Metadata about the external GitHub entity.
+"""
+type ExternalEntityInfoGithubMetadata {
+  """
+  The number of the issue.
+  """
+  number: Float
+  """
+  The owner of the repository.
+  """
+  owner: String
+  """
+  The repository name.
+  """
+  repo: String
+}
+
+"""
+Metadata about the external Jira entity.
+"""
+
+"""
+Metadata about the external Jira entity.
+"""
+type ExternalEntityInfoJiraMetadata {
+  """
+  The key of the Jira issue.
+  """
+  issueKey: String
+  """
+  The id of the Jira issue type.
+  """
+  issueTypeId: String
+  """
+  The id of the Jira project.
+  """
+  projectId: String
+}
+
+union ExternalEntityInfoMetadata =
+  | ExternalEntityInfoGithubMetadata
+  | ExternalEntityInfoJiraMetadata
+  | ExternalEntitySlackMetadata
+
+"""
+Metadata about the external Slack entity.
+"""
+
+"""
+Metadata about the external Slack entity.
+"""
+type ExternalEntitySlackMetadata {
+  """
+  The id of the Slack channel.
+  """
+  channelId: String
+  """
+  The name of the Slack channel.
+  """
+  channelName: String
+  """
+  Whether the entity originated from Slack (not Linear).
+  """
+  isFromSlack: Boolean!
+  """
+  The URL of the Slack message.
+  """
+  messageUrl: String
+}
+
+"""
+The service that syncs an external entity to Linear.
+"""
+
+"""
+An external authenticated (e.g., through Slack) user which doesn't have a Linear account, but can create and update entities in Linear from the external system that authenticated them.
+"""
+type ExternalUser implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  An URL to the external user's avatar image.
+  """
+  avatarUrl: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The external user's display name. Unique within each organization. Can match the display name of an actual user.
+  """
+  displayName: String!
+  """
+  The external user's email address.
+  """
+  email: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The last time the external user was seen interacting with Linear.
+  """
+  lastSeen: DateTime
+  """
+  The external user's full name.
+  """
+  name: String!
+  """
+  Organization the external user belongs to.
+  """
+  organization: Organization!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+Certain properties of an external user.
+"""
+
+"""
+Certain properties of an external user.
+"""
+type ExternalUserChildWebhookPayload {
+  """
+  The email of the external user.
+  """
+  email: String!
+  """
+  The ID of the external user.
+  """
+  id: String!
+  """
+  The name of the external user.
+  """
+  name: String!
+}
+
+type ExternalUserConnection {
+  edges: [ExternalUserEdge!]!
+  nodes: [ExternalUser!]!
+  pageInfo: PageInfo!
+}
+
+type ExternalUserEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: ExternalUser!
+}
+
+"""
+A facet. Facets are joins between entities. A facet can tie a custom view to a project, or a a project to a roadmap for example.
+"""
+
+"""
+A facet. Facets are joins between entities. A facet can tie a custom view to a project, or a a project to a roadmap for example.
+"""
+type Facet implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The sort order of the facet.
+  """
+  sortOrder: Float!
+  """
+  The owning feed user.
+  """
+  sourceFeedUser: User
+  """
+  The owning initiative.
+  """
+  sourceInitiative: Initiative
+  """
+  The owning organization.
+  """
+  sourceOrganization: Organization
+  """
+  The owning page.
+  """
+  sourcePage: FacetPageSource
+  """
+  The owning project.
+  """
+  sourceProject: Project
+  """
+  The owning team.
+  """
+  sourceTeam: Team
+  """
+  The targeted custom view.
+  """
+  targetCustomView: CustomView
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type FacetConnection {
+  edges: [FacetEdge!]!
+  nodes: [Facet!]!
+  pageInfo: PageInfo!
+}
+
+type FacetEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Facet!
+}
+
+enum FacetPageSource {
+  feed
+  projects
+  teamIssues
+}
+
+"""
+User favorites presented in the sidebar.
+"""
+
+"""
+[Internal] An item in a users feed.
+"""
+type FeedItem implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative update that is in the feed.
+  """
+  initiativeUpdate: InitiativeUpdate
+  """
+  The organization that will see this feed item.
+  """
+  organization: Organization!
+  """
+  The post that is in the feed.
+  """
+  post: Post
+  """
+  The project update that is in the feed.
+  """
+  projectUpdate: ProjectUpdate
+  """
+  The team that will see this feed item.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user that will see this feed item.
+  """
+  user: User
+}
+
+type FeedItemConnection {
+  edges: [FeedItemEdge!]!
+  nodes: [FeedItem!]!
+  pageInfo: PageInfo!
+}
+
+type FeedItemEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: FeedItem!
+}
+
+"""
+Feed item filtering options
+"""
+
+input InheritanceEntityMapping {
+  """
+  Mapping of the IssueLabel ID to the new IssueLabel name.
+  """
+  issueLabels: JSONObject
+  """
+  Mapping of the WorkflowState ID to the new WorkflowState ID.
+  """
+  workflowStates: JSONObject!
+}
+
+"""
+An initiative to group projects.
+"""
+
+input JoinOrganizationInput {
+  """
+  An optional invite link for an organization.
+  """
+  inviteLink: String
+  """
+  The identifier of the organization.
+  """
+  organizationId: String!
+}
+
+"""
+Issue label-group sorting options.
+"""
+
+"""
+A label notification subscription.
+"""
+type LabelNotificationSubscription implements Entity & Node & NotificationSubscription {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The contextual custom view associated with the notification subscription.
+  """
+  customView: CustomView
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the notification subscription.
+  """
+  initiative: Initiative
+  """
+  The label subscribed to.
+  """
+  label: IssueLabel!
+  """
+  The type of subscription.
+  """
+  notificationSubscriptionTypes: [String!]!
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team associated with the notification subscription.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user view associated with the notification subscription.
+  """
+  user: User
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+"""
+Issue label sorting options.
+"""
+
+"""
+Request to install OAuth clients on organizations and the response to the request.
+"""
+type OauthClientApproval implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The reason the request for the OAuth client approval was denied.
+  """
+  denyReason: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  New scopes that were requested for approval after the initial request.
+  """
+  newlyRequestedScopes: [String!]
+  """
+  The uuid of the OAuth client being requested for installation.
+  """
+  oauthClientId: String!
+  """
+  The reason the person wants to install this OAuth client.
+  """
+  requestReason: String
+  """
+  The person who requested installing the OAuth client.
+  """
+  requesterId: String!
+  """
+  The person who responded to the request to install the OAuth client.
+  """
+  responderId: String
+  """
+  The scopes the app has been approved for.
+  """
+  scopes: [String!]!
+  """
+  The status for the OAuth client approval request.
+  """
+  status: OAuthClientApprovalStatus!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+An oauth client approval related notification.
+"""
+
+"""
+An oauth client approval related notification.
+"""
+type OauthClientApprovalNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  The OAuth client approval request related to the notification.
+  """
+  oauthClientApproval: OauthClientApproval!
+  """
+  Related OAuth client approval request ID.
+  """
+  oauthClientApprovalId: String!
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+"""
+Certain properties of an OAuth client.
+"""
+
+"""
+A generic type of notification.
+"""
+enum OtherNotificationType {
+  customerAddedAsOwner
+  customerNeedCreated
+  customerNeedMarkedAsImportant
+  customerNeedResolved
+  documentCommentMention
+  documentCommentReaction
+  documentContentChange
+  documentDeleted
+  documentMention
+  documentMoved
+  documentNewComment
+  documentReminder
+  documentRestored
+  documentSubscribed
+  documentThreadResolved
+  documentUnsubscribed
+  feedSummaryGenerated
+  initiativeAddedAsOwner
+  initiativeCommentMention
+  initiativeCommentReaction
+  initiativeDescriptionContentChange
+  initiativeMention
+  initiativeNewComment
+  initiativeReminder
+  initiativeThreadResolved
+  initiativeUpdateCommentMention
+  initiativeUpdateCommentReaction
+  initiativeUpdateCreated
+  initiativeUpdateMention
+  initiativeUpdateNewComment
+  initiativeUpdatePrompt
+  initiativeUpdateReaction
+  issueAddedToTriage
+  issueAddedToView
+  issueBlocking
+  issueCreated
+  issueDue
+  issuePriorityUrgent
+  issueReminder
+  issueReopened
+  issueSlaBreached
+  issueSlaHighRisk
+  issueStatusChangedAll
+  issueSubscribed
+  issueThreadResolved
+  issueUnblocked
+  issueUnsubscribed
+  oauthClientApprovalCreated
+  projectAddedAsLead
+  projectAddedAsMember
+  projectCommentMention
+  projectCommentReaction
+  projectDescriptionContentChange
+  projectMention
+  projectMilestoneCommentMention
+  projectMilestoneCommentReaction
+  projectMilestoneDescriptionContentChange
+  projectMilestoneMention
+  projectMilestoneNewComment
+  projectMilestoneThreadResolved
+  projectNewComment
+  projectReminder
+  projectThreadResolved
+  projectUpdateCommentMention
+  projectUpdateCommentReaction
+  projectUpdateCreated
+  projectUpdateMention
+  projectUpdateNewComment
+  projectUpdatePrompt
+  projectUpdateReaction
+  pullRequestApproved
+  pullRequestChangesRequested
+  pullRequestChecksFailed
+  pullRequestCommentMention
+  pullRequestCommented
+  pullRequestMention
+  pullRequestRemovedFromMergeQueue
+  pullRequestReviewRequested
+  pullRequestReviewRerequested
+  system
+  teamUpdateCommentMention
+  teamUpdateCommentReaction
+  teamUpdateCreated
+  teamUpdateMention
+  teamUpdateNewComment
+  teamUpdateReaction
+  triageResponsibilityIssueAddedToTriage
+}
+
+"""
+Generic notification payload.
+"""
+
+input PartialNotificationChannelPreferencesInput {
+  """
+  Whether notifications are currently enabled for desktop.
+  """
+  desktop: Boolean
+  """
+  Whether notifications are currently enabled for email.
+  """
+  email: Boolean
+  """
+  Whether notifications are currently enabled for mobile.
+  """
+  mobile: Boolean
+  """
+  Whether notifications are currently enabled for Slack.
+  """
+  slack: Boolean
+}
+
+"""
+[Internal] A generic post.
+"""
+type Post implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The update content summarized for audio consumption.
+  """
+  audioSummary: String
+  """
+  The update content in markdown format.
+  """
+  body: String!
+  """
+  [Internal] The content of the post as a Prosemirror document.
+  """
+  bodyData: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who wrote the post.
+  """
+  creator: User
+  """
+  The time the post was edited.
+  """
+  editedAt: DateTime
+  """
+  The log id of the ai response.
+  """
+  evalLogId: String
+  """
+  Schedule used to create a post summary.
+  """
+  feedSummaryScheduleAtCreate: FeedSummarySchedule
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Emoji reaction summary, grouped by emoji type.
+  """
+  reactionData: JSONObject!
+  """
+  The post's unique URL slug.
+  """
+  slugId: String!
+  """
+  The team that the post is associated with.
+  """
+  team: Team
+  """
+  The post's title.
+  """
+  title: String
+  """
+  A URL of the TTL (text-to-language) for the body.
+  """
+  ttlUrl: String
+  """
+  The type of the post.
+  """
+  type: PostType
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user that the post is associated with.
+  """
+  user: User
+  """
+  [Internal] The written update data used to compose the written post.
+  """
+  writtenSummaryData: JSONObject
+}
+
+"""
+A post related notification.
+"""
+
+"""
+A post related notification.
+"""
+type PostNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  Related comment ID. Null if the notification is not related to a comment.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  Related parent comment ID. Null if the notification is not related to a comment.
+  """
+  parentCommentId: String
+  """
+  Related post ID.
+  """
+  postId: String!
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  Name of the reaction emoji related to the notification.
+  """
+  reactionEmoji: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+"""
+Type of Post
+"""
+
+"""
+Type of Post
+"""
+enum PostType {
+  summary
+  update
+}
+
+"""
+Issue priority sorting options.
+"""
+
+"""
+[Internal] A pull request in a version control system.
+"""
+type PullRequest implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The base SHA of the pull request.
+  """
+  baseSha: String
+  """
+  [Internal] The checks associated with the pull request.
+  """
+  checks: [PullRequestCheck!]!
+  """
+  [ALPHA] The commits associated with the pull request.
+  """
+  commits: [PullRequestCommit!]!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  [Internal] The user who created the pull request.
+  """
+  creator: User
+  """
+  The head SHA of the pull request.
+  """
+  headSha: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The merge commit created when the PR was merged.
+  """
+  mergeCommit: PullRequestCommit
+  """
+  Merge settings for this pull request.
+  """
+  mergeSettings: PullRequestMergeSettings
+  """
+  The number of the pull request in the version control system.
+  """
+  number: Float!
+  """
+  The pull request's unique URL slug.
+  """
+  slugId: String!
+  """
+  The source branch of the pull request.
+  """
+  sourceBranch: String!
+  """
+  The status of the pull request.
+  """
+  status: PullRequestStatus!
+  """
+  The target branch of the pull request.
+  """
+  targetBranch: String!
+  """
+  The title of the pull request.
+  """
+  title: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The URL of the pull request in the version control system.
+  """
+  url: String!
+}
+
+"""
+[ALPHA] A pull request check.
+"""
+
+"""
+[ALPHA] A pull request check.
+"""
+type PullRequestCheck {
+  """
+  The date/time at which when the check was completed.
+  """
+  completedAt: DateTime
+  """
+  Whether the check is required.
+  """
+  isRequired: Boolean
+  """
+  The name of the check.
+  """
+  name: String!
+  """
+  How the check should be opened in the client.
+  """
+  presentation: PullRequestCheckPresentation
+  """
+  The date/time at which when the check was started.
+  """
+  startedAt: DateTime
+  """
+  The status of the check.
+  """
+  status: String!
+  """
+  The URL of the check.
+  """
+  url: String
+  """
+  The name of the workflow that triggered the check.
+  """
+  workflowName: String
+}
+
+"""
+[ALPHA] How a pull request check should be opened in the client.
+"""
+
+"""
+[ALPHA] How a pull request check should be opened in the client.
+"""
+enum PullRequestCheckPresentation {
+  externalOnly
+  jobLogs
+  markdown
+  runLogs
+}
+
+"""
+[ALPHA] A pull request commit.
+"""
+
+"""
+[ALPHA] A pull request commit.
+"""
+type PullRequestCommit {
+  """
+  Number of additions in this commit.
+  """
+  additions: Float!
+  """
+  External user IDs for commit authors (includes co-authors).
+  """
+  authorExternalUserIds: [String!]!
+  """
+  Linear user IDs for commit authors (includes co-authors).
+  """
+  authorUserIds: [String!]!
+  """
+  The number of changed files if available.
+  """
+  changedFiles: Float
+  """
+  The timestamp when the commit was committed (ISO 8601 string).
+  """
+  committedAt: String!
+  """
+  Number of deletions in this commit.
+  """
+  deletions: Float!
+  """
+  Whether this commit has multiple parents.
+  """
+  isMergeCommit: Boolean
+  """
+  The full commit message.
+  """
+  message: String!
+  """
+  The Git commit SHA.
+  """
+  sha: String!
+}
+
+"""
+The method used to merge a pull request.
+"""
+
+"""
+The method used to merge a pull request.
+"""
+enum PullRequestMergeMethod {
+  MERGE
+  REBASE
+  SQUASH
+}
+
+"""
+[Internal] Merge settings for a pull request
+"""
+
+"""
+[Internal] Merge settings for a pull request
+"""
+type PullRequestMergeSettings {
+  """
+  Whether auto-merge is allowed for the PR's repository.
+  """
+  autoMergeAllowed: Boolean!
+  """
+  Whether the branch will be deleted when the pull request is merged.
+  """
+  deleteBranchOnMerge: Boolean!
+  """
+  Whether merge queue is enabled for this repository.
+  """
+  isMergeQueueEnabled: Boolean!
+  """
+  Whether merge commits are allowed for pull requests PR's repository.
+  """
+  mergeCommitAllowed: Boolean!
+  """
+  The method used to merge a pull request.
+  """
+  mergeQueueMergeMethod: PullRequestMergeMethod
+  """
+  Whether rebase merge is allowed for pull requests PR's repository.
+  """
+  rebaseMergeAllowed: Boolean!
+  """
+  Whether squash merge is allowed for this pull request's repository.
+  """
+  squashMergeAllowed: Boolean!
+}
+
+"""
+A pull request related notification.
+"""
+
+"""
+A pull request related notification.
+"""
+type PullRequestNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  The pull request related to the notification.
+  """
+  pullRequest: PullRequest!
+  """
+  Related pull request comment ID. Null if the notification is not related to a pull request comment.
+  """
+  pullRequestCommentId: String
+  """
+  Related pull request.
+  """
+  pullRequestId: String!
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+"""
+Input for referencing a pull request by repository and number.
+"""
+
+"""
+Input for referencing a pull request by repository and number.
+"""
+input PullRequestReferenceInput {
+  """
+  The pull request number.
+  """
+  number: Float!
+  """
+  The name of the repository.
+  """
+  repositoryName: String!
+  """
+  The owner of the repository (e.g., organization or user name).
+  """
+  repositoryOwner: String!
+}
+
+enum PullRequestReviewTool {
+  graphite
+  source
+}
+
+"""
+The status of a pull request.
+"""
+
+"""
+The status of a pull request.
+"""
+enum PullRequestStatus {
+  approved
+  closed
+  draft
+  inReview
+  merged
+  open
+}
+
+"""
+A user's web or mobile push notification subscription.
+"""
+
+"""
+An AI-generated summary.
+"""
+type Summary implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The summary content as a Prosemirror document.
+  """
+  content: JSONObject!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The evaluation log id for this summary generation.
+  """
+  evalLogId: String
+  """
+  The time at which the summary was generated.
+  """
+  generatedAt: DateTime!
+  """
+  The generation status of the summary.
+  """
+  generationStatus: SummaryGenerationStatus!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue this summary belongs to.
+  """
+  issue: Issue!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+The generation status of a summary.
+"""
+
+"""
+The generation status of a summary.
+"""
+enum SummaryGenerationStatus {
+  completed
+  failed
+  pending
+}
+
+"""
+A comment thread that is synced with an external source.
+"""
+
+"""
+A comment thread that is synced with an external source.
+"""
+type SyncedExternalThread {
+  """
+  The display name of the thread.
+  """
+  displayName: String
+  id: ID
+  """
+  Whether this thread is syncing with the external service.
+  """
+  isConnected: Boolean!
+  """
+  Whether the current user has the corresponding personal integration connected for the external service.
+  """
+  isPersonalIntegrationConnected: Boolean!
+  """
+  Whether a connected personal integration is required to comment in this thread.
+  """
+  isPersonalIntegrationRequired: Boolean!
+  """
+  The display name of the source.
+  """
+  name: String
+  """
+  The sub type of the external source.
+  """
+  subType: String
+  """
+  The type of the external source.
+  """
+  type: String!
+  """
+  The external url of the thread.
+  """
+  url: String
+}
+
+"""
+Project target date sorting options.
+"""

@@ -1,0 +1,4381 @@
+# Issue entity and related types (relations, history, search, import, batch)
+#
+# Types in this file:
+#   type Issue
+#   type IssueArchivePayload
+#   type IssueAssignedToYouNotificationWebhookPayload
+#   input IssueBatchCreateInput
+#   type IssueBatchPayload
+#   type IssueChildWebhookPayload
+#   type IssueCommentMentionNotificationWebhookPayload
+#   type IssueCommentReactionNotificationWebhookPayload
+#   type IssueConnection
+#   input IssueCreateInput
+#   type IssueDraft
+#   type IssueDraftConnection
+#   type IssueDraftEdge
+#   type IssueEdge
+#   type IssueEmojiReactionNotificationWebhookPayload
+#   type IssueFilterSuggestionPayload
+#   type IssueHistory
+#   type IssueHistoryConnection
+#   type IssueHistoryEdge
+#   type IssueHistoryTriageRuleError
+#   type IssueHistoryTriageRuleMetadata
+#   type IssueHistoryWorkflowMetadata
+#   type IssueImport
+#   type IssueImportCheckPayload
+#   type IssueImportDeletePayload
+#   type IssueImportJqlCheckPayload
+#   type IssueImportPayload
+#   type IssueImportSyncCheckPayload
+#   input IssueImportUpdateInput
+#   type IssueMentionNotificationWebhookPayload
+#   type IssueNewCommentNotificationWebhookPayload
+#   type IssueNotification
+#   type IssuePayload
+#   type IssuePriorityValue
+#   input IssueReferenceInput
+#   type IssueRelation
+#   type IssueRelationConnection
+#   input IssueRelationCreateInput
+#   type IssueRelationEdge
+#   type IssueRelationHistoryPayload
+#   type IssueRelationPayload
+#   enum IssueRelationType
+#   input IssueRelationUpdateInput
+#   type IssueSearchPayload
+#   type IssueSearchResult
+#   type IssueSearchResultEdge
+#   type IssueSharedAccess
+#   enum IssueSharedAccessDisallowedField
+#   enum IssueSharingPolicy
+#   type IssueSlaWebhookPayload
+#   input IssueSortInput
+#   type IssueStateSpan
+#   type IssueStateSpanConnection
+#   type IssueStateSpanEdge
+#   type IssueStatusChangedNotificationWebhookPayload
+#   type IssueSuggestion
+#   type IssueSuggestionConnection
+#   type IssueSuggestionEdge
+#   type IssueSuggestionMetadata
+#   enum IssueSuggestionState
+#   enum IssueSuggestionType
+#   type IssueTitleSuggestionFromCustomerRequestPayload
+#   type IssueToRelease
+#   type IssueToReleaseConnection
+#   input IssueToReleaseCreateInput
+#   type IssueToReleaseEdge
+#   type IssueToReleasePayload
+#   type IssueUnassignedFromYouNotificationWebhookPayload
+#   input IssueUpdateInput
+#   type IssueWebhookPayload
+#   type IssueWithDescriptionChildWebhookPayload
+
+"""
+An issue.
+"""
+type Issue implements Node {
+  """
+  [Internal] The activity summary information for this issue.
+  """
+  activitySummary: JSONObject
+  """
+  The time at which the issue was added to a cycle.
+  """
+  addedToCycleAt: DateTime
+  """
+  The time at which the issue was added to a project.
+  """
+  addedToProjectAt: DateTime
+  """
+  The time at which the issue was added to a team.
+  """
+  addedToTeamAt: DateTime
+  """
+  [Internal] AI prompt progresses associated with this issue.
+  """
+  aiPromptProgresses(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned AI prompt progresses.
+    """
+    filter: AiPromptProgressFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AiPromptProgressConnection!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The external user who requested creation of the Asks issue on behalf of the creator.
+  """
+  asksExternalUserRequester: ExternalUser
+  """
+  The internal user who requested creation of the Asks issue on behalf of the creator.
+  """
+  asksRequester: User
+  """
+  The user to whom the issue is assigned to.
+  """
+  assignee: User
+  """
+  Attachments associated with the issue.
+  """
+  attachments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned attachments.
+    """
+    filter: AttachmentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AttachmentConnection!
+  """
+  The time at which the issue was automatically archived by the auto pruning process.
+  """
+  autoArchivedAt: DateTime
+  """
+  The time at which the issue was automatically closed by the auto pruning process.
+  """
+  autoClosedAt: DateTime
+  """
+  The order of the item in its column on the board.
+  """
+  boardOrder: Float! @deprecated(reason: "Will be removed in near future, please use `sortOrder` instead")
+  """
+  The bot that created the issue, if applicable.
+  """
+  botActor: ActorBot
+  """
+  Suggested branch name for the issue.
+  """
+  branchName: String!
+  """
+  The time at which the issue was moved into canceled state.
+  """
+  canceledAt: DateTime
+  """
+  Children of the issue.
+  """
+  children(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  Comments associated with the issue.
+  """
+  comments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The time at which the issue was moved into completed state.
+  """
+  completedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the issue.
+  """
+  creator: User
+  """
+  Returns the number of Attachment resources which are created by customer support ticketing systems (e.g. Zendesk).
+  """
+  customerTicketCount: Int!
+  """
+  The cycle that the issue is associated with.
+  """
+  cycle: Cycle
+  """
+  The agent user that is delegated to work on this issue.
+  """
+  delegate: User
+  """
+  The issue's description in markdown format.
+  """
+  description: String
+  """
+  [Internal] The issue's description content as YJS state.
+  """
+  descriptionState: String
+  """
+  [ALPHA] The document content representing this issue description.
+  """
+  documentContent: DocumentContent
+  """
+  Documents associated with the issue.
+  """
+  documents(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned documents.
+    """
+    filter: DocumentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): DocumentConnection!
+  """
+  The date at which the issue is due.
+  """
+  dueDate: TimelessDate
+  """
+  The estimate of the complexity of the issue..
+  """
+  estimate: Float
+  """
+  The external user who created the issue.
+  """
+  externalUserCreator: ExternalUser
+  """
+  The users favorite associated with this issue.
+  """
+  favorite: Favorite
+  """
+  Attachments previously associated with the issue before being moved to another issue.
+  """
+  formerAttachments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned attachments.
+    """
+    filter: AttachmentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AttachmentConnection!
+  """
+  Customer needs previously associated with the issue before being moved to another issue.
+  """
+  formerNeeds(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned needs.
+    """
+    filter: CustomerNeedFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CustomerNeedConnection!
+  """
+  History entries associated with the issue.
+  """
+  history(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueHistoryConnection!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Issue's human readable identifier (e.g. ENG-123).
+  """
+  identifier: String!
+  """
+  [Internal] Incoming product intelligence relation suggestions for the issue.
+  """
+  incomingSuggestions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueSuggestionConnection!
+  """
+  Whether this issue inherits shared access from its parent issue.
+  """
+  inheritsSharedAccess: Boolean!
+  """
+  Integration type that created this issue, if applicable.
+  """
+  integrationSourceType: IntegrationService
+  """
+  Inverse relations associated with this issue.
+  """
+  inverseRelations(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueRelationConnection!
+  """
+  Id of the labels associated with this issue.
+  """
+  labelIds: [String!]!
+  """
+  Labels associated with this issue.
+  """
+  labels(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issue labels.
+    """
+    filter: IssueLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueLabelConnection!
+  """
+  The last template that was applied to this issue.
+  """
+  lastAppliedTemplate: Template
+  """
+  Customer needs associated with the issue.
+  """
+  needs(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned needs.
+    """
+    filter: CustomerNeedFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CustomerNeedConnection!
+  """
+  The issue's unique number.
+  """
+  number: Float!
+  """
+  The parent of the issue.
+  """
+  parent: Issue
+  """
+  Previous identifiers of the issue if it has been moved between teams.
+  """
+  previousIdentifiers: [String!]!
+  """
+  The priority of the issue. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: Float!
+  """
+  Label for the priority.
+  """
+  priorityLabel: String!
+  """
+  The order of the item in relation to other items in the organization, when ordered by priority.
+  """
+  prioritySortOrder: Float!
+  """
+  The project that the issue is associated with.
+  """
+  project: Project
+  """
+  The projectMilestone that the issue is associated with.
+  """
+  projectMilestone: ProjectMilestone
+  """
+  Emoji reaction summary, grouped by emoji type.
+  """
+  reactionData: JSONObject!
+  """
+  Reactions associated with the issue.
+  """
+  reactions: [Reaction!]!
+  """
+  The recurring issue template that created this issue.
+  """
+  recurringIssueTemplate: Template
+  """
+  Relations associated with this issue.
+  """
+  relations(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueRelationConnection!
+  """
+  [ALPHA] Releases associated with the issue.
+  """
+  releases(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned releases.
+    """
+    filter: ReleaseFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ReleaseConnection!
+  """
+  Shared access metadata for this issue.
+  """
+  sharedAccess: IssueSharedAccess!
+  """
+  The time at which the issue's SLA will breach.
+  """
+  slaBreachesAt: DateTime
+  """
+  The time at which the issue's SLA will enter high risk state.
+  """
+  slaHighRiskAt: DateTime
+  """
+  The time at which the issue's SLA will enter medium risk state.
+  """
+  slaMediumRiskAt: DateTime
+  """
+  The time at which the issue's SLA began.
+  """
+  slaStartedAt: DateTime
+  """
+  The type of SLA set on the issue. Calendar days or business days.
+  """
+  slaType: String
+  """
+  The user who snoozed the issue.
+  """
+  snoozedBy: User
+  """
+  The time until an issue will be snoozed in Triage view.
+  """
+  snoozedUntilAt: DateTime
+  """
+  The order of the item in relation to other items in the organization.
+  """
+  sortOrder: Float!
+  """
+  The comment that this issue was created from.
+  """
+  sourceComment: Comment
+  """
+  The time at which the issue was moved into started state.
+  """
+  startedAt: DateTime
+  """
+  The time at which the issue entered triage.
+  """
+  startedTriageAt: DateTime
+  """
+  The workflow state that the issue is associated with.
+  """
+  state: WorkflowState!
+  """
+  The issue's workflow states over time.
+  """
+  stateHistory(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+  ): IssueStateSpanConnection!
+  """
+  The order of the item in the sub-issue list. Only set if the issue has a parent.
+  """
+  subIssueSortOrder: Float
+  """
+  Users who are subscribed to the issue.
+  """
+  subscribers(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned subscribers.
+    """
+    filter: UserFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Should query return disabled/suspended users (default: false).
+    """
+    includeDisabled: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): UserConnection!
+  """
+  [Internal] Product Intelligence suggestions for the issue.
+  """
+  suggestions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueSuggestionConnection!
+  """
+  [Internal] The time at which the most recent suggestions for this issue were generated.
+  """
+  suggestionsGeneratedAt: DateTime
+  """
+  [Internal] AI-generated activity summary for this issue.
+  """
+  summary: Summary
+  """
+  The external services the issue is synced with.
+  """
+  syncedWith: [ExternalEntityInfo!]
+  """
+  The team that the issue is associated with.
+  """
+  team: Team!
+  """
+  The issue's title.
+  """
+  title: String!
+  """
+  A flag that indicates whether the issue is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The time at which the issue left triage.
+  """
+  triagedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Issue URL.
+  """
+  url: String!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type IssueArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Issue
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+An issue assignment notification type.
+"""
+
+"""
+Payload for an issue assigned to you notification.
+"""
+type IssueAssignedToYouNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  An issue assigned to you notification type.
+  """
+  type: IssueAssignedToYouNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+input IssueBatchCreateInput {
+  """
+  The issues to create.
+  """
+  issues: [IssueCreateInput!]!
+}
+
+type IssueBatchPayload {
+  """
+  The issues that were updated.
+  """
+  issues: [Issue!]!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of an issue.
+"""
+
+"""
+Certain properties of an issue.
+"""
+type IssueChildWebhookPayload {
+  """
+  The ID of the issue.
+  """
+  id: String!
+  """
+  The identifier of the issue.
+  """
+  identifier: String!
+  """
+  The ID of the team that the issue belongs to.
+  """
+  team: TeamChildWebhookPayload!
+  """
+  The ID of the team that the issue belongs to.
+  """
+  teamId: String!
+  """
+  The title of the issue.
+  """
+  title: String!
+  """
+  The URL of the issue.
+  """
+  url: String!
+}
+
+"""
+Issue filtering options.
+"""
+
+"""
+Payload for an issue comment mention notification.
+"""
+type IssueCommentMentionNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The comment this notification belongs to.
+  """
+  comment: CommentChildWebhookPayload!
+  """
+  The ID of the comment this notification belongs to.
+  """
+  commentId: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  The parent comment for the comment this notification belongs to.
+  """
+  parentComment: CommentChildWebhookPayload
+  """
+  The ID of the parent comment for the comment this notification belongs to.
+  """
+  parentCommentId: String
+  """
+  An issue comment mention notification type.
+  """
+  type: IssueCommentMentionNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+An issue comment reaction notification type.
+"""
+
+"""
+Payload for an issue comment reaction notification.
+"""
+type IssueCommentReactionNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The comment this notification belongs to.
+  """
+  comment: CommentChildWebhookPayload!
+  """
+  The ID of the comment this notification belongs to.
+  """
+  commentId: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  The parent comment for the comment this notification belongs to.
+  """
+  parentComment: CommentChildWebhookPayload
+  """
+  The ID of the parent comment for the comment this notification belongs to.
+  """
+  parentCommentId: String
+  """
+  The emoji of the reaction this notification is for.
+  """
+  reactionEmoji: String!
+  """
+  An issue comment reaction notification type.
+  """
+  type: IssueCommentReactionNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+type IssueConnection {
+  edges: [IssueEdge!]!
+  nodes: [Issue!]!
+  pageInfo: PageInfo!
+}
+
+input IssueCreateInput {
+  """
+  The identifier of the user to assign the issue to.
+  """
+  assigneeId: String
+  """
+  The date when the issue was completed (e.g. if importing from another system). Must be a date in the past and after createdAt date. Cannot be provided with an incompatible workflow state.
+  """
+  completedAt: DateTime
+  """
+  Create issue as a user with the provided name. This option is only available to OAuth applications creating issues in `actor=app` mode.
+  """
+  createAsUser: String
+  """
+  The date when the issue was created (e.g. if importing from another system). Must be a date in the past. If none is provided, the backend will generate the time as now.
+  """
+  createdAt: DateTime
+  """
+  The cycle associated with the issue.
+  """
+  cycleId: String
+  """
+  The identifier of the agent user to delegate the issue to.
+  """
+  delegateId: String
+  """
+  The issue description in markdown format.
+  """
+  description: String
+  """
+  [Internal] The issue description as a Prosemirror document.
+  """
+  descriptionData: JSON
+  """
+  Provide an external user avatar URL. Can only be used in conjunction with the `createAsUser` options. This option is only available to OAuth applications creating comments in `actor=app` mode.
+  """
+  displayIconUrl: String
+  """
+  The date at which the issue is due.
+  """
+  dueDate: TimelessDate
+  """
+  The estimated complexity of the issue.
+  """
+  estimate: Int
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifiers of the issue labels associated with this ticket.
+  """
+  labelIds: [String!]
+  """
+  The ID of the last template applied to the issue.
+  """
+  lastAppliedTemplateId: String
+  """
+  The identifier of the parent issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  parentId: String
+  """
+  Whether the passed sort order should be preserved.
+  """
+  preserveSortOrderOnCreate: Boolean
+  """
+  The priority of the issue. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: Int
+  """
+  The position of the issue related to other issues, when ordered by priority.
+  """
+  prioritySortOrder: Float
+  """
+  The project associated with the issue.
+  """
+  projectId: String
+  """
+  The project milestone associated with the issue.
+  """
+  projectMilestoneId: String
+  """
+  The comment the issue is referencing.
+  """
+  referenceCommentId: String
+  """
+  [ALPHA] The identifiers of the releases to associate with this issue.
+  """
+  releaseIds: [String!]
+  """
+  [Internal] The timestamp at which an issue will be considered in breach of SLA.
+  """
+  slaBreachesAt: DateTime
+  """
+  [Internal] The timestamp at which the issue's SLA was started.
+  """
+  slaStartedAt: DateTime
+  """
+  The SLA day count type for the issue. Whether SLA should be business days only or calendar days (default).
+  """
+  slaType: SLADayCountType
+  """
+  The position of the issue related to other issues.
+  """
+  sortOrder: Float
+  """
+  The comment the issue is created from.
+  """
+  sourceCommentId: String
+  """
+  [Internal] The pull request comment the issue is created from.
+  """
+  sourcePullRequestCommentId: String
+  """
+  The team state of the issue.
+  """
+  stateId: String
+  """
+  The position of the issue in parent's sub-issue list.
+  """
+  subIssueSortOrder: Float
+  """
+  The identifiers of the users subscribing to this ticket.
+  """
+  subscriberIds: [String!]
+  """
+  The identifier of the team associated with the issue.
+  """
+  teamId: String!
+  """
+  The identifier of a template the issue should be created from. If other values are provided in the input, they will override template values.
+  """
+  templateId: String
+  """
+  The title of the issue.
+  """
+  title: String
+  """
+  Whether to use the default template for the team. When set to true, the default template of this team based on user's membership will be applied.
+  """
+  useDefaultTemplate: Boolean
+}
+
+"""
+[Internal] A draft issue.
+"""
+
+"""
+[Internal] A draft issue.
+"""
+type IssueDraft implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The user assigned to the draft.
+  """
+  assigneeId: String
+  """
+  Serialized array of JSONs representing attachments.
+  """
+  attachments: JSONObject
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the draft.
+  """
+  creator: User!
+  """
+  The cycle associated with the draft.
+  """
+  cycleId: String
+  """
+  The agent user delegated to work on the issue being drafted.
+  """
+  delegateId: String
+  """
+  The draft's description in markdown format.
+  """
+  description: String
+  """
+  [Internal] The draft's description as a Prosemirror document.
+  """
+  descriptionData: JSON
+  """
+  The date at which the issue would be due.
+  """
+  dueDate: TimelessDate
+  """
+  The estimate of the complexity of the draft.
+  """
+  estimate: Float
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The IDs of labels added to the draft.
+  """
+  labelIds: [String!]!
+  """
+  Serialized array of JSONs representing customer needs.
+  """
+  needs: JSONObject
+  """
+  The parent draft of the draft.
+  """
+  parent: IssueDraft
+  """
+  The ID of the parent issue draft, if any.
+  """
+  parentId: String
+  """
+  The parent issue of the draft.
+  """
+  parentIssue: Issue
+  """
+  The ID of the parent issue, if any.
+  """
+  parentIssueId: String
+  """
+  The priority of the draft.
+  """
+  priority: Float!
+  """
+  Label for the priority.
+  """
+  priorityLabel: String!
+  """
+  The project associated with the draft.
+  """
+  projectId: String
+  """
+  The project milestone associated with the draft.
+  """
+  projectMilestoneId: String
+  """
+  The IDs of releases associated with the draft.
+  """
+  releaseIds: [String!]!
+  """
+  Serialized array of JSONs representing the recurring issue's schedule.
+  """
+  schedule: JSONObject
+  """
+  The ID of the comment that the draft was created from.
+  """
+  sourceCommentId: String
+  """
+  The workflow state associated with the draft.
+  """
+  stateId: String!
+  """
+  The order of items in the sub-draft list. Only set if the draft has `parent` set.
+  """
+  subIssueSortOrder: Float
+  """
+  The team associated with the draft.
+  """
+  teamId: String!
+  """
+  The draft's title.
+  """
+  title: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type IssueDraftConnection {
+  edges: [IssueDraftEdge!]!
+  nodes: [IssueDraft!]!
+  pageInfo: PageInfo!
+}
+
+type IssueDraftEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueDraft!
+}
+
+type IssueEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Issue!
+}
+
+"""
+An issue emoji reaction notification type.
+"""
+
+"""
+Payload for an issue emoji reaction notification.
+"""
+type IssueEmojiReactionNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  The emoji of the reaction this notification is for.
+  """
+  reactionEmoji: String!
+  """
+  An issue emoji reaction notification type.
+  """
+  type: IssueEmojiReactionNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+Issue filtering options.
+"""
+
+type IssueFilterSuggestionPayload {
+  """
+  The json filter that is suggested.
+  """
+  filter: JSONObject
+  """
+  The log id of the prompt, that created this filter.
+  """
+  logId: String
+}
+
+"""
+A record of changes to an issue.
+"""
+
+"""
+A record of changes to an issue.
+"""
+type IssueHistory implements Node {
+  """
+  The actor that performed the actions. This field may be empty in the case of integrations or automations.
+  """
+  actor: User
+  """
+  The id of user who made these changes. If null, possibly means that the change made by an integration.
+  """
+  actorId: String
+  """
+  The actors that performed the actions. This field may be empty in the case of integrations or automations.
+  """
+  actors: [User!] @deprecated(reason: "Use `actor` and `descriptionUpdatedBy` instead.")
+  """
+  ID's of labels that were added.
+  """
+  addedLabelIds: [String!]
+  """
+  The labels that were added to the issue.
+  """
+  addedLabels: [IssueLabel!]
+  """
+  [ALPHA] ID's of releases that the issue was added to.
+  """
+  addedToReleaseIds: [String!]
+  """
+  The releases that the issue was added to.
+  """
+  addedToReleases: [Release!]
+  """
+  Whether the issue is archived at the time of this history entry.
+  """
+  archived: Boolean
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The linked attachment.
+  """
+  attachment: Attachment
+  """
+  The id of linked attachment.
+  """
+  attachmentId: String
+  """
+  Whether the issue was auto-archived.
+  """
+  autoArchived: Boolean
+  """
+  Whether the issue was auto-closed.
+  """
+  autoClosed: Boolean
+  """
+  The bot that performed the action.
+  """
+  botActor: ActorBot
+  """
+  [Internal] Serialized JSON representing changes for certain non-relational properties.
+  """
+  changes: JSONObject
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The id of linked customer need.
+  """
+  customerNeedId: String
+  """
+  The actors that edited the description of the issue, if any.
+  """
+  descriptionUpdatedBy: [User!]
+  """
+  The user that was unassigned from the issue.
+  """
+  fromAssignee: User
+  """
+  The id of user from whom the issue was re-assigned from.
+  """
+  fromAssigneeId: String
+  """
+  The cycle that the issue was moved from.
+  """
+  fromCycle: Cycle
+  """
+  The id of previous cycle of the issue.
+  """
+  fromCycleId: String
+  """
+  The app user from whom the issue delegation was transferred.
+  """
+  fromDelegate: User
+  """
+  What the due date was changed from.
+  """
+  fromDueDate: TimelessDate
+  """
+  What the estimate was changed from.
+  """
+  fromEstimate: Float
+  """
+  The parent issue that the issue was moved from.
+  """
+  fromParent: Issue
+  """
+  The id of previous parent of the issue.
+  """
+  fromParentId: String
+  """
+  What the priority was changed from.
+  """
+  fromPriority: Float
+  """
+  The project that the issue was moved from.
+  """
+  fromProject: Project
+  """
+  The id of previous project of the issue.
+  """
+  fromProjectId: String
+  """
+  The project milestone that the issue was moved from.
+  """
+  fromProjectMilestone: ProjectMilestone
+  """
+  Whether the issue had previously breached its SLA.
+  """
+  fromSlaBreached: Boolean
+  """
+  The SLA breach time that was previously set on the issue.
+  """
+  fromSlaBreachesAt: DateTime
+  """
+  The time at which the issue's SLA was previously started.
+  """
+  fromSlaStartedAt: DateTime
+  """
+  The type of SLA that was previously set on the issue.
+  """
+  fromSlaType: String
+  """
+  The state that the issue was moved from.
+  """
+  fromState: WorkflowState
+  """
+  The id of previous workflow state of the issue.
+  """
+  fromStateId: String
+  """
+  The team that the issue was moved from.
+  """
+  fromTeam: Team
+  """
+  The id of team from which the issue was moved from.
+  """
+  fromTeamId: String
+  """
+  What the title was changed from.
+  """
+  fromTitle: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue that was changed.
+  """
+  issue: Issue!
+  """
+  The import record.
+  """
+  issueImport: IssueImport
+  """
+  Changed issue relationships.
+  """
+  relationChanges: [IssueRelationHistoryPayload!]
+  """
+  [ALPHA] ID's of releases that the issue was removed from.
+  """
+  removedFromReleaseIds: [String!]
+  """
+  The releases that the issue was removed from.
+  """
+  removedFromReleases: [Release!]
+  """
+  ID's of labels that were removed.
+  """
+  removedLabelIds: [String!]
+  """
+  The labels that were removed from the issue.
+  """
+  removedLabels: [IssueLabel!]
+  """
+  The user that was assigned to the issue.
+  """
+  toAssignee: User
+  """
+  The id of user to whom the issue was assigned to.
+  """
+  toAssigneeId: String
+  """
+  The new project created from the issue.
+  """
+  toConvertedProject: Project
+  """
+  The id of new project created from the issue.
+  """
+  toConvertedProjectId: String
+  """
+  The cycle that the issue was moved to.
+  """
+  toCycle: Cycle
+  """
+  The id of new cycle of the issue.
+  """
+  toCycleId: String
+  """
+  The app user to whom the issue delegation was transferred.
+  """
+  toDelegate: User
+  """
+  What the due date was changed to.
+  """
+  toDueDate: TimelessDate
+  """
+  What the estimate was changed to.
+  """
+  toEstimate: Float
+  """
+  The parent issue that the issue was moved to.
+  """
+  toParent: Issue
+  """
+  The id of new parent of the issue.
+  """
+  toParentId: String
+  """
+  What the priority was changed to.
+  """
+  toPriority: Float
+  """
+  The project that the issue was moved to.
+  """
+  toProject: Project
+  """
+  The id of new project of the issue.
+  """
+  toProjectId: String
+  """
+  The project milestone that the issue was moved to.
+  """
+  toProjectMilestone: ProjectMilestone
+  """
+  Whether the issue has now breached its SLA.
+  """
+  toSlaBreached: Boolean
+  """
+  The SLA breach time that is now set on the issue.
+  """
+  toSlaBreachesAt: DateTime
+  """
+  The time at which the issue's SLA is now started.
+  """
+  toSlaStartedAt: DateTime
+  """
+  The type of SLA that is now set on the issue.
+  """
+  toSlaType: String
+  """
+  The state that the issue was moved to.
+  """
+  toState: WorkflowState
+  """
+  The id of new workflow state of the issue.
+  """
+  toStateId: String
+  """
+  The team that the issue was moved to.
+  """
+  toTeam: Team
+  """
+  The id of team to which the issue was moved to.
+  """
+  toTeamId: String
+  """
+  What the title was changed to.
+  """
+  toTitle: String
+  """
+  Whether the issue was trashed or un-trashed.
+  """
+  trashed: Boolean
+  """
+  Boolean indicating if the issue was auto-assigned using the triage responsibility feature.
+  """
+  triageResponsibilityAutoAssigned: Boolean
+  """
+  The users that were notified of the issue.
+  """
+  triageResponsibilityNotifiedUsers: [User!]
+  """
+  The team that triggered the triage responsibility action.
+  """
+  triageResponsibilityTeam: Team
+  """
+  [INTERNAL] Metadata about the triage rule that made changes to the issue.
+  """
+  triageRuleMetadata: IssueHistoryTriageRuleMetadata @deprecated(reason: "Use `workflowMetadata` instead.")
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Whether the issue's description was updated.
+  """
+  updatedDescription: Boolean
+  """
+  [INTERNAL] Metadata about the workflow that made changes to the issue.
+  """
+  workflowMetadata: IssueHistoryWorkflowMetadata
+}
+
+type IssueHistoryConnection {
+  edges: [IssueHistoryEdge!]!
+  nodes: [IssueHistory!]!
+  pageInfo: PageInfo!
+}
+
+type IssueHistoryEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueHistory!
+}
+
+"""
+An error that occurred during triage rule execution.
+"""
+
+"""
+An error that occurred during triage rule execution.
+"""
+type IssueHistoryTriageRuleError {
+  """
+  Whether the conflict was for the same child label.
+  """
+  conflictForSameChildLabel: Boolean
+  """
+  The conflicting labels.
+  """
+  conflictingLabels: [IssueLabel!]
+  """
+  The team the issue was being moved from.
+  """
+  fromTeam: Team
+  """
+  The property that caused the error.
+  """
+  property: String
+  """
+  The team the issue was being moved to.
+  """
+  toTeam: Team
+  """
+  The type of error that occurred.
+  """
+  type: TriageRuleErrorType!
+}
+
+"""
+Metadata about a triage rule that made changes to an issue.
+"""
+
+"""
+Metadata about a triage rule that made changes to an issue.
+"""
+type IssueHistoryTriageRuleMetadata {
+  """
+  The error that occurred, if any.
+  """
+  triageRuleError: IssueHistoryTriageRuleError
+  """
+  The triage rule that triggered the issue update.
+  """
+  updatedByTriageRule: WorkflowDefinition
+    @deprecated(reason: "Use `IssueHistoryWorkflowMetadata.workflowDefinition` instead.")
+}
+
+"""
+Metadata about a workflow that made changes to an issue.
+"""
+
+"""
+Metadata about a workflow that made changes to an issue.
+"""
+type IssueHistoryWorkflowMetadata {
+  """
+  The AI conversation associated with the workflow.
+  """
+  aiConversation: AiConversation
+  """
+  The workflow definition that triggered the issue update.
+  """
+  workflowDefinition: WorkflowDefinition
+}
+
+"""
+Comparator for issue identifiers.
+"""
+
+"""
+An import job for data from an external service.
+"""
+type IssueImport implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The id for the user that started the job.
+  """
+  creatorId: String
+  """
+  File URL for the uploaded CSV for the import, if there is one.
+  """
+  csvFileUrl: String
+  """
+  The display name of the import service.
+  """
+  displayName: String!
+  """
+  User readable error message, if one has occurred during the import.
+  """
+  error: String
+  """
+  Error code and metadata, if one has occurred during the import.
+  """
+  errorMetadata: JSONObject
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The data mapping configuration for the import job.
+  """
+  mapping: JSONObject
+  """
+  Current step progress in % (0-100).
+  """
+  progress: Float
+  """
+  The service from which data will be imported.
+  """
+  service: String!
+  """
+  Metadata related to import service.
+  """
+  serviceMetadata: JSONObject
+  """
+  The status for the import job.
+  """
+  status: String!
+  """
+  New team's name in cases when teamId not set.
+  """
+  teamName: String
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type IssueImportCheckPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type IssueImportDeletePayload {
+  """
+  The import job that was deleted.
+  """
+  issueImport: IssueImport
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Whether a custom JQL query is valid or not
+"""
+
+"""
+Whether a custom JQL query is valid or not
+"""
+type IssueImportJqlCheckPayload {
+  """
+  Returns an approximate number of issues matching the JQL query, if available
+  """
+  count: Float
+  """
+  An error message returned by Jira when validating the JQL query.
+  """
+  error: String
+  """
+  Returns true if the JQL query has been validated successfully, false otherwise
+  """
+  success: Boolean!
+}
+
+type IssueImportPayload {
+  """
+  The import job that was created or updated.
+  """
+  issueImport: IssueImport
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Whether an issue import can be synced at the end of an import or not
+"""
+
+"""
+Whether an issue import can be synced at the end of an import or not
+"""
+type IssueImportSyncCheckPayload {
+  """
+  Returns true if the import can be synced, false otherwise
+  """
+  canSync: Boolean!
+  """
+  An error message with a root cause of why the import cannot be synced
+  """
+  error: String
+}
+
+input IssueImportUpdateInput {
+  """
+  The mapping configuration for the import.
+  """
+  mapping: JSONObject!
+}
+
+"""
+Labels that can be associated with issues.
+"""
+
+"""
+Payload for an issue mention notification.
+"""
+type IssueMentionNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  An issue mention notification type.
+  """
+  type: IssueMentionNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+An issue new comment notification type.
+"""
+
+"""
+Payload for an issue new comment notification.
+"""
+type IssueNewCommentNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The comment this notification belongs to.
+  """
+  comment: CommentChildWebhookPayload!
+  """
+  The ID of the comment this notification belongs to.
+  """
+  commentId: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  The parent comment for the comment this notification belongs to.
+  """
+  parentComment: CommentChildWebhookPayload
+  """
+  The ID of the parent comment for the comment this notification belongs to.
+  """
+  parentCommentId: String
+  """
+  An issue new comment notification type.
+  """
+  type: IssueNewCommentNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+An issue related notification.
+"""
+
+"""
+An issue related notification.
+"""
+type IssueNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The comment related to the notification.
+  """
+  comment: Comment
+  """
+  Related comment ID. Null if the notification is not related to a comment.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  The issue related to the notification.
+  """
+  issue: Issue!
+  """
+  Related issue ID.
+  """
+  issueId: String!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  The parent comment related to the notification, if a notification is a reply comment notification.
+  """
+  parentComment: Comment
+  """
+  Related parent comment ID. Null if the notification is not related to a comment.
+  """
+  parentCommentId: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  Name of the reaction emoji related to the notification.
+  """
+  reactionEmoji: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  The subscriptions related to the notification.
+  """
+  subscriptions: [NotificationSubscription!]
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  The team related to the issue notification.
+  """
+  team: Team!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+type IssuePayload {
+  """
+  The issue that was created or updated.
+  """
+  issue: Issue
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type IssuePriorityValue {
+  """
+  Priority's label.
+  """
+  label: String!
+  """
+  Priority's number value.
+  """
+  priority: Int!
+}
+
+"""
+A reference to an issue found during release creation.
+"""
+
+"""
+A reference to an issue found during release creation.
+"""
+input IssueReferenceInput {
+  """
+  The commit SHA where this issue reference was found.
+  """
+  commitSha: String!
+  """
+  The issue identifier (e.g. ENG-123).
+  """
+  identifier: String!
+}
+
+"""
+A relation between two issues.
+"""
+
+"""
+A relation between two issues.
+"""
+type IssueRelation implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue whose relationship is being described.
+  """
+  issue: Issue!
+  """
+  The related issue.
+  """
+  relatedIssue: Issue!
+  """
+  The relationship of the issue with the related issue.
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type IssueRelationConnection {
+  edges: [IssueRelationEdge!]!
+  nodes: [IssueRelation!]!
+  pageInfo: PageInfo!
+}
+
+input IssueRelationCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the issue that is related to another issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String!
+  """
+  The identifier of the related issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  relatedIssueId: String!
+  """
+  The type of relation of the issue to the related issue.
+  """
+  type: IssueRelationType!
+}
+
+type IssueRelationEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueRelation!
+}
+
+"""
+Issue relation history's payload.
+"""
+
+"""
+Issue relation history's payload.
+"""
+type IssueRelationHistoryPayload {
+  """
+  The identifier of the related issue.
+  """
+  identifier: String!
+  """
+  The type of the change.
+  """
+  type: String!
+}
+
+type IssueRelationPayload {
+  """
+  The issue relation that was created or updated.
+  """
+  issueRelation: IssueRelation!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The type of the issue relation.
+"""
+
+"""
+The type of the issue relation.
+"""
+enum IssueRelationType {
+  blocks
+  duplicate
+  related
+  similar
+}
+
+input IssueRelationUpdateInput {
+  """
+  The identifier of the issue that is related to another issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  The identifier of the related issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  relatedIssueId: String
+  """
+  The type of relation of the issue to the related issue.
+  """
+  type: String
+}
+
+type IssueSearchPayload {
+  """
+  Archived entities matching the search term along with all their dependencies.
+  """
+  archivePayload: ArchiveResponse!
+  edges: [IssueSearchResultEdge!]!
+  nodes: [IssueSearchResult!]!
+  pageInfo: PageInfo!
+  """
+  Total number of results for query without filters applied.
+  """
+  totalCount: Float!
+}
+
+type IssueSearchResult implements Node {
+  """
+  [Internal] The activity summary information for this issue.
+  """
+  activitySummary: JSONObject
+  """
+  The time at which the issue was added to a cycle.
+  """
+  addedToCycleAt: DateTime
+  """
+  The time at which the issue was added to a project.
+  """
+  addedToProjectAt: DateTime
+  """
+  The time at which the issue was added to a team.
+  """
+  addedToTeamAt: DateTime
+  """
+  [Internal] AI prompt progresses associated with this issue.
+  """
+  aiPromptProgresses(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned AI prompt progresses.
+    """
+    filter: AiPromptProgressFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AiPromptProgressConnection!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The external user who requested creation of the Asks issue on behalf of the creator.
+  """
+  asksExternalUserRequester: ExternalUser
+  """
+  The internal user who requested creation of the Asks issue on behalf of the creator.
+  """
+  asksRequester: User
+  """
+  The user to whom the issue is assigned to.
+  """
+  assignee: User
+  """
+  Attachments associated with the issue.
+  """
+  attachments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned attachments.
+    """
+    filter: AttachmentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AttachmentConnection!
+  """
+  The time at which the issue was automatically archived by the auto pruning process.
+  """
+  autoArchivedAt: DateTime
+  """
+  The time at which the issue was automatically closed by the auto pruning process.
+  """
+  autoClosedAt: DateTime
+  """
+  The order of the item in its column on the board.
+  """
+  boardOrder: Float! @deprecated(reason: "Will be removed in near future, please use `sortOrder` instead")
+  """
+  The bot that created the issue, if applicable.
+  """
+  botActor: ActorBot
+  """
+  Suggested branch name for the issue.
+  """
+  branchName: String!
+  """
+  The time at which the issue was moved into canceled state.
+  """
+  canceledAt: DateTime
+  """
+  Children of the issue.
+  """
+  children(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  Comments associated with the issue.
+  """
+  comments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The time at which the issue was moved into completed state.
+  """
+  completedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the issue.
+  """
+  creator: User
+  """
+  Returns the number of Attachment resources which are created by customer support ticketing systems (e.g. Zendesk).
+  """
+  customerTicketCount: Int!
+  """
+  The cycle that the issue is associated with.
+  """
+  cycle: Cycle
+  """
+  The agent user that is delegated to work on this issue.
+  """
+  delegate: User
+  """
+  The issue's description in markdown format.
+  """
+  description: String
+  """
+  [Internal] The issue's description content as YJS state.
+  """
+  descriptionState: String
+  """
+  [ALPHA] The document content representing this issue description.
+  """
+  documentContent: DocumentContent
+  """
+  Documents associated with the issue.
+  """
+  documents(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned documents.
+    """
+    filter: DocumentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): DocumentConnection!
+  """
+  The date at which the issue is due.
+  """
+  dueDate: TimelessDate
+  """
+  The estimate of the complexity of the issue..
+  """
+  estimate: Float
+  """
+  The external user who created the issue.
+  """
+  externalUserCreator: ExternalUser
+  """
+  The users favorite associated with this issue.
+  """
+  favorite: Favorite
+  """
+  Attachments previously associated with the issue before being moved to another issue.
+  """
+  formerAttachments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned attachments.
+    """
+    filter: AttachmentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AttachmentConnection!
+  """
+  Customer needs previously associated with the issue before being moved to another issue.
+  """
+  formerNeeds(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned needs.
+    """
+    filter: CustomerNeedFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CustomerNeedConnection!
+  """
+  History entries associated with the issue.
+  """
+  history(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueHistoryConnection!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Issue's human readable identifier (e.g. ENG-123).
+  """
+  identifier: String!
+  """
+  [Internal] Incoming product intelligence relation suggestions for the issue.
+  """
+  incomingSuggestions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueSuggestionConnection!
+  """
+  Whether this issue inherits shared access from its parent issue.
+  """
+  inheritsSharedAccess: Boolean!
+  """
+  Integration type that created this issue, if applicable.
+  """
+  integrationSourceType: IntegrationService
+  """
+  Inverse relations associated with this issue.
+  """
+  inverseRelations(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueRelationConnection!
+  """
+  Id of the labels associated with this issue.
+  """
+  labelIds: [String!]!
+  """
+  Labels associated with this issue.
+  """
+  labels(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issue labels.
+    """
+    filter: IssueLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueLabelConnection!
+  """
+  The last template that was applied to this issue.
+  """
+  lastAppliedTemplate: Template
+  """
+  Metadata related to search result.
+  """
+  metadata: JSONObject!
+  """
+  Customer needs associated with the issue.
+  """
+  needs(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned needs.
+    """
+    filter: CustomerNeedFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CustomerNeedConnection!
+  """
+  The issue's unique number.
+  """
+  number: Float!
+  """
+  The parent of the issue.
+  """
+  parent: Issue
+  """
+  Previous identifiers of the issue if it has been moved between teams.
+  """
+  previousIdentifiers: [String!]!
+  """
+  The priority of the issue. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: Float!
+  """
+  Label for the priority.
+  """
+  priorityLabel: String!
+  """
+  The order of the item in relation to other items in the organization, when ordered by priority.
+  """
+  prioritySortOrder: Float!
+  """
+  The project that the issue is associated with.
+  """
+  project: Project
+  """
+  The projectMilestone that the issue is associated with.
+  """
+  projectMilestone: ProjectMilestone
+  """
+  Emoji reaction summary, grouped by emoji type.
+  """
+  reactionData: JSONObject!
+  """
+  Reactions associated with the issue.
+  """
+  reactions: [Reaction!]!
+  """
+  The recurring issue template that created this issue.
+  """
+  recurringIssueTemplate: Template
+  """
+  Relations associated with this issue.
+  """
+  relations(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueRelationConnection!
+  """
+  [ALPHA] Releases associated with the issue.
+  """
+  releases(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned releases.
+    """
+    filter: ReleaseFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ReleaseConnection!
+  """
+  Shared access metadata for this issue.
+  """
+  sharedAccess: IssueSharedAccess!
+  """
+  The time at which the issue's SLA will breach.
+  """
+  slaBreachesAt: DateTime
+  """
+  The time at which the issue's SLA will enter high risk state.
+  """
+  slaHighRiskAt: DateTime
+  """
+  The time at which the issue's SLA will enter medium risk state.
+  """
+  slaMediumRiskAt: DateTime
+  """
+  The time at which the issue's SLA began.
+  """
+  slaStartedAt: DateTime
+  """
+  The type of SLA set on the issue. Calendar days or business days.
+  """
+  slaType: String
+  """
+  The user who snoozed the issue.
+  """
+  snoozedBy: User
+  """
+  The time until an issue will be snoozed in Triage view.
+  """
+  snoozedUntilAt: DateTime
+  """
+  The order of the item in relation to other items in the organization.
+  """
+  sortOrder: Float!
+  """
+  The comment that this issue was created from.
+  """
+  sourceComment: Comment
+  """
+  The time at which the issue was moved into started state.
+  """
+  startedAt: DateTime
+  """
+  The time at which the issue entered triage.
+  """
+  startedTriageAt: DateTime
+  """
+  The workflow state that the issue is associated with.
+  """
+  state: WorkflowState!
+  """
+  The issue's workflow states over time.
+  """
+  stateHistory(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+  ): IssueStateSpanConnection!
+  """
+  The order of the item in the sub-issue list. Only set if the issue has a parent.
+  """
+  subIssueSortOrder: Float
+  """
+  Users who are subscribed to the issue.
+  """
+  subscribers(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned subscribers.
+    """
+    filter: UserFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Should query return disabled/suspended users (default: false).
+    """
+    includeDisabled: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): UserConnection!
+  """
+  [Internal] Product Intelligence suggestions for the issue.
+  """
+  suggestions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueSuggestionConnection!
+  """
+  [Internal] The time at which the most recent suggestions for this issue were generated.
+  """
+  suggestionsGeneratedAt: DateTime
+  """
+  [Internal] AI-generated activity summary for this issue.
+  """
+  summary: Summary
+  """
+  The external services the issue is synced with.
+  """
+  syncedWith: [ExternalEntityInfo!]
+  """
+  The team that the issue is associated with.
+  """
+  team: Team!
+  """
+  The issue's title.
+  """
+  title: String!
+  """
+  A flag that indicates whether the issue is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The time at which the issue left triage.
+  """
+  triagedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Issue URL.
+  """
+  url: String!
+}
+
+type IssueSearchResultEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueSearchResult!
+}
+
+type IssueSharedAccess {
+  """
+  Issue update fields the viewer cannot modify due to shared-only access.
+  """
+  disallowedIssueFields: [IssueSharedAccessDisallowedField!]!
+  """
+  Whether this issue has been shared with users outside the team.
+  """
+  isShared: Boolean!
+  """
+  The number of users this issue is shared with.
+  """
+  sharedWithCount: Int!
+  """
+  Users this issue is shared with.
+  """
+  sharedWithUsers: [User!]!
+  """
+  Whether the viewer can access this issue only through issue sharing.
+  """
+  viewerHasOnlySharedAccess: Boolean!
+}
+
+"""
+Issue update fields that are disallowed for users with only shared access.
+"""
+
+"""
+Issue update fields that are disallowed for users with only shared access.
+"""
+enum IssueSharedAccessDisallowedField {
+  cycleId
+  projectId
+  projectMilestoneId
+  teamId
+}
+
+"""
+Policy controlling whether and by whom issues in a team can be shared with non-team-members.
+"""
+
+"""
+Policy controlling whether and by whom issues in a team can be shared with non-team-members.
+"""
+enum IssueSharingPolicy {
+  adminsOnly
+  allMembers
+  disabled
+}
+
+"""
+Payload for issue SLA webhook events.
+"""
+
+"""
+Payload for issue SLA webhook events.
+"""
+type IssueSlaWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  The issue that the SLA event is about.
+  """
+  issueData: IssueWebhookPayload!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  URL for the issue.
+  """
+  url: String
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Issue sorting options.
+"""
+
+"""
+Issue sorting options.
+"""
+input IssueSortInput {
+  """
+  [Internal] Sort by the accumulated time in the current workflow state
+  """
+  accumulatedStateUpdatedAt: TimeInStatusSort
+  """
+  Sort by assignee name
+  """
+  assignee: AssigneeSort
+  """
+  Sort by issue completion date
+  """
+  completedAt: CompletedAtSort
+  """
+  Sort by issue creation date
+  """
+  createdAt: CreatedAtSort
+  """
+  Sort by customer name
+  """
+  customer: CustomerSort
+  """
+  Sort by number of customers associated with the issue
+  """
+  customerCount: CustomerCountSort
+  """
+  Sort by number of important customers associated with the issue
+  """
+  customerImportantCount: CustomerImportantCountSort
+  """
+  Sort by customer revenue
+  """
+  customerRevenue: CustomerRevenueSort
+  """
+  Sort by Cycle start date
+  """
+  cycle: CycleSort
+  """
+  Sort by delegate name
+  """
+  delegate: DelegateSort
+  """
+  Sort by issue due date
+  """
+  dueDate: DueDateSort
+  """
+  Sort by estimate
+  """
+  estimate: EstimateSort
+  """
+  Sort by label
+  """
+  label: LabelSort
+  """
+  Sort by label group
+  """
+  labelGroup: LabelGroupSort
+  """
+  [ALPHA] Sort by number of links associated with the issue
+  """
+  linkCount: LinkCountSort
+  """
+  Sort by manual order
+  """
+  manual: ManualSort
+  """
+  Sort by Project Milestone target date
+  """
+  milestone: MilestoneSort
+  """
+  Sort by priority
+  """
+  priority: PrioritySort
+  """
+  Sort by Project name
+  """
+  project: ProjectSort
+  """
+  [ALPHA] Sort by most recent release date
+  """
+  release: ReleaseSort
+  """
+  Sort by the root issue
+  """
+  rootIssue: RootIssueSort
+  """
+  Sort by SLA status
+  """
+  slaStatus: SlaStatusSort
+  """
+  Sort by Team name
+  """
+  team: TeamSort
+  """
+  Sort by issue title
+  """
+  title: TitleSort
+  """
+  Sort by issue update date
+  """
+  updatedAt: UpdatedAtSort
+  """
+  Sort by workflow state type
+  """
+  workflowState: WorkflowStateSort
+}
+
+"""
+A continuous period of time during which an issue remained in a specific workflow state.
+"""
+
+"""
+A continuous period of time during which an issue remained in a specific workflow state.
+"""
+type IssueStateSpan {
+  """
+  The timestamp when the issue left this state. Null if the issue is currently in this state.
+  """
+  endedAt: DateTime
+  """
+  The unique identifier of the state span.
+  """
+  id: ID!
+  """
+  The timestamp when the issue entered this state.
+  """
+  startedAt: DateTime!
+  """
+  The workflow state for this span.
+  """
+  state: WorkflowState
+  """
+  The workflow state identifier for this span.
+  """
+  stateId: ID!
+}
+
+type IssueStateSpanConnection {
+  edges: [IssueStateSpanEdge!]!
+  nodes: [IssueStateSpan!]!
+  pageInfo: PageInfo!
+}
+
+type IssueStateSpanEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueStateSpan!
+}
+
+"""
+An issue status changed notification type.
+"""
+
+"""
+Payload for a terminal issue status change notification.
+"""
+type IssueStatusChangedNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  A terminal issue status change notification type.
+  """
+  type: IssueStatusChangedNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+Filter for issue subscription events.
+"""
+
+type IssueSuggestion implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  dismissalReason: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  issue: Issue!
+  issueId: String!
+  metadata: IssueSuggestionMetadata
+  state: IssueSuggestionState!
+  stateChangedAt: DateTime!
+  suggestedIssue: Issue
+  suggestedIssueId: String
+  suggestedLabel: IssueLabel
+  suggestedLabelId: String
+  suggestedProject: Project
+  suggestedTeam: Team
+  suggestedUser: User
+  suggestedUserId: String
+  type: IssueSuggestionType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+IssueSuggestion collection filtering options.
+"""
+
+type IssueSuggestionConnection {
+  edges: [IssueSuggestionEdge!]!
+  nodes: [IssueSuggestion!]!
+  pageInfo: PageInfo!
+}
+
+type IssueSuggestionEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueSuggestion!
+}
+
+"""
+IssueSuggestion filtering options.
+"""
+
+type IssueSuggestionMetadata {
+  appliedAutomationRuleId: String
+  classification: String
+  evalLogId: String
+  rank: Float
+  reasons: [String!]
+  score: Float
+  variant: String
+}
+
+enum IssueSuggestionState {
+  accepted
+  active
+  dismissed
+  stale
+}
+
+enum IssueSuggestionType {
+  assignee
+  label
+  project
+  relatedIssue
+  similarIssue
+  team
+}
+
+type IssueTitleSuggestionFromCustomerRequestPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  [Internal] The log id of the ai response.
+  """
+  logId: String
+  """
+  The suggested issue title.
+  """
+  title: String!
+}
+
+"""
+[Internal] Join table between issues and releases.
+"""
+
+"""
+[Internal] Join table between issues and releases.
+"""
+type IssueToRelease implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issue associated with the release.
+  """
+  issue: Issue!
+  """
+  The release associated with the issue.
+  """
+  release: Release!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type IssueToReleaseConnection {
+  edges: [IssueToReleaseEdge!]!
+  nodes: [IssueToRelease!]!
+  pageInfo: PageInfo!
+}
+
+"""
+[ALPHA] The properties of the issueToRelease to create.
+"""
+
+"""
+[ALPHA] The properties of the issueToRelease to create.
+"""
+input IssueToReleaseCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String!
+  """
+  The identifier of the release
+  """
+  releaseId: String!
+}
+
+type IssueToReleaseEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueToRelease!
+}
+
+"""
+[ALPHA] The result of an issueToRelease mutation.
+"""
+
+"""
+[ALPHA] The result of an issueToRelease mutation.
+"""
+type IssueToReleasePayload {
+  """
+  The issueToRelease that was created or updated.
+  """
+  issueToRelease: IssueToRelease!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+An issue unassignment notification type.
+"""
+
+"""
+Payload for an issue unassignment notification.
+"""
+type IssueUnassignedFromYouNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload!
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String!
+  """
+  An issue unassignment notification type.
+  """
+  type: IssueUnassignedFromYouNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+input IssueUpdateInput {
+  """
+  The identifiers of the issue labels to be added to this issue.
+  """
+  addedLabelIds: [String!]
+  """
+  The identifiers of the releases to be added to this issue.
+  """
+  addedReleaseIds: [String!]
+  """
+  The identifier of the user to assign the issue to.
+  """
+  assigneeId: String
+  """
+  Whether the issue was automatically closed because its parent issue was closed.
+  """
+  autoClosedByParentClosing: Boolean
+  """
+  The cycle associated with the issue.
+  """
+  cycleId: String
+  """
+  The identifier of the agent user to delegate the issue to.
+  """
+  delegateId: String
+  """
+  The issue description in markdown format.
+  """
+  description: String
+  """
+  [Internal] The issue description as a Prosemirror document.
+  """
+  descriptionData: JSON
+  """
+  The date at which the issue is due.
+  """
+  dueDate: TimelessDate
+  """
+  The estimated complexity of the issue.
+  """
+  estimate: Int
+  """
+  The identifiers of the issue labels associated with this ticket.
+  """
+  labelIds: [String!]
+  """
+  The ID of the last template applied to the issue.
+  """
+  lastAppliedTemplateId: String
+  """
+  The identifier of the parent issue. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  parentId: String
+  """
+  The priority of the issue. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: Int
+  """
+  The position of the issue related to other issues, when ordered by priority.
+  """
+  prioritySortOrder: Float
+  """
+  The project associated with the issue.
+  """
+  projectId: String
+  """
+  The project milestone associated with the issue.
+  """
+  projectMilestoneId: String
+  """
+  The identifiers of the issue labels to be removed from this issue.
+  """
+  removedLabelIds: [String!]
+  """
+  The identifiers of the releases to be removed from this issue.
+  """
+  removedReleaseIds: [String!]
+  """
+  [Internal] The timestamp at which an issue will be considered in breach of SLA.
+  """
+  slaBreachesAt: DateTime
+  """
+  [Internal] The timestamp at which the issue's SLA was started.
+  """
+  slaStartedAt: DateTime
+  """
+  The SLA day count type for the issue. Whether SLA should be business days only or calendar days (default).
+  """
+  slaType: SLADayCountType
+  """
+  The identifier of the user who snoozed the issue.
+  """
+  snoozedById: String
+  """
+  The time until an issue will be snoozed in Triage view.
+  """
+  snoozedUntilAt: DateTime
+  """
+  The position of the issue related to other issues.
+  """
+  sortOrder: Float
+  """
+  The team state of the issue.
+  """
+  stateId: String
+  """
+  The position of the issue in parent's sub-issue list.
+  """
+  subIssueSortOrder: Float
+  """
+  The identifiers of the users subscribing to this ticket.
+  """
+  subscriberIds: [String!]
+  """
+  The identifier of the team associated with the issue.
+  """
+  teamId: String
+  """
+  The issue title.
+  """
+  title: String
+  """
+  Whether the issue has been trashed.
+  """
+  trashed: Boolean
+}
+
+"""
+Payload for an issue webhook.
+"""
+
+"""
+Payload for an issue webhook.
+"""
+type IssueWebhookPayload {
+  """
+  The time at which the issue was added to a cycle.
+  """
+  addedToCycleAt: String
+  """
+  The time at which the issue was added to a project.
+  """
+  addedToProjectAt: String
+  """
+  The time at which the issue was added to a team.
+  """
+  addedToTeamAt: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The user that is assigned to the issue.
+  """
+  assignee: UserChildWebhookPayload
+  """
+  The ID of the user that is assigned to the issue.
+  """
+  assigneeId: String
+  """
+  The time at which the issue was auto-archived.
+  """
+  autoArchivedAt: String
+  """
+  The time at which the issue was auto-closed.
+  """
+  autoClosedAt: String
+  """
+  The bot actor data for this issue.
+  """
+  botActor: String
+  """
+  The time at which the issue was canceled.
+  """
+  canceledAt: String
+  """
+  The time at which the issue was completed.
+  """
+  completedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The user that created the issue.
+  """
+  creator: UserChildWebhookPayload
+  """
+  The ID of the user that created the issue.
+  """
+  creatorId: String
+  """
+  The cycle that the issue belongs to.
+  """
+  cycle: CycleChildWebhookPayload
+  """
+  The ID of the cycle that the issue belongs to.
+  """
+  cycleId: String
+  """
+  The agent user that the issue is delegated to.
+  """
+  delegate: UserChildWebhookPayload
+  """
+  The ID of the agent user that the issue is delegated to.
+  """
+  delegateId: String
+  """
+  The description of the issue.
+  """
+  description: String
+  """
+  The description data of the issue.
+  """
+  descriptionData: String
+  """
+  The due date of the issue.
+  """
+  dueDate: String
+  """
+  The estimate of the complexity of the issue..
+  """
+  estimate: Float
+  """
+  The external user that created the issue.
+  """
+  externalUserCreator: ExternalUserChildWebhookPayload
+  """
+  The ID of the external user that created the issue.
+  """
+  externalUserCreatorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The identifier of the issue.
+  """
+  identifier: String!
+  """
+  Integration type that created this issue, if applicable.
+  """
+  integrationSourceType: String
+  """
+  Id of the labels associated with this issue.
+  """
+  labelIds: [String!]!
+  """
+  The labels associated with this issue.
+  """
+  labels: [IssueLabelChildWebhookPayload!]!
+  """
+  The ID of the last template that was applied to the issue.
+  """
+  lastAppliedTemplateId: String
+  """
+  The issue's unique number.
+  """
+  number: Float!
+  """
+  The ID of the parent issue.
+  """
+  parentId: String
+  """
+  Previous identifiers of the issue if it has been moved between teams.
+  """
+  previousIdentifiers: [String!]!
+  """
+  The priority of the issue. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: Float!
+  """
+  The label of the issue's priority.
+  """
+  priorityLabel: String!
+  """
+  The order of the item in relation to other items in the organization, when ordered by priority.
+  """
+  prioritySortOrder: Float!
+  """
+  The project that the issue belongs to.
+  """
+  project: ProjectChildWebhookPayload
+  """
+  The ID of the project that the issue belongs to.
+  """
+  projectId: String
+  """
+  The project milestone that the issue belongs to.
+  """
+  projectMilestone: ProjectMilestoneChildWebhookPayload
+  """
+  The ID of the project milestone that the issue belongs to.
+  """
+  projectMilestoneId: String
+  """
+  The reaction data for this issue.
+  """
+  reactionData: JSONObject!
+  """
+  The ID of the recurring issue template that created the issue.
+  """
+  recurringIssueTemplateId: String
+  """
+  The time at which the issue would breach its SLA.
+  """
+  slaBreachesAt: String
+  """
+  The time at which the issue would enter SLA high risk.
+  """
+  slaHighRiskAt: String
+  """
+  The time at which the issue would enter SLA medium risk.
+  """
+  slaMediumRiskAt: String
+  """
+  The time at which the issue's SLA started.
+  """
+  slaStartedAt: String
+  """
+  The type of SLA the issue is under.
+  """
+  slaType: String
+  """
+  The time until an issue will be snoozed in Triage view.
+  """
+  snoozedUntilAt: String
+  """
+  The order of the item in relation to other items in the organization.
+  """
+  sortOrder: Float!
+  """
+  The ID of the source comment that the issue was created from.
+  """
+  sourceCommentId: String
+  """
+  The time at which the issue was moved into started state.
+  """
+  startedAt: String
+  """
+  The time at which the issue entered triage.
+  """
+  startedTriageAt: String
+  """
+  The issue's current workflow state.
+  """
+  state: WorkflowStateChildWebhookPayload!
+  """
+  The ID of the issue's current workflow state.
+  """
+  stateId: String!
+  """
+  The order of the item in the sub-issue list. Only set if the issue has a parent.
+  """
+  subIssueSortOrder: Float
+  """
+  The IDs of the users that are subscribed to the issue.
+  """
+  subscriberIds: [String!]!
+  """
+  The entity this issue is synced with.
+  """
+  syncedWith: JSONObject
+  """
+  The team that the issue belongs to.
+  """
+  team: TeamChildWebhookPayload
+  """
+  The ID of the team that the issue belongs to.
+  """
+  teamId: String!
+  """
+  The issue's title.
+  """
+  title: String!
+  """
+  A flag that indicates whether the issue is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The time at which the issue was triaged.
+  """
+  triagedAt: String
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the issue.
+  """
+  url: String!
+}
+
+"""
+Certain properties of an issue, including its description.
+"""
+
+"""
+Certain properties of an issue, including its description.
+"""
+type IssueWithDescriptionChildWebhookPayload {
+  """
+  The description of the issue.
+  """
+  description: String
+  """
+  The ID of the issue.
+  """
+  id: String!
+  """
+  The identifier of the issue.
+  """
+  identifier: String!
+  """
+  The ID of the team that the issue belongs to.
+  """
+  team: TeamChildWebhookPayload!
+  """
+  The ID of the team that the issue belongs to.
+  """
+  teamId: String!
+  """
+  The title of the issue.
+  """
+  title: String!
+  """
+  The URL of the issue.
+  """
+  url: String!
+}
+
+"""
+The `JSON` scalar type represents arbitrary values as *stringified* JSON
+"""

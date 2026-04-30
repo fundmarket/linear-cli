@@ -1,0 +1,1603 @@
+# CustomView, ViewPreferences, Dashboard
+#
+# Types in this file:
+#   type CustomView
+#   type CustomViewConnection
+#   input CustomViewCreateInput
+#   type CustomViewEdge
+#   type CustomViewHasSubscribersPayload
+#   type CustomViewNotificationSubscription
+#   type CustomViewPayload
+#   input CustomViewSortInput
+#   type CustomViewSuggestionPayload
+#   input CustomViewUpdateInput
+#   type Dashboard
+#   type ViewPreferences
+#   input ViewPreferencesCreateInput
+#   type ViewPreferencesPayload
+#   type ViewPreferencesProjectLabelGroupColumn
+#   enum ViewPreferencesType
+#   input ViewPreferencesUpdateInput
+#   type ViewPreferencesValues
+
+"""
+A custom view that has been saved by a user.
+"""
+type CustomView implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The color of the icon of the custom view.
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the custom view.
+  """
+  creator: User!
+  """
+  The description of the custom view.
+  """
+  description: String
+  """
+  [INTERNAL] The facet associated with the custom view.
+  """
+  facet: Facet
+  """
+  The filter applied to feed items in the custom view.
+  """
+  feedItemFilterData: JSONObject
+  """
+  The filter applied to issues in the custom view.
+  """
+  filterData: JSONObject!
+  """
+  The filters applied to issues in the custom view.
+  """
+  filters: JSONObject! @deprecated(reason: "Will be replaced by `filterData` in a future update")
+  """
+  The icon of the custom view.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The filter applied to initiatives in the custom view.
+  """
+  initiativeFilterData: JSONObject
+  """
+  Initiatives associated with the custom view.
+  """
+  initiatives(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned initiatives.
+    """
+    filter: InitiativeFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): InitiativeConnection!
+  """
+  Issues associated with the custom view.
+  """
+  issues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Include issues from sub-teams when the custom view is associated with a team.
+    """
+    includeSubTeams: Boolean = false
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned issues.
+    """
+    sort: [IssueSortInput!]
+  ): IssueConnection!
+  """
+  The model name of the custom view.
+  """
+  modelName: String!
+  """
+  The name of the custom view.
+  """
+  name: String!
+  """
+  The organization of the custom view.
+  """
+  organization: Organization!
+  """
+  The organizations default view preferences for this custom view.
+  """
+  organizationViewPreferences: ViewPreferences
+  """
+  The user who owns the custom view.
+  """
+  owner: User!
+  """
+  The filter applied to projects in the custom view.
+  """
+  projectFilterData: JSONObject
+  """
+  Projects associated with the custom view.
+  """
+  projects(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned projects.
+    """
+    filter: ProjectFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Include projects from sub-teams when the custom view is associated with a team.
+    """
+    includeSubTeams: Boolean = true
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned projects.
+    """
+    sort: [ProjectSortInput!]
+  ): ProjectConnection!
+  """
+  Whether the custom view is shared with everyone in the organization.
+  """
+  shared: Boolean!
+  """
+  The custom view's unique URL slug.
+  """
+  slugId: String!
+  """
+  The team associated with the custom view.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the custom view.
+  """
+  updatedBy: User
+  """
+  Feed items associated with the custom view.
+  """
+  updates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned feed items.
+    """
+    filter: FeedItemFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Include updates from sub-teams when the custom view is associated with a team.
+    """
+    includeSubTeams: Boolean = false
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): FeedItemConnection!
+  """
+  The current users view preferences for this custom view.
+  """
+  userViewPreferences: ViewPreferences
+  """
+  The calculated view preferences values for this custom view.
+  """
+  viewPreferencesValues: ViewPreferencesValues
+}
+
+type CustomViewConnection {
+  edges: [CustomViewEdge!]!
+  nodes: [CustomView!]!
+  pageInfo: PageInfo!
+}
+
+input CustomViewCreateInput {
+  """
+  The color of the icon of the custom view.
+  """
+  color: String
+  """
+  The description of the custom view.
+  """
+  description: String
+  """
+  The feed item filter applied to issues in the custom view.
+  """
+  feedItemFilterData: FeedItemFilter
+  """
+  The filter applied to issues in the custom view.
+  """
+  filterData: IssueFilter
+  """
+  The icon of the custom view.
+  """
+  icon: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [ALPHA] The initiative filter applied to issues in the custom view.
+  """
+  initiativeFilterData: InitiativeFilter
+  """
+  The id of the initiative associated with the custom view.
+  """
+  initiativeId: String
+  """
+  The name of the custom view.
+  """
+  name: String!
+  """
+  The owner of the custom view.
+  """
+  ownerId: String
+  """
+  The project filter applied to issues in the custom view.
+  """
+  projectFilterData: ProjectFilter
+  """
+  The id of the project associated with the custom view.
+  """
+  projectId: String
+  """
+  Whether the custom view is shared with everyone in the organization.
+  """
+  shared: Boolean
+  """
+  The id of the team associated with the custom view.
+  """
+  teamId: String
+}
+
+"""
+Custom view creation date sorting options.
+"""
+
+type CustomViewEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: CustomView!
+}
+
+"""
+Custom view filtering options.
+"""
+
+type CustomViewHasSubscribersPayload {
+  """
+  Whether the custom view has subscribers.
+  """
+  hasSubscribers: Boolean!
+}
+
+"""
+Custom view name sorting options.
+"""
+
+"""
+A custom view notification subscription.
+"""
+type CustomViewNotificationSubscription implements Entity & Node & NotificationSubscription {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The custom view subscribed to.
+  """
+  customView: CustomView!
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the notification subscription.
+  """
+  initiative: Initiative
+  """
+  The contextual label view associated with the notification subscription.
+  """
+  label: IssueLabel
+  """
+  The type of subscription.
+  """
+  notificationSubscriptionTypes: [String!]!
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team associated with the notification subscription.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user view associated with the notification subscription.
+  """
+  user: User
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+type CustomViewPayload {
+  """
+  The custom view that was created or updated.
+  """
+  customView: CustomView!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Custom view shared status sorting options. Ascending order puts shared views last.
+"""
+
+input CustomViewSortInput {
+  """
+  Sort by custom view creation date.
+  """
+  createdAt: CustomViewCreatedAtSort
+  """
+  Sort by custom view name.
+  """
+  name: CustomViewNameSort
+  """
+  Sort by custom view shared status.
+  """
+  shared: CustomViewSharedSort
+  """
+  Sort by custom view update date.
+  """
+  updatedAt: CustomViewUpdatedAtSort
+}
+
+type CustomViewSuggestionPayload {
+  """
+  The suggested view description.
+  """
+  description: String
+  """
+  The suggested view icon.
+  """
+  icon: String
+  """
+  The suggested view name.
+  """
+  name: String
+}
+
+input CustomViewUpdateInput {
+  """
+  The color of the icon of the custom view.
+  """
+  color: String
+  """
+  The description of the custom view.
+  """
+  description: String
+  """
+  The feed item filter applied to issues in the custom view.
+  """
+  feedItemFilterData: FeedItemFilter
+  """
+  The filter applied to issues in the custom view.
+  """
+  filterData: IssueFilter
+  """
+  The icon of the custom view.
+  """
+  icon: String
+  """
+  [ALPHA] The initiative filter applied to issues in the custom view.
+  """
+  initiativeFilterData: InitiativeFilter
+  """
+  [Internal] The id of the initiative associated with the custom view.
+  """
+  initiativeId: String
+  """
+  The name of the custom view.
+  """
+  name: String
+  """
+  The owner of the custom view.
+  """
+  ownerId: String
+  """
+  The project filter applied to issues in the custom view.
+  """
+  projectFilterData: ProjectFilter
+  """
+  [Internal] The id of the project associated with the custom view.
+  """
+  projectId: String
+  """
+  Whether the custom view is shared with everyone in the organization.
+  """
+  shared: Boolean
+  """
+  The id of the team associated with the custom view.
+  """
+  teamId: String
+}
+
+"""
+Custom view update date sorting options.
+"""
+
+"""
+[Internal] A dashboard, usually a collection of widgets to display several insights at once.
+"""
+type Dashboard implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The color of the icon of the dashboard.
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the dashboard.
+  """
+  creator: User
+  """
+  The description of the dashboard.
+  """
+  description: String
+  """
+  The icon of the dashboard.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The filter applied to all dashboard widgets showing issues data.
+  """
+  issueFilter: JSONObject
+  """
+  The name of the dashboard.
+  """
+  name: String!
+  """
+  The organization of the dashboard.
+  """
+  organization: Organization!
+  """
+  The owner of the dashboard.
+  """
+  owner: User
+  """
+  The filter applied to all dashboard widgets showing projects data.
+  """
+  projectFilter: JSONObject
+  """
+  Whether the dashboard is shared with everyone in the organization.
+  """
+  shared: Boolean!
+  """
+  The dashboard's unique URL slug.
+  """
+  slugId: String!
+  """
+  The sort order of the dashboard within the organization or its team.
+  """
+  sortOrder: Float!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the dashboard.
+  """
+  updatedBy: User
+  """
+  The widgets on the dashboard.
+  """
+  widgets: JSONObject!
+}
+
+"""
+Union type for all possible webhook entity data payloads
+"""
+
+"""
+View preferences.
+"""
+type ViewPreferences implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The view preferences
+  """
+  preferences: ViewPreferencesValues!
+  """
+  The view preference type.
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The view type.
+  """
+  viewType: String!
+}
+
+input ViewPreferencesCreateInput {
+  """
+  The custom view these view preferences are associated with.
+  """
+  customViewId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [Internal] The initiative these view preferences are associated with.
+  """
+  initiativeId: String
+  """
+  The default parameters for the insight on that view.
+  """
+  insights: JSONObject
+  """
+  The label these view preferences are associated with.
+  """
+  labelId: String
+  """
+  View preferences object.
+  """
+  preferences: JSONObject!
+  """
+  The project these view preferences are associated with.
+  """
+  projectId: String
+  """
+  The project label these view preferences are associated with.
+  """
+  projectLabelId: String
+  """
+  The release pipeline these view preferences are associated with.
+  """
+  releasePipelineId: String
+  """
+  The team these view preferences are associated with.
+  """
+  teamId: String
+  """
+  The type of view preferences (either user or organization level preferences).
+  """
+  type: ViewPreferencesType!
+  """
+  The user profile these view preferences are associated with.
+  """
+  userId: String
+  """
+  The view type of the view preferences are associated with.
+  """
+  viewType: ViewType!
+}
+
+type ViewPreferencesPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The view preferences entity being mutated.
+  """
+  viewPreferences: ViewPreferences!
+}
+
+"""
+A label group column configuration for the project list view.
+"""
+
+"""
+A label group column configuration for the project list view.
+"""
+type ViewPreferencesProjectLabelGroupColumn {
+  """
+  Whether the label group column is active.
+  """
+  active: Boolean!
+  """
+  The identifier of the label group.
+  """
+  id: String!
+}
+
+"""
+The type of view preferences (either user or organization level preferences).
+"""
+
+"""
+The type of view preferences (either user or organization level preferences).
+"""
+enum ViewPreferencesType {
+  organization
+  user
+}
+
+input ViewPreferencesUpdateInput {
+  """
+  The default parameters for the insight on that view.
+  """
+  insights: JSONObject
+  """
+  View preferences.
+  """
+  preferences: JSONObject
+}
+
+type ViewPreferencesValues {
+  """
+  Whether issues in closed columns should be ordered by recency.
+  """
+  closedIssuesOrderedByRecency: Boolean
+  """
+  Whether to show the custom view creation date field.
+  """
+  customViewFieldDateCreated: Boolean
+  """
+  Whether to show the custom view updated date field.
+  """
+  customViewFieldDateUpdated: Boolean
+  """
+  Whether to show the custom view owner field.
+  """
+  customViewFieldOwner: Boolean
+  """
+  Whether to show the custom view visibility field.
+  """
+  customViewFieldVisibility: Boolean
+  """
+  The custom views ordering.
+  """
+  customViewsOrdering: String
+  """
+  Whether to show the customer domains field.
+  """
+  customerFieldDomains: Boolean
+  """
+  Whether to show the customer owner field.
+  """
+  customerFieldOwner: Boolean
+  """
+  Whether to show the customer request count field.
+  """
+  customerFieldRequestCount: Boolean
+  """
+  Whether to show the customer revenue field.
+  """
+  customerFieldRevenue: Boolean
+  """
+  Whether to show the customer size field.
+  """
+  customerFieldSize: Boolean
+  """
+  Whether to show the customer source field.
+  """
+  customerFieldSource: Boolean
+  """
+  Whether to show the customer status field.
+  """
+  customerFieldStatus: Boolean
+  """
+  Whether to show the customer tier field.
+  """
+  customerFieldTier: Boolean
+  """
+  Whether to show the issue identifier field in the customer page.
+  """
+  customerPageNeedsFieldIssueIdentifier: Boolean
+  """
+  Whether to show the issue priority field in the customer page.
+  """
+  customerPageNeedsFieldIssuePriority: Boolean
+  """
+  Whether to show the issue status field in the customer page.
+  """
+  customerPageNeedsFieldIssueStatus: Boolean
+  """
+  Whether to show the issue due date field in the customer page.
+  """
+  customerPageNeedsFieldIssueTargetDueDate: Boolean
+  """
+  Whether to show completed issues and projects in the customer page.
+  """
+  customerPageNeedsShowCompletedIssuesAndProjects: String
+  """
+  Whether to show important customer needs first.
+  """
+  customerPageNeedsShowImportantFirst: Boolean
+  """
+  The customer page needs view grouping.
+  """
+  customerPageNeedsViewGrouping: String
+  """
+  The customer page needs view ordering.
+  """
+  customerPageNeedsViewOrdering: String
+  """
+  The customers view ordering.
+  """
+  customersViewOrdering: String
+  """
+  Whether to show the dashboard creation date field.
+  """
+  dashboardFieldDateCreated: Boolean
+  """
+  Whether to show the dashboard updated date field.
+  """
+  dashboardFieldDateUpdated: Boolean
+  """
+  Whether to show the dashboard owner field.
+  """
+  dashboardFieldOwner: Boolean
+  """
+  The dashboards ordering.
+  """
+  dashboardsOrdering: String
+  """
+  Whether to show important embedded customer needs first.
+  """
+  embeddedCustomerNeedsShowImportantFirst: Boolean
+  """
+  The embedded customer needs view ordering.
+  """
+  embeddedCustomerNeedsViewOrdering: String
+  """
+  Whether to show the issue assignee field.
+  """
+  fieldAssignee: Boolean
+  """
+  Whether to show the customer request count field.
+  """
+  fieldCustomerCount: Boolean
+  """
+  Whether to show the customer revenue field.
+  """
+  fieldCustomerRevenue: Boolean
+  """
+  Whether to show the cycle field.
+  """
+  fieldCycle: Boolean
+  """
+  Whether to show the issue archived date field.
+  """
+  fieldDateArchived: Boolean
+  """
+  Whether to show the issue creation date field.
+  """
+  fieldDateCreated: Boolean
+  """
+  Whether to show the issue last activity date field.
+  """
+  fieldDateMyActivity: Boolean
+  """
+  Whether to show the issue updated date field.
+  """
+  fieldDateUpdated: Boolean
+  """
+  Whether to show the due date field.
+  """
+  fieldDueDate: Boolean
+  """
+  Whether to show the issue estimate field.
+  """
+  fieldEstimate: Boolean
+  """
+  Whether to show the issue identifier field.
+  """
+  fieldId: Boolean
+  """
+  Whether to show the labels field.
+  """
+  fieldLabels: Boolean
+  """
+  Whether to show the link count field.
+  """
+  fieldLinkCount: Boolean
+  """
+  Whether to show the milestone field.
+  """
+  fieldMilestone: Boolean
+  """
+  Whether to show preview links.
+  """
+  fieldPreviewLinks: Boolean
+  """
+  Whether to show the issue priority field.
+  """
+  fieldPriority: Boolean
+  """
+  Whether to show the project field.
+  """
+  fieldProject: Boolean
+  """
+  Whether to show the pull requests field.
+  """
+  fieldPullRequests: Boolean
+  """
+  Whether to show the release field.
+  """
+  fieldRelease: Boolean
+  """
+  Whether to show the Sentry issues field.
+  """
+  fieldSentryIssues: Boolean
+  """
+  Whether to show the SLA field.
+  """
+  fieldSla: Boolean
+  """
+  Whether to show the issue status field.
+  """
+  fieldStatus: Boolean
+  """
+  Whether to show the time in current status field.
+  """
+  fieldTimeInCurrentStatus: Boolean
+  """
+  The focus view grouping.
+  """
+  focusViewGrouping: String
+  """
+  The focus view ordering.
+  """
+  focusViewOrdering: String
+  """
+  The focus view ordering direction.
+  """
+  focusViewOrderingDirection: String
+  """
+  List of column model IDs which should be hidden on a board.
+  """
+  hiddenColumns: [String!]
+  """
+  List of row model IDs which should be hidden on a board.
+  """
+  hiddenRows: [String!]
+  """
+  The inbox view ordering.
+  """
+  inboxViewOrdering: String
+  """
+  Whether to show the initiative activity field.
+  """
+  initiativeFieldActivity: Boolean
+  """
+  Whether to show the initiative completed date field.
+  """
+  initiativeFieldDateCompleted: Boolean
+  """
+  Whether to show the initiative created date field.
+  """
+  initiativeFieldDateCreated: Boolean
+  """
+  Whether to show the initiative updated date field.
+  """
+  initiativeFieldDateUpdated: Boolean
+  """
+  Whether to show the initiative description field.
+  """
+  initiativeFieldDescription: Boolean
+  """
+  Whether to show the initiative active projects health field.
+  """
+  initiativeFieldHealth: Boolean
+  """
+  Whether to show the initiative health field.
+  """
+  initiativeFieldInitiativeHealth: Boolean
+  """
+  Whether to show the initiative owner field.
+  """
+  initiativeFieldOwner: Boolean
+  """
+  Whether to show the initiative projects field.
+  """
+  initiativeFieldProjects: Boolean
+  """
+  Whether to show the initiative start date field.
+  """
+  initiativeFieldStartDate: Boolean
+  """
+  Whether to show the initiative target date field.
+  """
+  initiativeFieldTargetDate: Boolean
+  """
+  Whether to show the initiative teams field.
+  """
+  initiativeFieldTeams: Boolean
+  """
+  The initiative grouping.
+  """
+  initiativeGrouping: String
+  """
+  The initiative ordering.
+  """
+  initiativesViewOrdering: String
+  """
+  The issue grouping.
+  """
+  issueGrouping: String
+  """
+  The label group ID used for issue grouping.
+  """
+  issueGroupingLabelGroupId: String
+  """
+  How sub-issues should be nested and displayed.
+  """
+  issueNesting: String
+  """
+  The issue sub-grouping.
+  """
+  issueSubGrouping: String
+  """
+  The label group ID used for issue sub-grouping.
+  """
+  issueSubGroupingLabelGroupId: String
+  """
+  The issue layout type.
+  """
+  layout: String
+  """
+  Whether to show the member joined date field.
+  """
+  memberFieldJoined: Boolean
+  """
+  Whether to show the member status field.
+  """
+  memberFieldStatus: Boolean
+  """
+  Whether to show the member teams field.
+  """
+  memberFieldTeams: Boolean
+  """
+  Whether to show completed issues last in project customer needs.
+  """
+  projectCustomerNeedsShowCompletedIssuesLast: Boolean
+  """
+  Whether to show important project customer needs first.
+  """
+  projectCustomerNeedsShowImportantFirst: Boolean
+  """
+  The project customer needs view grouping.
+  """
+  projectCustomerNeedsViewGrouping: String
+  """
+  The project customer needs view ordering.
+  """
+  projectCustomerNeedsViewOrdering: String
+  """
+  Whether to show the project activity field.
+  """
+  projectFieldActivity: Boolean
+  """
+  Whether to show the project customer count field.
+  """
+  projectFieldCustomerCount: Boolean
+  """
+  Whether to show the project customer revenue field.
+  """
+  projectFieldCustomerRevenue: Boolean
+  """
+  Whether to show the project completion date field.
+  """
+  projectFieldDateCompleted: Boolean
+  """
+  Whether to show the project creation date field.
+  """
+  projectFieldDateCreated: Boolean
+  """
+  Whether to show the project updated date field.
+  """
+  projectFieldDateUpdated: Boolean
+  """
+  Whether to show the project description field.
+  """
+  projectFieldDescription: Boolean
+  """
+  Whether to show the project description field on the board.
+  """
+  projectFieldDescriptionBoard: Boolean
+  """
+  Whether to show the project health field.
+  """
+  projectFieldHealth: Boolean
+  """
+  Whether to show the project health field on the timeline.
+  """
+  projectFieldHealthTimeline: Boolean
+  """
+  Whether to show the project initiatives field.
+  """
+  projectFieldInitiatives: Boolean
+  """
+  Whether to show the project labels field.
+  """
+  projectFieldLabels: Boolean
+  """
+  Whether to show the project lead field.
+  """
+  projectFieldLead: Boolean
+  """
+  Whether to show the project lead field on the timeline.
+  """
+  projectFieldLeadTimeline: Boolean
+  """
+  Whether to show the project members field.
+  """
+  projectFieldMembers: Boolean
+  """
+  Whether to show the project members field on the board.
+  """
+  projectFieldMembersBoard: Boolean
+  """
+  Whether to show the project members field on the list.
+  """
+  projectFieldMembersList: Boolean
+  """
+  Whether to show the project members field on the timeline.
+  """
+  projectFieldMembersTimeline: Boolean
+  """
+  Whether to show the project milestone field.
+  """
+  projectFieldMilestone: Boolean
+  """
+  Whether to show the project milestone field on the timeline.
+  """
+  projectFieldMilestoneTimeline: Boolean
+  """
+  Whether to show the project predictions field.
+  """
+  projectFieldPredictions: Boolean
+  """
+  Whether to show the project predictions field on the timeline.
+  """
+  projectFieldPredictionsTimeline: Boolean
+  """
+  Whether to show the project priority field.
+  """
+  projectFieldPriority: Boolean
+  """
+  Whether to show the project relations field.
+  """
+  projectFieldRelations: Boolean
+  """
+  Whether to show the project relations field on the timeline.
+  """
+  projectFieldRelationsTimeline: Boolean
+  """
+  Whether to show the project roadmaps field.
+  """
+  projectFieldRoadmaps: Boolean
+  """
+  Whether to show the project roadmaps field on the board.
+  """
+  projectFieldRoadmapsBoard: Boolean
+  """
+  Whether to show the project roadmaps field on the list.
+  """
+  projectFieldRoadmapsList: Boolean
+  """
+  Whether to show the project roadmaps field on the timeline.
+  """
+  projectFieldRoadmapsTimeline: Boolean
+  """
+  Whether to show the project rollout stage field.
+  """
+  projectFieldRolloutStage: Boolean
+  """
+  Whether to show the project start date field.
+  """
+  projectFieldStartDate: Boolean
+  """
+  Whether to show the project status field.
+  """
+  projectFieldStatus: Boolean
+  """
+  Whether to show the project status field on the timeline.
+  """
+  projectFieldStatusTimeline: Boolean
+  """
+  Whether to show the project target date field.
+  """
+  projectFieldTargetDate: Boolean
+  """
+  Whether to show the project teams field.
+  """
+  projectFieldTeams: Boolean
+  """
+  Whether to show the project teams field on the board.
+  """
+  projectFieldTeamsBoard: Boolean
+  """
+  Whether to show the project teams field on the list.
+  """
+  projectFieldTeamsList: Boolean
+  """
+  Whether to show the project teams field on the timeline.
+  """
+  projectFieldTeamsTimeline: Boolean
+  """
+  The ordering of project groups.
+  """
+  projectGroupOrdering: String
+  """
+  The project grouping.
+  """
+  projectGrouping: String
+  """
+  The date resolution when grouping projects by date.
+  """
+  projectGroupingDateResolution: String
+  """
+  The label group ID used for project grouping.
+  """
+  projectGroupingLabelGroupId: String
+  """
+  The project label group columns configuration.
+  """
+  projectLabelGroupColumns: [ViewPreferencesProjectLabelGroupColumn!]
+  """
+  The project layout type.
+  """
+  projectLayout: String
+  """
+  How to show empty project groups.
+  """
+  projectShowEmptyGroups: String
+  """
+  How to show empty project groups on the board layout.
+  """
+  projectShowEmptyGroupsBoard: String
+  """
+  How to show empty project groups on the list layout.
+  """
+  projectShowEmptyGroupsList: String
+  """
+  How to show empty project groups on the timeline layout.
+  """
+  projectShowEmptyGroupsTimeline: String
+  """
+  How to show empty project sub-groups.
+  """
+  projectShowEmptySubGroups: String
+  """
+  How to show empty project sub-groups on the board layout.
+  """
+  projectShowEmptySubGroupsBoard: String
+  """
+  How to show empty project sub-groups on the list layout.
+  """
+  projectShowEmptySubGroupsList: String
+  """
+  How to show empty project sub-groups on the timeline layout.
+  """
+  projectShowEmptySubGroupsTimeline: String
+  """
+  The project sub-grouping.
+  """
+  projectSubGrouping: String
+  """
+  The label group ID used for project sub-grouping.
+  """
+  projectSubGroupingLabelGroupId: String
+  """
+  The project ordering.
+  """
+  projectViewOrdering: String
+  """
+  The zoom level for the timeline view.
+  """
+  projectZoomLevel: String @deprecated(reason: "Use timelineZoomScale instead.")
+  """
+  Whether to show the latest release field for release pipelines.
+  """
+  releasePipelineFieldLatestRelease: Boolean
+  """
+  Whether to show the releases field for release pipelines.
+  """
+  releasePipelineFieldReleases: Boolean
+  """
+  Whether to show the teams field for release pipelines.
+  """
+  releasePipelineFieldTeams: Boolean
+  """
+  Whether to show the type field for release pipelines.
+  """
+  releasePipelineFieldType: Boolean
+  """
+  The release pipeline grouping.
+  """
+  releasePipelineGrouping: String
+  """
+  The release pipelines view ordering.
+  """
+  releasePipelinesViewOrdering: String
+  """
+  Whether to show the review avatar field.
+  """
+  reviewFieldAvatar: Boolean
+  """
+  Whether to show the review checks field.
+  """
+  reviewFieldChecks: Boolean
+  """
+  Whether to show the review identifier field.
+  """
+  reviewFieldIdentifier: Boolean
+  """
+  Whether to show the review preview links field.
+  """
+  reviewFieldPreviewLinks: Boolean
+  """
+  Whether to show the review repository field.
+  """
+  reviewFieldRepository: Boolean
+  """
+  The review grouping.
+  """
+  reviewGrouping: String
+  """
+  The review view ordering.
+  """
+  reviewViewOrdering: String
+  """
+  Whether to show the completion field for scheduled pipeline releases.
+  """
+  scheduledPipelineReleaseFieldCompletion: Boolean
+  """
+  Whether to show the description field for scheduled pipeline releases.
+  """
+  scheduledPipelineReleaseFieldDescription: Boolean
+  """
+  Whether to show the release date field for scheduled pipeline releases.
+  """
+  scheduledPipelineReleaseFieldReleaseDate: Boolean
+  """
+  Whether to show the version field for scheduled pipeline releases.
+  """
+  scheduledPipelineReleaseFieldVersion: Boolean
+  """
+  The scheduled pipeline releases view grouping.
+  """
+  scheduledPipelineReleasesViewGrouping: String
+  """
+  The scheduled pipeline releases view ordering.
+  """
+  scheduledPipelineReleasesViewOrdering: String
+  """
+  The search result type filter.
+  """
+  searchResultType: String
+  """
+  The search view ordering.
+  """
+  searchViewOrdering: String
+  """
+  Whether to show archived items.
+  """
+  showArchivedItems: Boolean
+  """
+  Whether completed agent sessions are shown and for how long.
+  """
+  showCompletedAgentSessions: String
+  """
+  Whether completed issues are shown and for how long.
+  """
+  showCompletedIssues: String
+  """
+  Whether completed projects are shown and for how long.
+  """
+  showCompletedProjects: String
+  """
+  Whether completed reviews are shown and for how long.
+  """
+  showCompletedReviews: String
+  """
+  Whether to show draft reviews.
+  """
+  showDraftReviews: Boolean
+  """
+  Whether to show empty groups.
+  """
+  showEmptyGroups: Boolean
+  """
+  Whether to show empty groups on the board layout.
+  """
+  showEmptyGroupsBoard: Boolean
+  """
+  Whether to show empty groups on the list layout.
+  """
+  showEmptyGroupsList: Boolean
+  """
+  Whether to show empty sub-groups.
+  """
+  showEmptySubGroups: Boolean
+  """
+  Whether to show empty sub-groups on the board layout.
+  """
+  showEmptySubGroupsBoard: Boolean
+  """
+  Whether to show empty sub-groups on the list layout.
+  """
+  showEmptySubGroupsList: Boolean
+  """
+  Whether to show sub-initiatives nested.
+  """
+  showNestedInitiatives: Boolean
+  """
+  Whether to show only snoozed items.
+  """
+  showOnlySnoozedItems: Boolean
+  """
+  Whether to show parent issues for sub-issues.
+  """
+  showParents: Boolean
+  """
+  Whether to show read items.
+  """
+  showReadItems: Boolean
+  """
+  Whether to show snoozed items.
+  """
+  showSnoozedItems: Boolean
+  """
+  Whether to show sub-initiative projects.
+  """
+  showSubInitiativeProjects: Boolean
+  """
+  Whether to show sub-issues.
+  """
+  showSubIssues: Boolean
+  """
+  Whether to show sub-team issues.
+  """
+  showSubTeamIssues: Boolean
+  """
+  Whether to show sub-team projects.
+  """
+  showSubTeamProjects: Boolean
+  """
+  Whether to show supervised issues.
+  """
+  showSupervisedIssues: Boolean
+  """
+  Whether to show triage issues.
+  """
+  showTriageIssues: Boolean
+  """
+  Whether to show unread items first.
+  """
+  showUnreadItemsFirst: Boolean
+  """
+  Whether to show the team cycle field.
+  """
+  teamFieldCycle: Boolean
+  """
+  Whether to show the team creation date field.
+  """
+  teamFieldDateCreated: Boolean
+  """
+  Whether to show the team updated date field.
+  """
+  teamFieldDateUpdated: Boolean
+  """
+  Whether to show the team identifier field.
+  """
+  teamFieldIdentifier: Boolean
+  """
+  Whether to show the team members field.
+  """
+  teamFieldMembers: Boolean
+  """
+  Whether to show the team membership field.
+  """
+  teamFieldMembership: Boolean
+  """
+  Whether to show the team owner field.
+  """
+  teamFieldOwner: Boolean
+  """
+  Whether to show the team projects field.
+  """
+  teamFieldProjects: Boolean
+  """
+  The team view ordering.
+  """
+  teamViewOrdering: String
+  """
+  Selected team IDs to show cycles for in timeline chronology bar.
+  """
+  timelineChronologyShowCycleTeamIds: [String!]
+  """
+  Whether to show week numbers in timeline chronology bar.
+  """
+  timelineChronologyShowWeekNumbers: Boolean
+  """
+  The zoom scale for the timeline view.
+  """
+  timelineZoomScale: Float
+  """
+  The triage view ordering.
+  """
+  triageViewOrdering: String
+  """
+  The issue ordering.
+  """
+  viewOrdering: String
+  """
+  The direction of the issue ordering.
+  """
+  viewOrderingDirection: String
+  """
+  The workspace members view ordering.
+  """
+  workspaceMembersViewOrdering: String
+}
+
+"""
+The client view this custom view is targeting.
+"""

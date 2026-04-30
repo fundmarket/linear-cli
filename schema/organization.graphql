@@ -1,0 +1,1388 @@
+# Organization, invites, domains, audit, subscription
+#
+# Types in this file:
+#   type Application
+#   type Organization
+#   type OrganizationAcceptedOrExpiredInviteDetailsPayload
+#   input OrganizationAuthSettingsInput
+#   type OrganizationCancelDeletePayload
+#   type OrganizationDeletePayload
+#   type OrganizationDomain
+#   enum OrganizationDomainAuthType
+#   type OrganizationDomainClaimPayload
+#   input OrganizationDomainCreateInput
+#   type OrganizationDomainPayload
+#   type OrganizationDomainSimplePayload
+#   input OrganizationDomainUpdateInput
+#   input OrganizationDomainVerificationInput
+#   type OrganizationExistsPayload
+#   type OrganizationInvite
+#   type OrganizationInviteConnection
+#   input OrganizationInviteCreateInput
+#   union OrganizationInviteDetailsPayload
+#   type OrganizationInviteEdge
+#   type OrganizationInviteFullDetailsPayload
+#   type OrganizationInvitePayload
+#   enum OrganizationInviteStatus
+#   input OrganizationInviteUpdateInput
+#   type OrganizationIpRestriction
+#   input OrganizationIpRestrictionInput
+#   input OrganizationLinearAgentMcpServerAllowlistEntryInput
+#   input OrganizationLinearAgentSettingsInput
+#   type OrganizationMeta
+#   type OrganizationOriginWebhookPayload
+#   type OrganizationPayload
+#   input OrganizationSecuritySettingsInput
+#   input OrganizationStartTrialInput
+#   type OrganizationStartTrialPayload
+#   input OrganizationUpdateInput
+#   type PaidSubscription
+
+"""
+Public information of the OAuth application.
+"""
+type Application {
+  """
+  OAuth application's client ID.
+  """
+  clientId: String!
+  """
+  Information about the application.
+  """
+  description: String
+  """
+  Name of the developer.
+  """
+  developer: String!
+  """
+  Url of the developer (homepage or docs).
+  """
+  developerUrl: String!
+  """
+  OAuth application's ID.
+  """
+  id: String!
+  """
+  Image of the application.
+  """
+  imageUrl: String
+  """
+  Application name.
+  """
+  name: String!
+}
+
+"""
+Customer approximate need count sorting options.
+"""
+
+"""
+An organization. Organizations are root-level objects that contain user accounts and teams.
+"""
+type Organization implements Node {
+  """
+  [INTERNAL] Whether the organization has enabled agent automation.
+  """
+  agentAutomationEnabled: Boolean!
+  """
+  [INTERNAL] Whether the organization has enabled the AI add-on (which at this point only includes triage suggestions).
+  """
+  aiAddonEnabled: Boolean!
+  """
+  Whether the organization has enabled AI discussion summaries for issues.
+  """
+  aiDiscussionSummariesEnabled: Boolean!
+  """
+  [INTERNAL] Configure per-modality AI host providers and model families.
+  """
+  aiProviderConfiguration: JSONObject
+  """
+  Whether the organization has enabled resolved thread AI summaries.
+  """
+  aiThreadSummariesEnabled: Boolean!
+  """
+  [DEPRECATED] Whether member users are allowed to send invites.
+  """
+  allowMembersToInvite: Boolean @deprecated(reason: "Use `securitySettings.invitationsRole` instead.")
+  """
+  [INTERNAL] Permitted AI providers.
+  """
+  allowedAiProviders: [String!]! @deprecated(reason: "Use aiProviderConfiguration instead.")
+  """
+  Allowed authentication providers, empty array means all are allowed.
+  """
+  allowedAuthServices: [String!]! @deprecated(reason: "Use authSettings.allowedAuthServices instead.")
+  """
+  Allowed file upload content types
+  """
+  allowedFileUploadContentTypes: [String!]
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Authentication settings for the organization.
+  """
+  authSettings: JSONObject!
+  """
+  [INTERNAL] Whether code intelligence is enabled for the organization.
+  """
+  codeIntelligenceEnabled: Boolean!
+  """
+  [INTERNAL] GitHub repository in owner/repo format for code intelligence.
+  """
+  codeIntelligenceRepository: String
+  """
+  [INTERNAL] Whether the organization has enabled the Coding Agent.
+  """
+  codingAgentEnabled: Boolean!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Aproximate number of issues in the organization, including archived ones.
+  """
+  createdIssueCount: Int!
+  """
+  Number of customers in the organization.
+  """
+  customerCount: Int!
+  """
+  Configuration settings for the Customers feature.
+  """
+  customersConfiguration: JSONObject!
+  """
+  Whether the organization is using Customers.
+  """
+  customersEnabled: Boolean!
+  """
+  Default schedule for how often feed summaries are generated.
+  """
+  defaultFeedSummarySchedule: FeedSummarySchedule
+  """
+  The time at which deletion of the organization was requested.
+  """
+  deletionRequestedAt: DateTime
+  """
+  [Internal] Facets associated with the organization.
+  """
+  facets: [Facet!]!
+  """
+  Whether the organization has enabled the feed feature.
+  """
+  feedEnabled: Boolean!
+  """
+  The month at which the fiscal year starts. Defaults to January (0).
+  """
+  fiscalYearStartMonth: Float!
+  """
+  [INTERNAL] Whether the organization has enabled generated updates.
+  """
+  generatedUpdatesEnabled: Boolean!
+  """
+  How git branches are formatted. If null, default formatting will be used.
+  """
+  gitBranchFormat: String
+  """
+  Whether issue descriptions should be included in Git integration linkback messages.
+  """
+  gitLinkbackDescriptionsEnabled: Boolean!
+  """
+  Whether the Git integration linkback messages should be sent to private repositories.
+  """
+  gitLinkbackMessagesEnabled: Boolean!
+  """
+  Whether the Git integration linkback messages should be sent to public repositories.
+  """
+  gitPublicLinkbackMessagesEnabled: Boolean!
+  """
+  Whether to hide other organizations for new users signing up with email domains claimed by this organization.
+  """
+  hideNonPrimaryOrganizations: Boolean! @deprecated(reason: "Use authSettings.hideNonPrimaryOrganizations instead.")
+  """
+  Whether HIPAA compliance is enabled for organization.
+  """
+  hipaaComplianceEnabled: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The n-weekly frequency at which to prompt for initiative updates. When not set, reminders are off.
+  """
+  initiativeUpdateReminderFrequencyInWeeks: Float
+  """
+  The day at which to prompt for initiative updates.
+  """
+  initiativeUpdateRemindersDay: Day!
+  """
+  The hour at which to prompt for initiative updates.
+  """
+  initiativeUpdateRemindersHour: Float!
+  """
+  Integrations associated with the organization.
+  """
+  integrations(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IntegrationConnection!
+  """
+  IP restriction configurations.
+  """
+  ipRestrictions: [OrganizationIpRestriction!]
+  """
+  Labels associated with the organization.
+  """
+  labels(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issue labels.
+    """
+    filter: IssueLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueLabelConnection!
+  """
+  [Internal] Whether the organization has enabled Linear Agent.
+  """
+  linearAgentEnabled: Boolean!
+  """
+  [Internal] Settings for Linear Agent features.
+  """
+  linearAgentSettings: JSONObject!
+  """
+  The organization's logo URL.
+  """
+  logoUrl: String
+  """
+  The organization's name.
+  """
+  name: String!
+  """
+  Rolling 30-day total upload volume for the organization, in megabytes.
+  """
+  periodUploadVolume: Float!
+  """
+  Previously used URL keys for the organization (last 3 are kept and redirected).
+  """
+  previousUrlKeys: [String!]!
+  """
+  Project labels associated with the organization.
+  """
+  projectLabels(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned project labels.
+    """
+    filter: ProjectLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ProjectLabelConnection!
+  """
+  The organization's project statuses.
+  """
+  projectStatuses: [ProjectStatus!]!
+  """
+  The n-weekly frequency at which to prompt for project updates. When not set, reminders are off.
+  """
+  projectUpdateReminderFrequencyInWeeks: Float
+  """
+  The day at which to prompt for project updates.
+  """
+  projectUpdateRemindersDay: Day!
+  """
+  The hour at which to prompt for project updates.
+  """
+  projectUpdateRemindersHour: Float!
+  """
+  [DEPRECATED] The frequency at which to prompt for project updates.
+  """
+  projectUpdatesReminderFrequency: ProjectUpdateReminderFrequency!
+    @deprecated(reason: "Use organization.projectUpdatesReminderFrequencyInWeeks instead")
+  """
+  The feature release channel the organization belongs to.
+  """
+  releaseChannel: ReleaseChannel!
+  """
+  [Internal] Whether release management is enabled for the organization.
+  """
+  releasesEnabled: Boolean!
+  """
+  [Internal] Whether agent invocation is restricted to full workspace members.
+  """
+  restrictAgentInvocationToMembers: Boolean
+  """
+  [DEPRECATED] Whether workspace label creation, update, and deletion is restricted to admins.
+  """
+  restrictLabelManagementToAdmins: Boolean @deprecated(reason: "Use `securitySettings.labelManagementRole` instead.")
+  """
+  [DEPRECATED] Whether team creation is restricted to admins.
+  """
+  restrictTeamCreationToAdmins: Boolean @deprecated(reason: "Use `securitySettings.teamCreationRole` instead.")
+  """
+  Whether the organization is using a roadmap.
+  """
+  roadmapEnabled: Boolean!
+  """
+  Whether SAML authentication is enabled for organization.
+  """
+  samlEnabled: Boolean!
+  """
+  [INTERNAL] SAML settings.
+  """
+  samlSettings: JSONObject
+  """
+  Whether SCIM provisioning is enabled for organization.
+  """
+  scimEnabled: Boolean!
+  """
+  [INTERNAL] SCIM settings.
+  """
+  scimSettings: JSONObject
+  """
+  Security settings for the organization.
+  """
+  securitySettings: JSONObject!
+  """
+  [DEPRECATED] Which day count to use for SLA calculations.
+  """
+  slaDayCount: SLADayCountType! @deprecated(reason: "No longer in use")
+  """
+  [Internal] Whether to automatically create a Slack channel when a new project is created.
+  """
+  slackAutoCreateProjectChannel: Boolean!
+  """
+  The Slack integration used for auto-creating project channels.
+  """
+  slackProjectChannelIntegration: Integration
+  """
+  The prefix used for auto-created Slack project channels.
+  """
+  slackProjectChannelPrefix: String!
+  """
+  [Internal] Whether the Slack project channels feature is enabled for the organization.
+  """
+  slackProjectChannelsEnabled: Boolean!
+  """
+  The organization's subscription to a paid plan.
+  """
+  subscription: PaidSubscription
+  """
+  Teams associated with the organization.
+  """
+  teams(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned teams.
+    """
+    filter: TeamFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TeamConnection!
+  """
+  Templates associated with the organization.
+  """
+  templates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned templates.
+    """
+    filter: NullableTemplateFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TemplateConnection!
+  """
+  [ALPHA] Theme settings for the organization.
+  """
+  themeSettings: JSONObject
+  """
+  The time at which the trial will end.
+  """
+  trialEndsAt: DateTime
+  """
+  The time at which the trial started.
+  """
+  trialStartsAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The organization's unique URL key.
+  """
+  urlKey: String!
+  """
+  Number of active users in the organization.
+  """
+  userCount: Int!
+  """
+  Users associated with the organization.
+  """
+  users(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Should query return disabled/suspended users (default: false).
+    """
+    includeDisabled: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): UserConnection!
+  """
+  [Internal] The list of working days. Sunday is 0, Monday is 1, etc.
+  """
+  workingDays: [Float!]!
+}
+
+type OrganizationAcceptedOrExpiredInviteDetailsPayload {
+  """
+  The status of the invite.
+  """
+  status: OrganizationInviteStatus!
+}
+
+input OrganizationAuthSettingsInput {
+  """
+  [Internal] The minimum role required for the auth service bypass exemption.
+  """
+  allowedAuthServiceBypassRole: String
+  """
+  Allowed authentication providers, empty array means all are allowed.
+  """
+  allowedAuthServices: [String!]
+  """
+  Whether to disable admin/owner auth service bypass.
+  """
+  disableAuthServiceBypass: Boolean
+  """
+  Whether to hide non-primary organizations during signup for users with matching email domains.
+  """
+  hideNonPrimaryOrganizations: Boolean
+}
+
+type OrganizationCancelDeletePayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type OrganizationDeletePayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Defines the use of a domain by an organization.
+"""
+
+"""
+Defines the use of a domain by an organization.
+"""
+type OrganizationDomain implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  What type of auth is the domain used for.
+  """
+  authType: OrganizationDomainAuthType!
+  """
+  Whether the domains was claimed by the organization through DNS verification.
+  """
+  claimed: Boolean
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who added the domain.
+  """
+  creator: User
+  """
+  Prevent users with this domain to create new workspaces.
+  """
+  disableOrganizationCreation: Boolean
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The identity provider the domain belongs to.
+  """
+  identityProvider: IdentityProvider
+  """
+  Domain name.
+  """
+  name: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  E-mail used to verify this domain.
+  """
+  verificationEmail: String
+  """
+  Is this domain verified.
+  """
+  verified: Boolean!
+}
+
+"""
+What type of auth is the domain used for.
+"""
+
+"""
+What type of auth is the domain used for.
+"""
+enum OrganizationDomainAuthType {
+  general
+  saml
+}
+
+"""
+[INTERNAL] Domain claim request response.
+"""
+
+"""
+[INTERNAL] Domain claim request response.
+"""
+type OrganizationDomainClaimPayload {
+  """
+  String to put into DNS for verification.
+  """
+  verificationString: String!
+}
+
+input OrganizationDomainCreateInput {
+  """
+  The authentication type this domain is for.
+  """
+  authType: String = "general"
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identity provider to which to add the domain.
+  """
+  identityProviderId: String
+  """
+  The domain name to add.
+  """
+  name: String!
+  """
+  The email address to which to send the verification code.
+  """
+  verificationEmail: String
+}
+
+"""
+[INTERNAL] Organization domain operation response.
+"""
+
+"""
+[INTERNAL] Organization domain operation response.
+"""
+type OrganizationDomainPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The organization domain that was created or updated.
+  """
+  organizationDomain: OrganizationDomain!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+[INTERNAL] Organization domain operation response.
+"""
+
+"""
+[INTERNAL] Organization domain operation response.
+"""
+type OrganizationDomainSimplePayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input OrganizationDomainUpdateInput {
+  """
+  Prevent users with this domain to create new workspaces. Only allowed to set on claimed domains!
+  """
+  disableOrganizationCreation: Boolean
+}
+
+input OrganizationDomainVerificationInput {
+  """
+  The identifier in UUID v4 format of the domain being verified.
+  """
+  organizationDomainId: String!
+  """
+  The verification code sent via email.
+  """
+  verificationCode: String!
+}
+
+type OrganizationExistsPayload {
+  """
+  Whether the organization exists.
+  """
+  exists: Boolean!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+An invitation to the organization that has been sent via email.
+"""
+
+"""
+An invitation to the organization that has been sent via email.
+"""
+type OrganizationInvite implements Node {
+  """
+  The time at which the invite was accepted. Null, if the invite hasn't been accepted.
+  """
+  acceptedAt: DateTime
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The invitees email address.
+  """
+  email: String!
+  """
+  The time at which the invite will be expiring. Null, if the invite shouldn't expire.
+  """
+  expiresAt: DateTime
+  """
+  The invite was sent to external address.
+  """
+  external: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The user who has accepted the invite. Null, if the invite hasn't been accepted.
+  """
+  invitee: User
+  """
+  The user who created the invitation.
+  """
+  inviter: User!
+  """
+  Extra metadata associated with the organization invite.
+  """
+  metadata: JSONObject
+  """
+  The organization that the invite is associated with.
+  """
+  organization: Organization!
+  """
+  The user role that the invitee will receive upon accepting the invite.
+  """
+  role: UserRoleType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type OrganizationInviteConnection {
+  edges: [OrganizationInviteEdge!]!
+  nodes: [OrganizationInvite!]!
+  pageInfo: PageInfo!
+}
+
+input OrganizationInviteCreateInput {
+  """
+  The email of the invitee.
+  """
+  email: String!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [INTERNAL] Optional metadata about the invite.
+  """
+  metadata: JSONObject
+  """
+  What user role the invite should grant.
+  """
+  role: UserRoleType = user
+  """
+  The teams that the user has been invited to.
+  """
+  teamIds: [String!]
+}
+
+union OrganizationInviteDetailsPayload =
+  | OrganizationAcceptedOrExpiredInviteDetailsPayload
+  | OrganizationInviteFullDetailsPayload
+
+type OrganizationInviteEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: OrganizationInvite!
+}
+
+type OrganizationInviteFullDetailsPayload {
+  """
+  Whether the invite has already been accepted.
+  """
+  accepted: Boolean!
+  """
+  Allowed authentication providers, empty array means all are allowed.
+  """
+  allowedAuthServices: [String!]!
+  """
+  When the invite was created.
+  """
+  createdAt: DateTime!
+  """
+  The email of the invitee.
+  """
+  email: String!
+  """
+  Whether the invite has expired.
+  """
+  expired: Boolean!
+  """
+  The name of the inviter.
+  """
+  inviter: String!
+  """
+  ID of the workspace the invite is for.
+  """
+  organizationId: String!
+  """
+  URL of the workspace logo the invite is for.
+  """
+  organizationLogoUrl: String
+  """
+  Name of the workspace the invite is for.
+  """
+  organizationName: String!
+  """
+  What user role the invite should grant.
+  """
+  role: UserRoleType!
+  """
+  The status of the invite.
+  """
+  status: OrganizationInviteStatus!
+}
+
+type OrganizationInvitePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The organization invite that was created or updated.
+  """
+  organizationInvite: OrganizationInvite!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The different statuses possible for an organization invite.
+"""
+
+"""
+The different statuses possible for an organization invite.
+"""
+enum OrganizationInviteStatus {
+  accepted
+  expired
+  pending
+}
+
+input OrganizationInviteUpdateInput {
+  """
+  The teams that the user has been invited to.
+  """
+  teamIds: [String!]!
+}
+
+type OrganizationIpRestriction {
+  """
+  Optional restriction description.
+  """
+  description: String
+  """
+  Whether the restriction is enabled.
+  """
+  enabled: Boolean!
+  """
+  IP range in CIDR format.
+  """
+  range: String!
+  """
+  Restriction type.
+  """
+  type: String!
+}
+
+"""
+[INTERNAL] Organization IP restriction configuration.
+"""
+
+"""
+[INTERNAL] Organization IP restriction configuration.
+"""
+input OrganizationIpRestrictionInput {
+  """
+  Optional restriction description.
+  """
+  description: String
+  """
+  Whether the restriction is enabled.
+  """
+  enabled: Boolean!
+  """
+  IP range in CIDR format.
+  """
+  range: String!
+  """
+  Restriction type.
+  """
+  type: String!
+}
+
+input OrganizationLinearAgentMcpServerAllowlistEntryInput {
+  """
+  [Internal] The MCP server URL that Linear Agent is allowed to use.
+  """
+  url: String!
+}
+
+input OrganizationLinearAgentSettingsInput {
+  """
+  [Internal] The MCP server allowlist for Linear Agent. When unset, all MCP servers are allowed.
+  """
+  mcpServersAllowlist: [OrganizationLinearAgentMcpServerAllowlistEntryInput!]
+  """
+  [Internal] Whether the organization has enabled MCP servers for Linear Agent.
+  """
+  mcpServersEnabled: Boolean
+  """
+  [Internal] Whether the organization has enabled web search for Linear Agent.
+  """
+  webSearchEnabled: Boolean
+}
+
+type OrganizationMeta {
+  """
+  Allowed authentication providers, empty array means all are allowed.
+  """
+  allowedAuthServices: [String!]!
+  """
+  The region the organization is hosted in.
+  """
+  region: String!
+}
+
+"""
+Organization origin for guidance rules.
+"""
+
+"""
+Organization origin for guidance rules.
+"""
+type OrganizationOriginWebhookPayload {
+  """
+  The type of origin, always 'Organization'.
+  """
+  type: String!
+}
+
+type OrganizationPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The organization that was created or updated.
+  """
+  organization: Organization
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input OrganizationSecuritySettingsInput {
+  """
+  The minimum role required to manage agent guidance prompts and settings.
+  """
+  agentGuidanceRole: UserRoleType
+  """
+  The minimum role required to manage API settings.
+  """
+  apiSettingsRole: UserRoleType
+  """
+  The minimum role required to import data.
+  """
+  importRole: UserRoleType
+  """
+  The minimum role required to install and connect new integrations.
+  """
+  integrationCreationRole: UserRoleType
+  """
+  The minimum role required to invite users.
+  """
+  invitationsRole: UserRoleType
+  """
+  The minimum role required to manage workspace labels.
+  """
+  labelManagementRole: UserRoleType
+  """
+  The minimum role required to create personal API keys.
+  """
+  personalApiKeysRole: UserRoleType
+  """
+  The minimum role required to create teams.
+  """
+  teamCreationRole: UserRoleType
+  """
+  The minimum role required to manage workspace templates.
+  """
+  templateManagementRole: UserRoleType
+}
+
+input OrganizationStartTrialInput {
+  """
+  The plan type to trial.
+  """
+  planType: String!
+}
+
+type OrganizationStartTrialPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input OrganizationUpdateInput {
+  """
+  [INTERNAL] Whether the organization has enabled agent automation.
+  """
+  agentAutomationEnabled: Boolean
+  """
+  [INTERNAL] Whether the organization has enabled the AI add-on.
+  """
+  aiAddonEnabled: Boolean
+  """
+  Whether the organization has enabled AI discussion summaries for issues.
+  """
+  aiDiscussionSummariesEnabled: Boolean
+  """
+  [INTERNAL] Configure per-modality AI host providers and model families.
+  """
+  aiProviderConfiguration: JSONObject
+  """
+  [INTERNAL] Whether the organization has opted in to AI telemetry.
+  """
+  aiTelemetryEnabled: Boolean
+  """
+  Whether the organization has enabled resolved thread AI summaries.
+  """
+  aiThreadSummariesEnabled: Boolean
+  """
+  List of services that are allowed to be used for login.
+  """
+  allowedAuthServices: [String!]
+  """
+  Allowed file upload content types.
+  """
+  allowedFileUploadContentTypes: [String!]
+  """
+  The authentication settings for the organization.
+  """
+  authSettings: OrganizationAuthSettingsInput
+  """
+  [INTERNAL] Whether code intelligence is enabled for the organization.
+  """
+  codeIntelligenceEnabled: Boolean
+  """
+  [INTERNAL] GitHub repository in owner/repo format for code intelligence.
+  """
+  codeIntelligenceRepository: String
+  """
+  [INTERNAL] Whether the organization has enabled the Coding Agent.
+  """
+  codingAgentEnabled: Boolean
+  """
+  [INTERNAL] Configuration settings for the Customers feature.
+  """
+  customersConfiguration: JSONObject
+  """
+  [INTERNAL] Whether the organization is using customers.
+  """
+  customersEnabled: Boolean
+  """
+  Default schedule for how often feed summaries are generated.
+  """
+  defaultFeedSummarySchedule: FeedSummarySchedule
+  """
+  Whether the organization has enabled the feed feature.
+  """
+  feedEnabled: Boolean
+  """
+  The month at which the fiscal year starts.
+  """
+  fiscalYearStartMonth: Float
+  """
+  [INTERNAL] Whether the organization has enabled generated updates.
+  """
+  generatedUpdatesEnabled: Boolean
+  """
+  How git branches are formatted. If null, default formatting will be used.
+  """
+  gitBranchFormat: String
+  """
+  Whether issue descriptions should be included in Git integration linkback messages.
+  """
+  gitLinkbackDescriptionsEnabled: Boolean
+  """
+  Whether the Git integration linkback messages should be sent for private repositories.
+  """
+  gitLinkbackMessagesEnabled: Boolean
+  """
+  Whether the Git integration linkback messages should be sent for public repositories.
+  """
+  gitPublicLinkbackMessagesEnabled: Boolean
+  """
+  Whether to hide other workspaces for new users signing up with email domains claimed by this organization.
+  """
+  hideNonPrimaryOrganizations: Boolean
+  """
+  Whether HIPAA compliance is enabled for organization.
+  """
+  hipaaComplianceEnabled: Boolean
+  """
+  [ALPHA] The n-weekly frequency at which to prompt for initiative updates.
+  """
+  initiativeUpdateReminderFrequencyInWeeks: Float
+  """
+  [ALPHA] The day at which initiative updates are sent.
+  """
+  initiativeUpdateRemindersDay: Day
+  """
+  [ALPHA] The hour at which initiative updates are sent.
+  """
+  initiativeUpdateRemindersHour: Float
+  """
+  IP restriction configurations controlling allowed access the workspace.
+  """
+  ipRestrictions: [OrganizationIpRestrictionInput!]
+  """
+  [Internal] Whether the organization has enabled Linear Agent.
+  """
+  linearAgentEnabled: Boolean
+  """
+  [Internal] Settings for Linear Agent features.
+  """
+  linearAgentSettings: OrganizationLinearAgentSettingsInput
+  """
+  The logo of the organization.
+  """
+  logoUrl: String
+  """
+  The name of the organization.
+  """
+  name: String
+  """
+  Whether the organization has opted for having to approve all OAuth applications for install.
+  """
+  oauthAppReview: Boolean
+  """
+  The n-weekly frequency at which to prompt for project updates.
+  """
+  projectUpdateReminderFrequencyInWeeks: Float
+  """
+  The day at which project updates are sent.
+  """
+  projectUpdateRemindersDay: Day
+  """
+  The hour at which project updates are sent.
+  """
+  projectUpdateRemindersHour: Float
+  """
+  Whether the organization has opted for reduced customer support attachment information.
+  """
+  reducedPersonalInformation: Boolean
+  """
+  Whether agent invocation is restricted to full workspace members.
+  """
+  restrictAgentInvocationToMembers: Boolean
+  """
+  Whether the organization is using roadmap.
+  """
+  roadmapEnabled: Boolean
+  """
+  The security settings for the organization.
+  """
+  securitySettings: OrganizationSecuritySettingsInput
+  """
+  Internal. Whether SLAs have been enabled for the organization.
+  """
+  slaEnabled: Boolean
+  """
+  [Internal] Whether to automatically create a Slack channel when a new project is created.
+  """
+  slackAutoCreateProjectChannel: Boolean
+  """
+  The ID of the Slack integration to use for auto-creating project channels.
+  """
+  slackProjectChannelIntegrationId: String
+  """
+  The prefix to use for auto-created Slack project channels (p-, proj-, or project-).
+  """
+  slackProjectChannelPrefix: String
+  """
+  [Internal] Whether the Slack project channels feature is enabled for the organization.
+  """
+  slackProjectChannelsEnabled: Boolean
+  """
+  [ALPHA] Theme settings for the organization.
+  """
+  themeSettings: JSONObject
+  """
+  The URL key of the organization.
+  """
+  urlKey: String
+  """
+  [Internal] The list of working days. Sunday is 0, Monday is 1, etc.
+  """
+  workingDays: [Float!]
+}
+
+"""
+A generic type of notification.
+"""
+
+"""
+The paid subscription of an organization.
+"""
+type PaidSubscription implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The date the subscription is scheduled to be canceled, if any.
+  """
+  cancelAt: DateTime
+  """
+  The date the subscription was canceled, if any.
+  """
+  canceledAt: DateTime
+  """
+  The collection method for this subscription, either automatically charged or invoiced.
+  """
+  collectionMethod: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The creator of the subscription.
+  """
+  creator: User
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The date the subscription will be billed next.
+  """
+  nextBillingAt: DateTime
+  """
+  The organization that the subscription is associated with.
+  """
+  organization: Organization!
+  """
+  The subscription type of a pending change. Null if no change pending.
+  """
+  pendingChangeType: String
+  """
+  The number of seats in the subscription.
+  """
+  seats: Float!
+  """
+  The maximum number of seats that will be billed in the subscription.
+  """
+  seatsMaximum: Float
+  """
+  The minimum number of seats that will be billed in the subscription.
+  """
+  seatsMinimum: Float
+  """
+  The subscription type.
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}

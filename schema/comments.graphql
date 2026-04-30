@@ -1,0 +1,851 @@
+# Comment and Reaction types
+#
+# Types in this file:
+#   type Comment
+#   type CommentChildWebhookPayload
+#   type CommentConnection
+#   input CommentCreateInput
+#   type CommentEdge
+#   type CommentPayload
+#   input CommentUpdateInput
+#   type CommentWebhookPayload
+#   type Reaction
+#   input ReactionCreateInput
+#   type ReactionPayload
+#   type ReactionWebhookPayload
+
+"""
+A comment associated with an entity.
+"""
+type Comment implements Node {
+  """
+  Agent session associated with this comment.
+  """
+  agentSession: AgentSession
+  """
+  [Internal] Agent sessions associated with this comment.
+  """
+  agentSessions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AgentSessionConnection!
+  """
+  [Internal] AI prompt progresses associated with this comment.
+  """
+  aiPromptProgresses(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned AI prompt progresses.
+    """
+    filter: AiPromptProgressFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AiPromptProgressConnection!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The comment content in markdown format.
+  """
+  body: String!
+  """
+  [Internal] The comment content as a Prosemirror document.
+  """
+  bodyData: String!
+  """
+  The bot that created the comment.
+  """
+  botActor: ActorBot
+  """
+  The children of the comment.
+  """
+  children(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Issues created from this comment.
+  """
+  createdIssues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  The document content that the comment is associated with.
+  """
+  documentContent: DocumentContent
+  """
+  The ID of the document content that the comment is associated with.
+  """
+  documentContentId: String
+  """
+  The time user edited the comment.
+  """
+  editedAt: DateTime
+  """
+  The external thread that the comment is synced with.
+  """
+  externalThread: SyncedExternalThread
+  """
+  The external user who wrote the comment.
+  """
+  externalUser: ExternalUser
+  """
+  [Internal] Whether the comment should be hidden from Linear clients. This is typically used for bot comments that provide redundant information (e.g., Slack Asks confirmation messages).
+  """
+  hideInLinear: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] The initiative that the comment is associated with.
+  """
+  initiative: Initiative
+  """
+  [Internal] The ID of the initiative that the comment is associated with.
+  """
+  initiativeId: String
+  """
+  The initiative update that the comment is associated with.
+  """
+  initiativeUpdate: InitiativeUpdate
+  """
+  The ID of the initiative update that the comment is associated with.
+  """
+  initiativeUpdateId: String
+  """
+  [Internal] Whether the comment is an artificial placeholder for an agent session thread created without a comment mention.
+  """
+  isArtificialAgentSessionRoot: Boolean!
+  """
+  The issue that the comment is associated with.
+  """
+  issue: Issue
+  """
+  The ID of the issue that the comment is associated with.
+  """
+  issueId: String
+  """
+  [Internal] The user on whose behalf the comment was created, e.g. when the Linear assistant creates a comment for a user.
+  """
+  onBehalfOf: User
+  """
+  The parent comment under which the current comment is nested.
+  """
+  parent: Comment
+  """
+  The ID of the parent comment under which the current comment is nested.
+  """
+  parentId: String
+  """
+  The post that the comment is associated with.
+  """
+  post: Post
+  """
+  [Internal] The project that the comment is associated with.
+  """
+  project: Project
+  """
+  [Internal] The ID of the project that the comment is associated with.
+  """
+  projectId: String
+  """
+  The project update that the comment is associated with.
+  """
+  projectUpdate: ProjectUpdate
+  """
+  The ID of the project update that the comment is associated with.
+  """
+  projectUpdateId: String
+  """
+  The text that this comment references. Only defined for inline comments.
+  """
+  quotedText: String
+  """
+  Emoji reaction summary, grouped by emoji type.
+  """
+  reactionData: JSONObject!
+  """
+  Reactions associated with the comment.
+  """
+  reactions: [Reaction!]!
+  """
+  The time the resolvingUser resolved the thread.
+  """
+  resolvedAt: DateTime
+  """
+  The comment that resolved the thread.
+  """
+  resolvingComment: Comment
+  """
+  The ID of the comment that resolved the thread.
+  """
+  resolvingCommentId: String
+  """
+  The user that resolved the thread.
+  """
+  resolvingUser: User
+  """
+  [Internal] Agent sessions spawned from this comment.
+  """
+  spawnedAgentSessions(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): AgentSessionConnection!
+  """
+  The external services the comment is synced with.
+  """
+  syncedWith: [ExternalEntityInfo!]
+  """
+  [Internal] A generated summary of the comment thread.
+  """
+  threadSummary: JSONObject
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Comment's URL.
+  """
+  url: String!
+  """
+  The user who wrote the comment.
+  """
+  user: User
+}
+
+"""
+Certain properties of a comment.
+"""
+
+"""
+Certain properties of a comment.
+"""
+type CommentChildWebhookPayload {
+  """
+  The body of the comment.
+  """
+  body: String!
+  """
+  The ID of the document content this comment belongs to.
+  """
+  documentContentId: String
+  """
+  The ID of the comment.
+  """
+  id: String!
+  """
+  [Internal] The ID of the initiative this comment belongs to.
+  """
+  initiativeId: String
+  """
+  The ID of the initiative update this comment belongs to.
+  """
+  initiativeUpdateId: String
+  """
+  The ID of the issue this comment belongs to.
+  """
+  issueId: String
+  """
+  [Internal] The ID of the project this comment belongs to.
+  """
+  projectId: String
+  """
+  The ID of the project update this comment belongs to.
+  """
+  projectUpdateId: String
+  """
+  The ID of the user who created this comment.
+  """
+  userId: String
+}
+
+"""
+Comment filtering options.
+"""
+
+type CommentConnection {
+  edges: [CommentEdge!]!
+  nodes: [Comment!]!
+  pageInfo: PageInfo!
+}
+
+input CommentCreateInput {
+  """
+  The comment content in markdown format.
+  """
+  body: String
+  """
+  [Internal] The comment content as a Prosemirror document.
+  """
+  bodyData: JSON
+  """
+  Create comment as a user with the provided name. This option is only available to OAuth applications creating comments in `actor=app` mode.
+  """
+  createAsUser: String
+  """
+  Flag to indicate this comment should be created on the issue's synced Slack comment thread. If no synced Slack comment thread exists, the mutation will fail. If there are multiple synced Slack threads on the issue, the oldest one will be targeted.
+  """
+  createOnSyncedSlackThread: Boolean
+  """
+  The date when the comment was created (e.g. if importing from another system). Must be a date in the past. If none is provided, the backend will generate the time as now.
+  """
+  createdAt: DateTime
+  """
+  Provide an external user avatar URL. Can only be used in conjunction with the `createAsUser` options. This option is only available to OAuth applications creating comments in `actor=app` mode.
+  """
+  displayIconUrl: String
+  """
+  Flag to prevent auto subscription to the issue the comment is created on.
+  """
+  doNotSubscribeToIssue: Boolean
+  """
+  The document content to associate the comment with.
+  """
+  documentContentId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [Internal] The initiative to associate the comment with.
+  """
+  initiativeId: String
+  """
+  The initiative update to associate the comment with.
+  """
+  initiativeUpdateId: String
+  """
+  The issue to associate the comment with. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  The parent comment under which to nest a current comment.
+  """
+  parentId: String
+  """
+  The post to associate the comment with.
+  """
+  postId: String
+  """
+  [Internal] The project to associate the comment with.
+  """
+  projectId: String
+  """
+  The project update to associate the comment with.
+  """
+  projectUpdateId: String
+  """
+  The text that this comment references. Only defined for inline comments.
+  """
+  quotedText: String
+  """
+  [INTERNAL] The identifiers of the users subscribing to this comment thread.
+  """
+  subscriberIds: [String!]
+}
+
+type CommentEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Comment!
+}
+
+"""
+Comment filtering options.
+"""
+
+type CommentPayload {
+  """
+  The comment that was created or updated.
+  """
+  comment: Comment!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input CommentUpdateInput {
+  """
+  The comment content.
+  """
+  body: String
+  """
+  [Internal] The comment content as a Prosemirror document.
+  """
+  bodyData: JSON
+  """
+  [INTERNAL] Flag to prevent auto subscription to the issue the comment is updated on.
+  """
+  doNotSubscribeToIssue: Boolean
+  """
+  The text that this comment references. Only defined for inline comments.
+  """
+  quotedText: String
+  """
+  [INTERNAL] The child comment that resolves this thread.
+  """
+  resolvingCommentId: String
+  """
+  [INTERNAL] The user who resolved this thread.
+  """
+  resolvingUserId: String
+  """
+  [INTERNAL] The identifiers of the users subscribing to this comment.
+  """
+  subscriberIds: [String!]
+}
+
+"""
+Payload for a comment webhook.
+"""
+
+"""
+Payload for a comment webhook.
+"""
+type CommentWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The body of the comment.
+  """
+  body: String!
+  """
+  The bot actor data for this comment.
+  """
+  botActor: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The document content for this comment.
+  """
+  documentContent: DocumentContentChildWebhookPayload
+  """
+  The ID of the document content this comment belongs to.
+  """
+  documentContentId: String
+  """
+  When the comment was last edited.
+  """
+  editedAt: String
+  """
+  The external user who created this comment.
+  """
+  externalUser: ExternalUserChildWebhookPayload
+  """
+  The ID of the external user who created this comment.
+  """
+  externalUserId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  [Internal] The ID of the initiative this comment belongs to.
+  """
+  initiativeId: String
+  """
+  The initiative update this comment belongs to.
+  """
+  initiativeUpdate: InitiativeUpdateChildWebhookPayload
+  """
+  The ID of the initiative update this comment belongs to.
+  """
+  initiativeUpdateId: String
+  """
+  The issue this comment belongs to.
+  """
+  issue: IssueChildWebhookPayload
+  """
+  The ID of the issue this comment belongs to.
+  """
+  issueId: String
+  """
+  The parent comment.
+  """
+  parent: CommentChildWebhookPayload
+  """
+  The ID of the parent comment.
+  """
+  parentId: String
+  """
+  The ID of the post this comment belongs to.
+  """
+  postId: String
+  """
+  [Internal] The ID of the project this comment belongs to.
+  """
+  projectId: String
+  """
+  The project update this comment belongs to.
+  """
+  projectUpdate: ProjectUpdateChildWebhookPayload
+  """
+  The ID of the project update this comment belongs to.
+  """
+  projectUpdateId: String
+  """
+  The quoted text in this comment.
+  """
+  quotedText: String
+  """
+  The reaction data for this comment.
+  """
+  reactionData: JSONObject!
+  """
+  When the comment was resolved.
+  """
+  resolvedAt: String
+  """
+  The ID of the comment that resolved this comment.
+  """
+  resolvingCommentId: String
+  """
+  The ID of the user who resolved this comment.
+  """
+  resolvingUserId: String
+  """
+  The entity this comment is synced with.
+  """
+  syncedWith: JSONObject
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The user who created this comment.
+  """
+  user: UserChildWebhookPayload
+  """
+  The ID of the user who created this comment.
+  """
+  userId: String
+}
+
+"""
+Issue completion date sorting options.
+"""
+
+"""
+A reaction associated with a comment or a project update.
+"""
+type Reaction implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The comment that the reaction is associated with.
+  """
+  comment: Comment
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Name of the reaction's emoji.
+  """
+  emoji: String!
+  """
+  The external user that created the reaction.
+  """
+  externalUser: ExternalUser
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative update that the reaction is associated with.
+  """
+  initiativeUpdate: InitiativeUpdate
+  """
+  The issue that the reaction is associated with.
+  """
+  issue: Issue
+  """
+  The post that the reaction is associated with.
+  """
+  post: Post
+  """
+  The project update that the reaction is associated with.
+  """
+  projectUpdate: ProjectUpdate
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user that created the reaction.
+  """
+  user: User
+}
+
+"""
+Reaction filtering options.
+"""
+
+input ReactionCreateInput {
+  """
+  The comment to associate the reaction with.
+  """
+  commentId: String
+  """
+  The emoji the user reacted with.
+  """
+  emoji: String!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The update to associate the reaction with.
+  """
+  initiativeUpdateId: String
+  """
+  The issue to associate the reaction with. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  [Internal] The post to associate the reaction with.
+  """
+  postId: String
+  """
+  The project update to associate the reaction with.
+  """
+  projectUpdateId: String
+  """
+  [Internal] The pull request comment to associate the reaction with.
+  """
+  pullRequestCommentId: String
+  """
+  [Internal] The pull request to associate the reaction with.
+  """
+  pullRequestId: String
+}
+
+"""
+Reaction filtering options.
+"""
+
+type ReactionPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  reaction: Reaction!
+  success: Boolean!
+}
+
+"""
+Payload for a reaction webhook.
+"""
+
+"""
+Payload for a reaction webhook.
+"""
+type ReactionWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The comment the reaction is associated with.
+  """
+  comment: CommentChildWebhookPayload
+  """
+  The ID of the comment that the reaction is associated with.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  Name of the reaction's emoji.
+  """
+  emoji: String!
+  """
+  The ID of the external user that created the reaction.
+  """
+  externalUserId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The ID of the initiative update that the reaction is associated with.
+  """
+  initiativeUpdateId: String
+  """
+  The issue the reaction is associated with.
+  """
+  issue: IssueChildWebhookPayload
+  """
+  The ID of the issue that the reaction is associated with.
+  """
+  issueId: String
+  """
+  The ID of the post that the reaction is associated with.
+  """
+  postId: String
+  """
+  The project update the reaction is associated with.
+  """
+  projectUpdate: ProjectUpdateChildWebhookPayload
+  """
+  The ID of the project update that the reaction is associated with.
+  """
+  projectUpdateId: String
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The user that created the reaction.
+  """
+  user: UserChildWebhookPayload
+  """
+  The ID of the user that created the reaction.
+  """
+  userId: String
+}
+
+"""
+Comparator for relation existence.
+"""

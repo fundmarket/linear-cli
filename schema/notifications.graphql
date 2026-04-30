@@ -1,0 +1,801 @@
+# Notification types and subscriptions
+#
+# Types in this file:
+#   interface Notification
+#   type NotificationArchivePayload
+#   type NotificationBatchActionPayload
+#   enum NotificationCategory
+#   type NotificationCategoryPreferences
+#   input NotificationCategoryPreferencesInput
+#   enum NotificationChannel
+#   type NotificationChannelPreferences
+#   type NotificationConnection
+#   type NotificationDeliveryPreferences
+#   type NotificationDeliveryPreferencesChannel
+#   input NotificationDeliveryPreferencesChannelInput
+#   type NotificationDeliveryPreferencesDay
+#   input NotificationDeliveryPreferencesDayInput
+#   input NotificationDeliveryPreferencesInput
+#   type NotificationDeliveryPreferencesSchedule
+#   input NotificationDeliveryPreferencesScheduleInput
+#   type NotificationEdge
+#   input NotificationEntityInput
+#   type NotificationPayload
+#   interface NotificationSubscription
+#   type NotificationSubscriptionConnection
+#   input NotificationSubscriptionCreateInput
+#   type NotificationSubscriptionEdge
+#   type NotificationSubscriptionPayload
+#   input NotificationSubscriptionUpdateInput
+#   input NotificationUpdateInput
+#   union NotificationWebhookPayload
+
+"""
+A notification sent to a user.
+"""
+interface Notification implements Entity & Node {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type NotificationArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Notification
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type NotificationBatchActionPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The notifications that were updated.
+  """
+  notifications: [Notification!]!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The categories of notifications a user can subscribe to.
+"""
+
+"""
+The categories of notifications a user can subscribe to.
+"""
+enum NotificationCategory {
+  appsAndIntegrations
+  assignments
+  commentsAndReplies
+  customers
+  documentChanges
+  feed
+  mentions
+  postsAndUpdates
+  reactions
+  reminders
+  reviews
+  statusChanges
+  subscriptions
+  system
+  triage
+}
+
+"""
+A user's notification category preferences.
+"""
+
+"""
+A user's notification category preferences.
+"""
+type NotificationCategoryPreferences {
+  """
+  The preferences for notifications about apps and integrations.
+  """
+  appsAndIntegrations: NotificationChannelPreferences!
+  """
+  The preferences for notifications about assignments.
+  """
+  assignments: NotificationChannelPreferences!
+  """
+  The preferences for notifications about comments and replies.
+  """
+  commentsAndReplies: NotificationChannelPreferences!
+  """
+  The preferences for customer notifications.
+  """
+  customers: NotificationChannelPreferences!
+  """
+  The preferences for notifications about document changes.
+  """
+  documentChanges: NotificationChannelPreferences!
+  """
+  The preferences for feed summary notifications.
+  """
+  feed: NotificationChannelPreferences!
+  """
+  The preferences for notifications about mentions.
+  """
+  mentions: NotificationChannelPreferences!
+  """
+  The preferences for notifications about posts and updates.
+  """
+  postsAndUpdates: NotificationChannelPreferences!
+  """
+  The preferences for notifications about reactions.
+  """
+  reactions: NotificationChannelPreferences!
+  """
+  The preferences for notifications about reminders.
+  """
+  reminders: NotificationChannelPreferences!
+  """
+  The preferences for notifications about reviews.
+  """
+  reviews: NotificationChannelPreferences!
+  """
+  The preferences for notifications about status changes.
+  """
+  statusChanges: NotificationChannelPreferences!
+  """
+  The preferences for notifications about subscriptions.
+  """
+  subscriptions: NotificationChannelPreferences!
+  """
+  The preferences for system notifications.
+  """
+  system: NotificationChannelPreferences!
+  """
+  The preferences for triage notifications.
+  """
+  triage: NotificationChannelPreferences!
+}
+
+input NotificationCategoryPreferencesInput {
+  """
+  The preferences for notifications about apps and integrations.
+  """
+  appsAndIntegrations: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about assignments.
+  """
+  assignments: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about comments and replies.
+  """
+  commentsAndReplies: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about customers.
+  """
+  customers: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about document changes.
+  """
+  documentChanges: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about feed summaries.
+  """
+  feed: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about mentions.
+  """
+  mentions: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about posts and updates.
+  """
+  postsAndUpdates: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about reactions.
+  """
+  reactions: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about reminders.
+  """
+  reminders: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about reviews.
+  """
+  reviews: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about status changes.
+  """
+  statusChanges: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about subscriptions.
+  """
+  subscriptions: PartialNotificationChannelPreferencesInput
+  """
+  The preferences for notifications about triage.
+  """
+  triage: PartialNotificationChannelPreferencesInput
+}
+
+"""
+The delivery channels a user can receive notifications in.
+"""
+
+"""
+The delivery channels a user can receive notifications in.
+"""
+enum NotificationChannel {
+  desktop
+  email
+  mobile
+  slack
+}
+
+"""
+A user's notification channel preferences, indicating if a channel is enabled or not
+"""
+
+"""
+A user's notification channel preferences, indicating if a channel is enabled or not
+"""
+type NotificationChannelPreferences {
+  """
+  Whether notifications are currently enabled for desktop.
+  """
+  desktop: Boolean!
+  """
+  Whether notifications are currently enabled for email.
+  """
+  email: Boolean!
+  """
+  Whether notifications are currently enabled for mobile.
+  """
+  mobile: Boolean!
+  """
+  Whether notifications are currently enabled for Slack.
+  """
+  slack: Boolean!
+}
+
+type NotificationConnection {
+  edges: [NotificationEdge!]!
+  nodes: [Notification!]!
+  pageInfo: PageInfo!
+}
+
+"""
+A user's notification delivery preferences.
+"""
+
+"""
+A user's notification delivery preferences.
+"""
+type NotificationDeliveryPreferences {
+  """
+  The delivery preferences for the mobile channel.
+  """
+  mobile: NotificationDeliveryPreferencesChannel
+}
+
+"""
+A user's notification delivery preferences.
+"""
+
+"""
+A user's notification delivery preferences.
+"""
+type NotificationDeliveryPreferencesChannel {
+  """
+  [DEPRECATED] Whether notifications are enabled for this channel. Use notificationChannelPreferences instead.
+  """
+  notificationsDisabled: Boolean @deprecated(reason: "This field has been replaced by notificationChannelPreferences")
+  """
+  The schedule for notifications on this channel.
+  """
+  schedule: NotificationDeliveryPreferencesSchedule
+}
+
+input NotificationDeliveryPreferencesChannelInput {
+  """
+  The schedule for notifications on this channel.
+  """
+  schedule: NotificationDeliveryPreferencesScheduleInput
+}
+
+"""
+A user's notification delivery schedule for a particular day.
+"""
+
+"""
+A user's notification delivery schedule for a particular day.
+"""
+type NotificationDeliveryPreferencesDay {
+  """
+  The time notifications end.
+  """
+  end: String
+  """
+  The time notifications start.
+  """
+  start: String
+}
+
+input NotificationDeliveryPreferencesDayInput {
+  """
+  The time notifications end.
+  """
+  end: String
+  """
+  The time notifications start.
+  """
+  start: String
+}
+
+input NotificationDeliveryPreferencesInput {
+  """
+  The delivery preferences for the mobile channel.
+  """
+  mobile: NotificationDeliveryPreferencesChannelInput
+}
+
+"""
+A user's notification delivery schedule for a particular day.
+"""
+
+"""
+A user's notification delivery schedule for a particular day.
+"""
+type NotificationDeliveryPreferencesSchedule {
+  """
+  Whether the schedule is disabled.
+  """
+  disabled: Boolean
+  """
+  Delivery preferences for Friday.
+  """
+  friday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Monday.
+  """
+  monday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Saturday.
+  """
+  saturday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Sunday.
+  """
+  sunday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Thursday.
+  """
+  thursday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Tuesday.
+  """
+  tuesday: NotificationDeliveryPreferencesDay!
+  """
+  Delivery preferences for Wednesday.
+  """
+  wednesday: NotificationDeliveryPreferencesDay!
+}
+
+input NotificationDeliveryPreferencesScheduleInput {
+  """
+  Whether the schedule is disabled.
+  """
+  disabled: Boolean
+  """
+  Delivery preferences for Friday.
+  """
+  friday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Monday.
+  """
+  monday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Saturday.
+  """
+  saturday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Sunday.
+  """
+  sunday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Thursday.
+  """
+  thursday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Tuesday.
+  """
+  tuesday: NotificationDeliveryPreferencesDayInput!
+  """
+  Delivery preferences for Wednesday.
+  """
+  wednesday: NotificationDeliveryPreferencesDayInput!
+}
+
+type NotificationEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Notification!
+}
+
+"""
+Describes the type and id of the entity to target for notifications.
+"""
+
+"""
+Describes the type and id of the entity to target for notifications.
+"""
+input NotificationEntityInput {
+  """
+  The id of the notification.
+  """
+  id: String
+  """
+  The id of the initiative related to the notification.
+  """
+  initiativeId: String
+  """
+  The id of the initiative update related to the notification.
+  """
+  initiativeUpdateId: String
+  """
+  The id of the issue related to the notification.
+  """
+  issueId: String
+  """
+  The id of the OAuth client approval related to the notification.
+  """
+  oauthClientApprovalId: String
+  """
+  [DEPRECATED] The id of the project related to the notification.
+  """
+  projectId: String
+  """
+  The id of the project update related to the notification.
+  """
+  projectUpdateId: String
+}
+
+"""
+Notification filtering options.
+"""
+
+type NotificationPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The notification that was created or updated.
+  """
+  notification: Notification!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Notification subscriptions for models.
+"""
+
+"""
+Notification subscriptions for models.
+"""
+interface NotificationSubscription implements Entity & Node {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The contextual custom view associated with the notification subscription.
+  """
+  customView: CustomView
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the notification subscription.
+  """
+  initiative: Initiative
+  """
+  The contextual label view associated with the notification subscription.
+  """
+  label: IssueLabel
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team associated with the notification subscription.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user view associated with the notification subscription.
+  """
+  user: User
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+type NotificationSubscriptionConnection {
+  edges: [NotificationSubscriptionEdge!]!
+  nodes: [NotificationSubscription!]!
+  pageInfo: PageInfo!
+}
+
+input NotificationSubscriptionCreateInput {
+  """
+  Whether the subscription is active.
+  """
+  active: Boolean
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The identifier of the custom view to subscribe to.
+  """
+  customViewId: String
+  """
+  The identifier of the customer to subscribe to.
+  """
+  customerId: String
+  """
+  The identifier of the cycle to subscribe to.
+  """
+  cycleId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the initiative to subscribe to.
+  """
+  initiativeId: String
+  """
+  The identifier of the label to subscribe to.
+  """
+  labelId: String
+  """
+  The types of notifications of the subscription.
+  """
+  notificationSubscriptionTypes: [String!]
+  """
+  The identifier of the project to subscribe to.
+  """
+  projectId: String
+  """
+  The identifier of the team to subscribe to.
+  """
+  teamId: String
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+  """
+  The identifier of the user to subscribe to.
+  """
+  userId: String
+}
+
+type NotificationSubscriptionEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: NotificationSubscription!
+}
+
+type NotificationSubscriptionPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The notification subscription that was created or updated.
+  """
+  notificationSubscription: NotificationSubscription!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input NotificationSubscriptionUpdateInput {
+  """
+  Whether the subscription is active.
+  """
+  active: Boolean
+  """
+  The types of notifications of the subscription.
+  """
+  notificationSubscriptionTypes: [String!]
+}
+
+input NotificationUpdateInput {
+  """
+  The id of the project update related to the notification.
+  """
+  initiativeUpdateId: String
+  """
+  The id of the project update related to the notification.
+  """
+  projectUpdateId: String
+  """
+  The time when notification was marked as read.
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+}
+
+union NotificationWebhookPayload =
+  | IssueAssignedToYouNotificationWebhookPayload
+  | IssueCommentMentionNotificationWebhookPayload
+  | IssueCommentReactionNotificationWebhookPayload
+  | IssueEmojiReactionNotificationWebhookPayload
+  | IssueMentionNotificationWebhookPayload
+  | IssueNewCommentNotificationWebhookPayload
+  | IssueStatusChangedNotificationWebhookPayload
+  | IssueUnassignedFromYouNotificationWebhookPayload
+  | OtherNotificationWebhookPayload

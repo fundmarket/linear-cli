@@ -1,0 +1,307 @@
+# Root Subscription type — real-time events
+#
+# Types in this file:
+#   type Subscription
+
+type Subscription {
+  """
+  Triggered when an agent activity is created
+  """
+  agentActivityCreated: AgentActivity!
+  """
+  Triggered when an agent activity is updated
+  """
+  agentActivityUpdated: AgentActivity!
+  """
+  Triggered when an agent session is created
+  """
+  agentSessionCreated: AgentSession!
+  """
+  Triggered when an agent session is updated
+  """
+  agentSessionUpdated: AgentSession!
+  """
+  Triggered when an ai conversation is updated
+  """
+  aiConversationUpdated: AiConversation!
+  """
+  Triggered when an ai prompt progress is created
+  """
+  aiPromptProgressCreated(filter: AiPromptProgressSubscriptionFilter): AiPromptProgress!
+  """
+  Triggered when an ai prompt progress is updated
+  """
+  aiPromptProgressUpdated(filter: AiPromptProgressSubscriptionFilter): AiPromptProgress!
+  """
+  Triggered when a comment is archived
+  """
+  commentArchived: Comment!
+  """
+  Triggered when a comment is created
+  """
+  commentCreated: Comment!
+  """
+  Triggered when a comment is deleted
+  """
+  commentDeleted: Comment!
+  """
+  Triggered when a a comment is unarchived
+  """
+  commentUnarchived: Comment!
+  """
+  Triggered when a comment is updated
+  """
+  commentUpdated: Comment!
+  """
+  Triggered when a cycle is archived
+  """
+  cycleArchived: Cycle!
+  """
+  Triggered when a cycle is created
+  """
+  cycleCreated: Cycle!
+  """
+  Triggered when a cycle is updated
+  """
+  cycleUpdated: Cycle!
+  """
+  Triggered when a document is archived
+  """
+  documentArchived: Document!
+  """
+  Triggered when a document content is created
+  """
+  documentContentCreated: DocumentContent!
+  """
+  Triggered when a document content draft is created
+  """
+  documentContentDraftCreated: DocumentContentDraft!
+  """
+  Triggered when a document content draft is deleted
+  """
+  documentContentDraftDeleted: DocumentContentDraft!
+  """
+  Triggered when a document content draft is updated
+  """
+  documentContentDraftUpdated: DocumentContentDraft!
+  """
+  Triggered when a document content is updated
+  """
+  documentContentUpdated: DocumentContent!
+  """
+  Triggered when a document is created
+  """
+  documentCreated: Document!
+  """
+  Triggered when a a document is unarchived
+  """
+  documentUnarchived: Document!
+  """
+  Triggered when a document is updated
+  """
+  documentUpdated: Document!
+  """
+  Triggered when a draft is created
+  """
+  draftCreated: Draft!
+  """
+  Triggered when a draft is deleted
+  """
+  draftDeleted: Draft!
+  """
+  Triggered when a draft is updated
+  """
+  draftUpdated: Draft!
+  """
+  Triggered when a favorite is created
+  """
+  favoriteCreated: Favorite!
+  """
+  Triggered when a favorite is deleted
+  """
+  favoriteDeleted: Favorite!
+  """
+  Triggered when a favorite is updated
+  """
+  favoriteUpdated: Favorite!
+  """
+  Triggered when an initiative is created
+  """
+  initiativeCreated: Initiative!
+  """
+  Triggered when an initiative is deleted
+  """
+  initiativeDeleted: Initiative!
+  """
+  Triggered when an initiative is updated
+  """
+  initiativeUpdated: Initiative!
+  """
+  Triggered when an issue is archived
+  """
+  issueArchived: Issue!
+  """
+  Triggered when an issue is created
+  """
+  issueCreated(filter: IssueSubscriptionFilter): Issue!
+  """
+  Triggered when an issue draft is created
+  """
+  issueDraftCreated: IssueDraft!
+  """
+  Triggered when an issue draft is deleted
+  """
+  issueDraftDeleted: IssueDraft!
+  """
+  Triggered when an issue draft is updated
+  """
+  issueDraftUpdated: IssueDraft!
+  """
+  Triggered when an issue history is created
+  """
+  issueHistoryCreated: IssueHistory!
+  """
+  Triggered when an issue history is updated
+  """
+  issueHistoryUpdated: IssueHistory!
+  """
+  Triggered when an issue label is created
+  """
+  issueLabelCreated: IssueLabel!
+  """
+  Triggered when an issue label is deleted
+  """
+  issueLabelDeleted: IssueLabel!
+  """
+  Triggered when an issue label is updated
+  """
+  issueLabelUpdated: IssueLabel!
+  """
+  Triggered when an issue relation is created
+  """
+  issueRelationCreated: IssueRelation!
+  """
+  Triggered when an issue relation is deleted
+  """
+  issueRelationDeleted: IssueRelation!
+  """
+  Triggered when an issue relation is updated
+  """
+  issueRelationUpdated: IssueRelation!
+  """
+  Triggered when a an issue is unarchived
+  """
+  issueUnarchived: Issue!
+  """
+  Triggered when an issue is updated
+  """
+  issueUpdated(filter: IssueSubscriptionFilter): Issue!
+  """
+  Triggered when a notification is archived
+  """
+  notificationArchived: Notification!
+  """
+  Triggered when a notification is created
+  """
+  notificationCreated: Notification!
+  """
+  Triggered when a notification is deleted
+  """
+  notificationDeleted: Notification!
+  """
+  Triggered when a a notification is unarchived
+  """
+  notificationUnarchived: Notification!
+  """
+  Triggered when a notification is updated
+  """
+  notificationUpdated: Notification!
+  """
+  Triggered when an organization is updated
+  """
+  organizationUpdated: Organization!
+  """
+  Triggered when a project is archived
+  """
+  projectArchived: Project!
+  """
+  Triggered when a project is created
+  """
+  projectCreated: Project!
+  """
+  Triggered when a a project is unarchived
+  """
+  projectUnarchived: Project!
+  """
+  Triggered when a project update is created
+  """
+  projectUpdateCreated: ProjectUpdate!
+  """
+  Triggered when a project update is deleted
+  """
+  projectUpdateDeleted: ProjectUpdate!
+  """
+  Triggered when a project update is updated
+  """
+  projectUpdateUpdated: ProjectUpdate!
+  """
+  Triggered when a project is updated
+  """
+  projectUpdated: Project!
+  """
+  Triggered when a roadmap is created
+  """
+  roadmapCreated: Roadmap!
+  """
+  Triggered when a roadmap is deleted
+  """
+  roadmapDeleted: Roadmap!
+  """
+  Triggered when a roadmap is updated
+  """
+  roadmapUpdated: Roadmap!
+  """
+  Triggered when a team is created
+  """
+  teamCreated: Team!
+  """
+  Triggered when a team is deleted
+  """
+  teamDeleted: Team!
+  """
+  Triggered when a team membership is created
+  """
+  teamMembershipCreated: TeamMembership!
+  """
+  Triggered when a team membership is deleted
+  """
+  teamMembershipDeleted: TeamMembership!
+  """
+  Triggered when a team membership is updated
+  """
+  teamMembershipUpdated: TeamMembership!
+  """
+  Triggered when a team is updated
+  """
+  teamUpdated: Team!
+  """
+  Triggered when an user is created
+  """
+  userCreated: User!
+  """
+  Triggered when an user is updated
+  """
+  userUpdated: User!
+  """
+  Triggered when a workflow state is archived
+  """
+  workflowStateArchived: WorkflowState!
+  """
+  Triggered when a workflow state is created
+  """
+  workflowStateCreated: WorkflowState!
+  """
+  Triggered when a workflow state is updated
+  """
+  workflowStateUpdated: WorkflowState!
+}

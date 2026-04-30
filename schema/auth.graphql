@@ -1,0 +1,1111 @@
+# Authentication, OAuth, SSO, passkey types
+#
+# Types in this file:
+#   type AuthIdentityProvider
+#   type AuthOrganization
+#   type AuthResolverResponse
+#   type AuthUser
+#   type AuthenticationSessionResponse
+#   enum AuthenticationSessionType
+#   type EmailIntakeAddress
+#   input EmailIntakeAddressCreateInput
+#   type EmailIntakeAddressPayload
+#   enum EmailIntakeAddressType
+#   input EmailIntakeAddressUpdateInput
+#   input EmailUnsubscribeInput
+#   type EmailUnsubscribePayload
+#   input EmailUserAccountAuthChallengeInput
+#   type EmailUserAccountAuthChallengeResponse
+#   input GoogleSheetsExportSettings
+#   input GoogleSheetsSettingsInput
+#   input GoogleUserAccountAuthInput
+#   type IdentityProvider
+#   enum IdentityProviderType
+#   type LogoutResponse
+#   type OAuthAppWebhookPayload
+#   type OAuthAuthorizationWebhookPayload
+#   enum OAuthClientApprovalStatus
+#   type PasskeyLoginStartResponse
+#   type PushSubscription
+#   input PushSubscriptionCreateInput
+#   type PushSubscriptionPayload
+#   type PushSubscriptionTestPayload
+#   enum PushSubscriptionType
+#   type SsoUrlFromEmailResponse
+#   input TokenUserAccountAuthInput
+
+"""
+An identity provider.
+"""
+type AuthIdentityProvider {
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Whether the identity provider is the default identity provider migrated from organization level settings.
+  """
+  defaultMigrated: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issuer's custom entity ID.
+  """
+  issuerEntityId: String
+  """
+  The SAML priority used to pick default workspace in SAML SP initiated flow, when same domain is claimed for SAML by multiple workspaces. Lower priority value means higher preference.
+  """
+  priority: Float
+  """
+  Whether SAML authentication is enabled for organization.
+  """
+  samlEnabled: Boolean!
+  """
+  Whether SCIM provisioning is enabled for organization.
+  """
+  scimEnabled: Boolean!
+  """
+  The service provider (Linear) custom entity ID. Defaults to https://auth.linear.app/sso
+  """
+  spEntityId: String
+  """
+  Binding method for authentication call. Can be either `post` (default) or `redirect`.
+  """
+  ssoBinding: String
+  """
+  Sign in endpoint URL for the identity provider.
+  """
+  ssoEndpoint: String
+  """
+  The algorithm of the Signing Certificate. Can be one of `sha1`, `sha256` (default), or `sha512`.
+  """
+  ssoSignAlgo: String
+  """
+  X.509 Signing Certificate in string form.
+  """
+  ssoSigningCert: String
+  """
+  The type of identity provider.
+  """
+  type: IdentityProviderType!
+}
+
+"""
+An organization. Organizations are root-level objects that contain users and teams.
+"""
+
+"""
+An organization. Organizations are root-level objects that contain users and teams.
+"""
+type AuthOrganization {
+  """
+  Allowed authentication providers, empty array means all are allowed
+  """
+  allowedAuthServices: [String!]! @deprecated(reason: "Use authSettings.allowedAuthServices instead.")
+  """
+  An approximate count of users, updated once per day.
+  """
+  approximateUserCount: Float!
+  """
+  Authentication settings for the organization.
+  """
+  authSettings: JSONObject!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at which deletion of the organization was requested.
+  """
+  deletionRequestedAt: DateTime
+  """
+  Whether the organization is enabled. Used as a superuser tool to lock down the org.
+  """
+  enabled: Boolean!
+  """
+  Whether to hide other organizations for new users signing up with email domains claimed by this organization.
+  """
+  hideNonPrimaryOrganizations: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The organization's logo URL.
+  """
+  logoUrl: String
+  """
+  The organization's name.
+  """
+  name: String!
+  """
+  Previously used URL keys for the organization (last 3 are kept and redirected).
+  """
+  previousUrlKeys: [String!]!
+  """
+  The region the organization is hosted in.
+  """
+  region: String!
+  """
+  The feature release channel the organization belongs to.
+  """
+  releaseChannel: ReleaseChannel!
+  """
+  Whether SAML authentication is enabled for organization.
+  """
+  samlEnabled: Boolean!
+  """
+  [INTERNAL] SAML settings
+  """
+  samlSettings: JSONObject
+  """
+  Whether SCIM provisioning is enabled for organization.
+  """
+  scimEnabled: Boolean!
+  """
+  The email domain or URL key for the organization.
+  """
+  serviceId: String!
+  """
+  The organization's unique URL key.
+  """
+  urlKey: String!
+  userCount: Float
+}
+
+type AuthResolverResponse {
+  """
+  Should the signup flow allow access for the domain.
+  """
+  allowDomainAccess: Boolean
+  """
+  List of organizations allowing this user account to join automatically.
+  """
+  availableOrganizations: [AuthOrganization!]
+  """
+  Email for the authenticated account.
+  """
+  email: String!
+  """
+  User account ID.
+  """
+  id: String!
+  """
+  ID of the organization last accessed by the user.
+  """
+  lastUsedOrganizationId: String
+  """
+  List of organization available to this user account but locked due to the current auth method.
+  """
+  lockedOrganizations: [AuthOrganization!]
+  """
+  List of locked users that are locked by login restrictions
+  """
+  lockedUsers: [AuthUser!]!
+  """
+  The authentication service used for the current session (e.g., google, email, saml).
+  """
+  service: String
+  """
+  Application token.
+  """
+  token: String @deprecated(reason: "Deprecated and not used anymore. Never populated.")
+  """
+  List of active users that belong to the user account.
+  """
+  users: [AuthUser!]!
+}
+
+"""
+A user that has access to the the resources of an organization.
+"""
+
+"""
+A user that has access to the the resources of an organization.
+"""
+type AuthUser {
+  """
+  Whether the user is active.
+  """
+  active: Boolean!
+  """
+  An URL to the user's avatar image.
+  """
+  avatarUrl: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user's display (nick) name. Unique within each organization.
+  """
+  displayName: String!
+  """
+  The user's email address.
+  """
+  email: String!
+  id: ID!
+  """
+  [INTERNAL] Identity provider the user is managed by.
+  """
+  identityProvider: AuthIdentityProvider
+  """
+  The user's full name.
+  """
+  name: String!
+  """
+  Organization the user belongs to.
+  """
+  organization: AuthOrganization!
+  """
+  Whether the user is an organization admin or guest on a database level.
+  """
+  role: UserRoleType!
+  """
+  User account ID the user belongs to.
+  """
+  userAccountId: String!
+}
+
+"""
+Authentication session information.
+"""
+
+"""
+Authentication session information.
+"""
+type AuthenticationSessionResponse {
+  """
+  Used web browser.
+  """
+  browserType: String
+  """
+  Client used for the session
+  """
+  client: String
+  """
+  Country codes of all seen locations.
+  """
+  countryCodes: [String!]!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  id: String!
+  """
+  IP address.
+  """
+  ip: String
+  """
+  Identifies the session used to make the request.
+  """
+  isCurrentSession: Boolean!
+  """
+  When was the session last seen
+  """
+  lastActiveAt: DateTime
+  """
+  Human readable location
+  """
+  location: String
+  """
+  Location city name.
+  """
+  locationCity: String
+  """
+  Location country name.
+  """
+  locationCountry: String
+  """
+  Location country code.
+  """
+  locationCountryCode: String
+  """
+  Location region code.
+  """
+  locationRegionCode: String
+  """
+  Name of the session, derived from the client and operating system
+  """
+  name: String!
+  """
+  Operating system used for the session
+  """
+  operatingSystem: String
+  """
+  Service used for logging in.
+  """
+  service: String
+  """
+  Type of application used to authenticate.
+  """
+  type: AuthenticationSessionType!
+  """
+  Date when the session was last updated.
+  """
+  updatedAt: DateTime!
+  """
+  Session's user-agent.
+  """
+  userAgent: String
+}
+
+enum AuthenticationSessionType {
+  android
+  desktop
+  ios
+  web
+}
+
+"""
+Base fields for all webhook payloads.
+"""
+
+"""
+An email address that can be used for submitting issues.
+"""
+type EmailIntakeAddress implements Node {
+  """
+  Unique email address user name (before @) used for incoming email.
+  """
+  address: String!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the email intake address.
+  """
+  creator: User
+  """
+  Whether issues created from that email address will be turned into customer requests.
+  """
+  customerRequestsEnabled: Boolean!
+  """
+  Whether the email address is enabled.
+  """
+  enabled: Boolean!
+  """
+  The email address used to forward emails to the intake address.
+  """
+  forwardingEmailAddress: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The auto-reply message for issue canceled. If not set, the default reply will be used.
+  """
+  issueCanceledAutoReply: String
+  """
+  Whether the auto-reply for issue canceled is enabled.
+  """
+  issueCanceledAutoReplyEnabled: Boolean!
+  """
+  The auto-reply message for issue completed. If not set, the default reply will be used.
+  """
+  issueCompletedAutoReply: String
+  """
+  Whether the auto-reply for issue completed is enabled.
+  """
+  issueCompletedAutoReplyEnabled: Boolean!
+  """
+  The auto-reply message for issue created. If not set, the default reply will be used.
+  """
+  issueCreatedAutoReply: String
+  """
+  Whether the auto-reply for issue created is enabled.
+  """
+  issueCreatedAutoReplyEnabled: Boolean!
+  """
+  The organization that the email address is associated with.
+  """
+  organization: Organization!
+  """
+  Whether to reopen completed or canceled issues when a substantive email reply is received.
+  """
+  reopenOnReply: Boolean!
+  """
+  Whether email replies are enabled.
+  """
+  repliesEnabled: Boolean!
+  """
+  The name to be used for outgoing emails.
+  """
+  senderName: String
+  """
+  The SES domain identity that the email address is associated with.
+  """
+  sesDomainIdentity: SesDomainIdentity
+  """
+  The team that the email address is associated with.
+  """
+  team: Team
+  """
+  The template that the email address is associated with.
+  """
+  template: Template
+  """
+  The type of the email address.
+  """
+  type: EmailIntakeAddressType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Whether the commenter's name is included in the email replies.
+  """
+  useUserNamesInReplies: Boolean!
+}
+
+input EmailIntakeAddressCreateInput {
+  """
+  Whether customer requests are enabled.
+  """
+  customerRequestsEnabled: Boolean
+  """
+  The email address used to forward emails to the intake address.
+  """
+  forwardingEmailAddress: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The auto-reply message for issue canceled.
+  """
+  issueCanceledAutoReply: String
+  """
+  Whether the issue canceled auto-reply is enabled.
+  """
+  issueCanceledAutoReplyEnabled: Boolean
+  """
+  The auto-reply message for issue completed.
+  """
+  issueCompletedAutoReply: String
+  """
+  Whether the issue completed auto-reply is enabled.
+  """
+  issueCompletedAutoReplyEnabled: Boolean
+  """
+  The auto-reply message for issue created.
+  """
+  issueCreatedAutoReply: String
+  """
+  Whether the issue created auto-reply is enabled.
+  """
+  issueCreatedAutoReplyEnabled: Boolean
+  """
+  Whether to reopen completed or canceled issues when a substantive email reply is received.
+  """
+  reopenOnReply: Boolean
+  """
+  Whether email replies are enabled.
+  """
+  repliesEnabled: Boolean
+  """
+  The name to be used for outgoing emails.
+  """
+  senderName: String
+  """
+  The identifier or key of the team this email address will intake issues for.
+  """
+  teamId: String
+  """
+  The identifier of the template this email address will intake issues for.
+  """
+  templateId: String
+  """
+  The type of the email address. If not provided, the backend will default to team or template.
+  """
+  type: EmailIntakeAddressType
+  """
+  Whether the commenter's name is included in the email replies.
+  """
+  useUserNamesInReplies: Boolean
+}
+
+type EmailIntakeAddressPayload {
+  """
+  The email address that was created or updated.
+  """
+  emailIntakeAddress: EmailIntakeAddress!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The type of the email address.
+"""
+
+"""
+The type of the email address.
+"""
+enum EmailIntakeAddressType {
+  asks
+  asksWeb
+  team
+  template
+}
+
+input EmailIntakeAddressUpdateInput {
+  """
+  Whether customer requests are enabled.
+  """
+  customerRequestsEnabled: Boolean
+  """
+  Whether the email address is currently enabled. If set to false, the email address will be disabled and no longer accept incoming emails.
+  """
+  enabled: Boolean
+  """
+  The email address used to forward emails to the intake address.
+  """
+  forwardingEmailAddress: String
+  """
+  Custom auto-reply message for issue canceled.
+  """
+  issueCanceledAutoReply: String
+  """
+  Whether the issue canceled auto-reply is enabled.
+  """
+  issueCanceledAutoReplyEnabled: Boolean
+  """
+  Custom auto-reply message for issue completed.
+  """
+  issueCompletedAutoReply: String
+  """
+  Whether the issue completed auto-reply is enabled.
+  """
+  issueCompletedAutoReplyEnabled: Boolean
+  """
+  The auto-reply message for issue created.
+  """
+  issueCreatedAutoReply: String
+  """
+  Whether the issue created auto-reply is enabled.
+  """
+  issueCreatedAutoReplyEnabled: Boolean
+  """
+  Whether to reopen completed or canceled issues when a substantive email reply is received.
+  """
+  reopenOnReply: Boolean
+  """
+  Whether email replies are enabled.
+  """
+  repliesEnabled: Boolean
+  """
+  The name to be used for outgoing emails.
+  """
+  senderName: String
+  """
+  The identifier or key of the team this email address will intake issues for.
+  """
+  teamId: String
+  """
+  The identifier of the template this email address will intake issues for.
+  """
+  templateId: String
+  """
+  Whether the commenter's name is included in the email replies.
+  """
+  useUserNamesInReplies: Boolean
+}
+
+input EmailUnsubscribeInput {
+  """
+  The user's email validation token.
+  """
+  token: String!
+  """
+  Email type to unsubscribe from.
+  """
+  type: String!
+  """
+  The identifier of the user.
+  """
+  userId: String!
+}
+
+type EmailUnsubscribePayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input EmailUserAccountAuthChallengeInput {
+  """
+  Response from the login challenge.
+  """
+  challengeResponse: String
+  """
+  Auth code for the client initiating the sequence.
+  """
+  clientAuthCode: String
+  """
+  The email for which to generate the magic login code.
+  """
+  email: String!
+  """
+  The organization invite link to associate with this authentication.
+  """
+  inviteLink: String
+  """
+  Whether the login was requested from the desktop app.
+  """
+  isDesktop: Boolean
+  """
+  Whether to only return the login code. This is used by mobile apps to skip showing the login link.
+  """
+  loginCodeOnly: Boolean
+  """
+  PostHog session ID for attribution tracking.
+  """
+  sessionId: String
+}
+
+type EmailUserAccountAuthChallengeResponse {
+  """
+  Supported challenge for this user account. Can be either verificationCode or password.
+  """
+  authType: String!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+A custom emoji.
+"""
+
+input GoogleSheetsExportSettings {
+  """
+  Whether the export is enabled.
+  """
+  enabled: Boolean
+  """
+  The ID of the target sheet (tab) within the Google Sheet.
+  """
+  sheetId: Float
+  """
+  The ID of the exported Google Sheet.
+  """
+  spreadsheetId: String
+  """
+  The URL of the exported Google Sheet.
+  """
+  spreadsheetUrl: String
+  """
+  The date of the most recent export.
+  """
+  updatedAt: DateTime
+}
+
+input GoogleSheetsSettingsInput {
+  """
+  The export settings for initiatives.
+  """
+  initiative: GoogleSheetsExportSettings
+  """
+  The export settings for issues.
+  """
+  issue: GoogleSheetsExportSettings
+  """
+  The export settings for projects.
+  """
+  project: GoogleSheetsExportSettings
+  """
+  [Deprecated] The ID of the target sheet (tab) within the Google Sheet.
+  """
+  sheetId: Float
+  """
+  [Deprecated] The ID of the exported Google Sheet.
+  """
+  spreadsheetId: String
+  """
+  [Deprecated] The URL of the exported Google Sheet.
+  """
+  spreadsheetUrl: String
+  """
+  [Deprecated] The date of the most recent export.
+  """
+  updatedIssuesAt: DateTime
+}
+
+input GoogleUserAccountAuthInput {
+  """
+  Code returned from Google's OAuth flow.
+  """
+  code: String!
+  """
+  An optional parameter to disable new user signup and force login. Default: false.
+  """
+  disallowSignup: Boolean
+  """
+  An optional invite link for an organization used to populate available organizations.
+  """
+  inviteLink: String
+  """
+  The URI to redirect the user to.
+  """
+  redirectUri: String
+  """
+  PostHog session ID for attribution tracking.
+  """
+  sessionId: String
+  """
+  The timezone of the user's browser.
+  """
+  timezone: String!
+}
+
+"""
+Union type for all possible guidance rule origins
+"""
+
+"""
+An identity provider.
+"""
+type IdentityProvider implements Node {
+  """
+  [INTERNAL] SCIM admins group push settings.
+  """
+  adminsGroupPush: JSONObject
+  """
+  Whether users are allowed to change their name and display name even if SCIM is enabled.
+  """
+  allowNameChange: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Whether the identity provider is the default identity provider migrated from organization level settings.
+  """
+  defaultMigrated: Boolean!
+  """
+  [INTERNAL] SCIM guests group push settings.
+  """
+  guestsGroupPush: JSONObject
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The issuer's custom entity ID.
+  """
+  issuerEntityId: String
+  """
+  [INTERNAL] SCIM owners group push settings.
+  """
+  ownersGroupPush: JSONObject
+  """
+  The SAML priority used to pick default workspace in SAML SP initiated flow, when same domain is claimed for SAML by multiple workspaces. Lower priority value means higher preference.
+  """
+  priority: Float
+  """
+  Whether SAML authentication is enabled for organization.
+  """
+  samlEnabled: Boolean!
+  """
+  Whether SCIM provisioning is enabled for organization.
+  """
+  scimEnabled: Boolean!
+  """
+  The service provider (Linear) custom entity ID. Defaults to https://auth.linear.app/sso
+  """
+  spEntityId: String
+  """
+  Binding method for authentication call. Can be either `post` (default) or `redirect`.
+  """
+  ssoBinding: String
+  """
+  Sign in endpoint URL for the identity provider.
+  """
+  ssoEndpoint: String
+  """
+  The algorithm of the Signing Certificate. Can be one of `sha1`, `sha256` (default), or `sha512`.
+  """
+  ssoSignAlgo: String
+  """
+  X.509 Signing Certificate in string form.
+  """
+  ssoSigningCert: String
+  """
+  The type of identity provider.
+  """
+  type: IdentityProviderType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+The type of identity provider.
+"""
+
+"""
+The type of identity provider.
+"""
+enum IdentityProviderType {
+  general
+  webForms
+}
+
+type LogoutResponse {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Issue manual sorting options.
+"""
+
+"""
+Payload for OAuth app webhook events.
+"""
+type OAuthAppWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  Id of the OAuth client that was revoked.
+  """
+  oauthClientId: String!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Payload for OAuth authorization webhook events.
+"""
+
+"""
+Payload for OAuth authorization webhook events.
+"""
+type OAuthAuthorizationWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The number of currently active tokens for the user for this client.
+  """
+  activeTokensForUser: Float!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  Details of the OAuth client the authorization belongs to.
+  """
+  oauthClient: OauthClientChildWebhookPayload!
+  """
+  ID of the OAuth client the authorization belongs to.
+  """
+  oauthClientId: String!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  Details of the user that the authorization belongs to.
+  """
+  user: UserChildWebhookPayload!
+  """
+  ID of the user that the authorization belongs to.
+  """
+  userId: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+The different requests statuses possible for an OAuth client approval request.
+"""
+
+"""
+The different requests statuses possible for an OAuth client approval request.
+"""
+enum OAuthClientApprovalStatus {
+  approved
+  denied
+  requested
+}
+
+"""
+OAuth client actor payload for webhooks.
+"""
+
+type PasskeyLoginStartResponse {
+  options: JSONObject!
+  success: Boolean!
+}
+
+"""
+[Internal] A generic post.
+"""
+
+"""
+A user's web or mobile push notification subscription.
+"""
+type PushSubscription implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+input PushSubscriptionCreateInput {
+  """
+  The data of the subscription in stringified JSON format.
+  """
+  data: String!
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Whether this is a subscription payload for Google Cloud Messaging or Apple Push Notification service.
+  """
+  type: PushSubscriptionType = web
+}
+
+type PushSubscriptionPayload {
+  """
+  The push subscription that was created or updated.
+  """
+  entity: PushSubscription!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type PushSubscriptionTestPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The different push subscription types.
+"""
+
+"""
+The different push subscription types.
+"""
+enum PushSubscriptionType {
+  apple
+  appleDevelopment
+  firebase
+  web
+}
+
+type SsoUrlFromEmailResponse {
+  """
+  SAML SSO sign-in URL.
+  """
+  samlSsoUrl: String!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Project start date sorting options.
+"""
+
+input TokenUserAccountAuthInput {
+  """
+  The email which to login via the magic login code.
+  """
+  email: String!
+  """
+  An optional invite link for an organization.
+  """
+  inviteLink: String
+  """
+  The timezone of the user's browser.
+  """
+  timezone: String!
+  """
+  The magic login code.
+  """
+  token: String!
+}
+
+"""
+A team's triage responsibility.
+"""

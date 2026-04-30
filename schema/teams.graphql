@@ -1,0 +1,1425 @@
+# Team entity and related types (memberships)
+#
+# Types in this file:
+#   type Team
+#   type TeamArchivePayload
+#   type TeamChildWebhookPayload
+#   type TeamConnection
+#   input TeamCreateInput
+#   type TeamEdge
+#   type TeamMembership
+#   type TeamMembershipConnection
+#   input TeamMembershipCreateInput
+#   type TeamMembershipEdge
+#   type TeamMembershipPayload
+#   input TeamMembershipUpdateInput
+#   type TeamNotificationSubscription
+#   type TeamOriginWebhookPayload
+#   type TeamPayload
+#   enum TeamRetirementSubTeamHandling
+#   enum TeamRoleType
+#   input TeamSecuritySettingsInput
+#   input TeamUpdateInput
+#   type TeamWithParentWebhookPayload
+
+"""
+An organizational unit that contains issues.
+"""
+type Team implements Node {
+  """
+  Team's currently active cycle.
+  """
+  activeCycle: Cycle
+  """
+  Whether to enable AI discussion summaries for issues in this team.
+  """
+  aiDiscussionSummariesEnabled: Boolean!
+  """
+  Whether to enable resolved thread AI summaries.
+  """
+  aiThreadSummariesEnabled: Boolean!
+  """
+  Whether all members in the workspace can join the team. Only used for public teams.
+  """
+  allMembersCanJoin: Boolean
+  """
+  [Internal] The team's ancestor teams, ordered from the root to the immediate parent.
+  """
+  ancestors: [Team!]!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Period after which automatically closed, completed, and duplicate issues are automatically archived in months.
+  """
+  autoArchivePeriod: Float!
+  """
+  Whether child issues should automatically close when their parent issue is closed
+  """
+  autoCloseChildIssues: Boolean
+  """
+  Whether parent issues should automatically close when all child issues are closed
+  """
+  autoCloseParentIssues: Boolean
+  """
+  Period after which issues are automatically closed in months. Null/undefined means disabled.
+  """
+  autoClosePeriod: Float
+  """
+  The canceled workflow state which auto closed issues will be set to. Defaults to the first canceled state.
+  """
+  autoCloseStateId: String
+  """
+  [Internal] The team's sub-teams.
+  """
+  children: [Team!]!
+  """
+  The team's color.
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  [Internal] The current progress of the team.
+  """
+  currentProgress: JSONObject!
+  """
+  Calendar feed URL (iCal) for cycles.
+  """
+  cycleCalenderUrl: String!
+  """
+  The cooldown time after each cycle in weeks.
+  """
+  cycleCooldownTime: Float!
+  """
+  The duration of a cycle in weeks.
+  """
+  cycleDuration: Float!
+  """
+  Auto assign completed issues to current cycle.
+  """
+  cycleIssueAutoAssignCompleted: Boolean!
+  """
+  Auto assign started issues to current cycle.
+  """
+  cycleIssueAutoAssignStarted: Boolean!
+  """
+  Auto assign issues to current cycle if in active status.
+  """
+  cycleLockToActive: Boolean!
+  """
+  The day of the week that a new cycle starts.
+  """
+  cycleStartDay: Float!
+  """
+  Cycles associated with the team.
+  """
+  cycles(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned cycles.
+    """
+    filter: CycleFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CycleConnection!
+  """
+  Whether the team uses cycles.
+  """
+  cyclesEnabled: Boolean!
+  """
+  What to use as a default estimate for unestimated issues.
+  """
+  defaultIssueEstimate: Float!
+  """
+  The default workflow state into which issues are set when they are opened by team members.
+  """
+  defaultIssueState: WorkflowState
+  """
+  The default template to use for new projects created for the team.
+  """
+  defaultProjectTemplate: Template
+  """
+  The default template to use for new issues created by members of the team.
+  """
+  defaultTemplateForMembers: Template
+  """
+  The id of the default template to use for new issues created by members of the team.
+  """
+  defaultTemplateForMembersId: String @deprecated(reason: "Use defaultTemplateForMembers instead")
+  """
+  The default template to use for new issues created by non-members of the team.
+  """
+  defaultTemplateForNonMembers: Template
+  """
+  The id of the default template to use for new issues created by non-members of the team.
+  """
+  defaultTemplateForNonMembersId: String @deprecated(reason: "Use defaultTemplateForNonMembers instead")
+  """
+  The team's description.
+  """
+  description: String
+  """
+  The name of the team including its parent team name if it has one.
+  """
+  displayName: String!
+  """
+  The workflow state into which issues are moved when a PR has been opened as draft.
+  """
+  draftWorkflowState: WorkflowState @deprecated(reason: "Use team.gitAutomationStates instead.")
+  """
+  [Internal] Facets associated with the team.
+  """
+  facets: [Facet!]!
+  """
+  The Git automation states for the team.
+  """
+  gitAutomationStates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): GitAutomationStateConnection!
+  """
+  Whether to group recent issue history entries.
+  """
+  groupIssueHistory: Boolean!
+  """
+  The icon of the team.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Whether the team should inherit its estimation settings from its parent. Only applies to sub-teams.
+  """
+  inheritIssueEstimation: Boolean!
+  """
+  [Internal] Whether the team should inherit its Slack auto-create project channel setting from its parent. Only applies to sub-teams.
+  """
+  inheritSlackAutoCreateProjectChannel: Boolean!
+  """
+  Whether the team should inherit its workflow statuses from its parent. Only applies to sub-teams.
+  """
+  inheritWorkflowStatuses: Boolean!
+  """
+  Settings for all integrations associated with that team.
+  """
+  integrationsSettings: IntegrationsSettings
+  """
+  [DEPRECATED] Unique hash for the team to be used in invite URLs.
+  """
+  inviteHash: String! @deprecated(reason: "Not used anymore, simply returning an empty string.")
+  """
+  Number of issues in the team.
+  """
+  issueCount(
+    """
+    Include archived issues in the count.
+    """
+    includeArchived: Boolean = false
+  ): Int!
+  """
+  Whether to allow zeros in issues estimates.
+  """
+  issueEstimationAllowZero: Boolean!
+  """
+  Whether to add additional points to the estimate scale.
+  """
+  issueEstimationExtended: Boolean!
+  """
+  The issue estimation type to use. Must be one of "notUsed", "exponential", "fibonacci", "linear", "tShirt".
+  """
+  issueEstimationType: String!
+  """
+  [DEPRECATED] Whether issues without priority should be sorted first.
+  """
+  issueOrderingNoPriorityFirst: Boolean! @deprecated(reason: "This setting is no longer in use.")
+  """
+  [DEPRECATED] Whether to move issues to bottom of the column when changing state.
+  """
+  issueSortOrderDefaultToBottom: Boolean! @deprecated(reason: "Use setIssueSortOrderOnStateChange instead.")
+  """
+  Issues associated with the team.
+  """
+  issues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Include issues from sub-teams.
+    """
+    includeSubTeams: Boolean = false
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  [Internal] Whether new users should join this team by default.
+  """
+  joinByDefault: Boolean
+  """
+  The team's unique key. The key is used in URLs.
+  """
+  key: String!
+  """
+  Labels associated with the team.
+  """
+  labels(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issue labels.
+    """
+    filter: IssueLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueLabelConnection!
+  """
+  The workflow state into which issues are moved when they are marked as a duplicate of another issue. Defaults to the first canceled state.
+  """
+  markedAsDuplicateWorkflowState: WorkflowState
+  """
+  Users who are members of this team.
+  """
+  members(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned users.
+    """
+    filter: UserFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Should query return disabled/suspended users (default: false).
+    """
+    includeDisabled: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): UserConnection!
+  """
+  [ALPHA] The membership of the given user in the team.
+  """
+  membership(
+    """
+    The user ID.
+    """
+    userId: String!
+  ): TeamMembership
+  """
+  Memberships associated with the team. For easier access of the same data, use `members` query.
+  """
+  memberships(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TeamMembershipConnection!
+  """
+  The workflow state into which issues are moved when a PR has been merged.
+  """
+  mergeWorkflowState: WorkflowState @deprecated(reason: "Use team.gitAutomationStates instead.")
+  """
+  The workflow state into which issues are moved when a PR is ready to be merged.
+  """
+  mergeableWorkflowState: WorkflowState @deprecated(reason: "Use team.gitAutomationStates instead.")
+  """
+  The team's name.
+  """
+  name: String!
+  """
+  The organization that the team is associated with.
+  """
+  organization: Organization!
+  """
+  The team's parent team.
+  """
+  parent: Team
+  """
+  [Internal] Posts associated with the team.
+  """
+  posts: [Post!]!
+  """
+  Whether the team is private or not.
+  """
+  private: Boolean!
+  """
+  [Internal] The progress history of the team.
+  """
+  progressHistory: JSONObject!
+  """
+  Projects associated with the team.
+  """
+  projects(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned projects.
+    """
+    filter: ProjectFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Include projects from sub-teams.
+    """
+    includeSubTeams: Boolean = false
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned projects.
+    """
+    sort: [ProjectSortInput!]
+  ): ProjectConnection!
+  """
+  Whether an issue needs to have a priority set before leaving triage.
+  """
+  requirePriorityToLeaveTriage: Boolean!
+  """
+  The time at which the team was retired. Null if the team has not been retired.
+  """
+  retiredAt: DateTime
+  """
+  The workflow state into which issues are moved when a review has been requested for the PR.
+  """
+  reviewWorkflowState: WorkflowState @deprecated(reason: "Use team.gitAutomationStates instead.")
+  """
+  The SCIM group name for the team.
+  """
+  scimGroupName: String
+  """
+  Whether the team is managed by SCIM integration.
+  """
+  scimManaged: Boolean!
+  """
+  Security settings for the team.
+  """
+  securitySettings: JSONObject!
+  """
+  Where to move issues when changing state.
+  """
+  setIssueSortOrderOnStateChange: String!
+  """
+  [Internal] Whether to automatically create a Slack channel when a new project is created in this team.
+  """
+  slackAutoCreateProjectChannel: Boolean
+  """
+  Whether to send new issue comment notifications to Slack.
+  """
+  slackIssueComments: Boolean! @deprecated(reason: "No longer in use")
+  """
+  Whether to send new issue status updates to Slack.
+  """
+  slackIssueStatuses: Boolean! @deprecated(reason: "No longer in use")
+  """
+  Whether to send new issue notifications to Slack.
+  """
+  slackNewIssue: Boolean! @deprecated(reason: "No longer is use")
+  """
+  The workflow state into which issues are moved when a PR has been opened.
+  """
+  startWorkflowState: WorkflowState @deprecated(reason: "Use team.gitAutomationStates instead.")
+  """
+  The states that define the workflow associated with the team.
+  """
+  states(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned workflow states.
+    """
+    filter: WorkflowStateFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): WorkflowStateConnection!
+  """
+  Templates associated with the team.
+  """
+  templates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned templates.
+    """
+    filter: NullableTemplateFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TemplateConnection!
+  """
+  The timezone of the team. Defaults to "America/Los_Angeles"
+  """
+  timezone: String!
+  """
+  Whether triage mode is enabled for the team or not.
+  """
+  triageEnabled: Boolean!
+  """
+  The workflow state into which issues are set when they are opened by non-team members or integrations if triage is enabled.
+  """
+  triageIssueState: WorkflowState
+  """
+  Team's triage responsibility.
+  """
+  triageResponsibility: TriageResponsibility
+  """
+  How many upcoming cycles to create.
+  """
+  upcomingCycleCount: Float!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Webhooks associated with the team.
+  """
+  webhooks(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): WebhookConnection!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type TeamArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Team
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a team.
+"""
+
+"""
+Certain properties of a team.
+"""
+type TeamChildWebhookPayload {
+  """
+  The ID of the team.
+  """
+  id: String!
+  """
+  The key of the team.
+  """
+  key: String!
+  """
+  The name of the team.
+  """
+  name: String!
+}
+
+"""
+Team collection filtering options.
+"""
+
+type TeamConnection {
+  edges: [TeamEdge!]!
+  nodes: [Team!]!
+  pageInfo: PageInfo!
+}
+
+input TeamCreateInput {
+  """
+  Period after which closed (completed, canceled, or duplicate) issues are automatically archived, in months. 0 means disabled.
+  """
+  autoArchivePeriod: Float
+  """
+  Period after which issues are automatically closed, in months.
+  """
+  autoClosePeriod: Float
+  """
+  The canceled workflow state which auto closed issues will be set to.
+  """
+  autoCloseStateId: String
+  """
+  The color of the team.
+  """
+  color: String
+  """
+  The cooldown time after each cycle in weeks.
+  """
+  cycleCooldownTime: Int
+  """
+  The duration of each cycle in weeks.
+  """
+  cycleDuration: Int
+  """
+  Auto assign completed issues to current active cycle setting.
+  """
+  cycleIssueAutoAssignCompleted: Boolean
+  """
+  Auto assign started issues to current active cycle setting.
+  """
+  cycleIssueAutoAssignStarted: Boolean
+  """
+  Only allow issues issues with cycles in Active Issues.
+  """
+  cycleLockToActive: Boolean
+  """
+  The day of the week that a new cycle starts.
+  """
+  cycleStartDay: Float
+  """
+  Whether the team uses cycles.
+  """
+  cyclesEnabled: Boolean
+  """
+  What to use as an default estimate for unestimated issues.
+  """
+  defaultIssueEstimate: Float
+  """
+  The identifier of the default project template of this team.
+  """
+  defaultProjectTemplateId: String
+  """
+  The identifier of the default template for members of this team.
+  """
+  defaultTemplateForMembersId: String
+  """
+  The identifier of the default template for non-members of this team.
+  """
+  defaultTemplateForNonMembersId: String
+  """
+  The description of the team.
+  """
+  description: String
+  """
+  Whether to group recent issue history entries.
+  """
+  groupIssueHistory: Boolean
+  """
+  The icon of the team.
+  """
+  icon: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Whether the team should inherit estimation settings from its parent. Only applies to sub-teams.
+  """
+  inheritIssueEstimation: Boolean
+  """
+  [Internal] Whether the team should inherit its product intelligence scope from its parent. Only applies to sub-teams.
+  """
+  inheritProductIntelligenceScope: Boolean
+  """
+  [Internal] Whether the team should inherit its Slack auto-create project channel setting from its parent. Only applies to sub-teams.
+  """
+  inheritSlackAutoCreateProjectChannel: Boolean
+  """
+  [Internal] Whether the team should inherit workflow statuses from its parent.
+  """
+  inheritWorkflowStatuses: Boolean
+  """
+  Whether to allow zeros in issues estimates.
+  """
+  issueEstimationAllowZero: Boolean
+  """
+  Whether to add additional points to the estimate scale.
+  """
+  issueEstimationExtended: Boolean
+  """
+  The issue estimation type to use. Must be one of "notUsed", "exponential", "fibonacci", "linear", "tShirt".
+  """
+  issueEstimationType: String
+  """
+  Whether issue sharing is enabled for this team.
+  """
+  issueSharingEnabled: Boolean
+  """
+  The key of the team. If not given, the key will be generated based on the name of the team.
+  """
+  key: String
+  """
+  The workflow state into which issues are moved when they are marked as a duplicate of another issue.
+  """
+  markedAsDuplicateWorkflowStateId: String
+  """
+  The name of the team.
+  """
+  name: String!
+  """
+  The parent team ID.
+  """
+  parentId: String
+  """
+  Internal. Whether the team is private or not.
+  """
+  private: Boolean
+  """
+  [Internal] The scope of product intelligence suggestion data for the team.
+  """
+  productIntelligenceScope: ProductIntelligenceScope
+  """
+  Whether an issue needs to have a priority set before leaving triage.
+  """
+  requirePriorityToLeaveTriage: Boolean
+  """
+  Whether to move issues to bottom of the column when changing state.
+  """
+  setIssueSortOrderOnStateChange: String
+  """
+  [Internal] Whether to automatically create a Slack channel when a new project is created in this team.
+  """
+  slackAutoCreateProjectChannel: Boolean
+  """
+  The timezone of the team.
+  """
+  timezone: String
+  """
+  Whether triage mode is enabled for the team.
+  """
+  triageEnabled: Boolean
+  """
+  How many upcoming cycles to create.
+  """
+  upcomingCycleCount: Float
+}
+
+type TeamEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Team!
+}
+
+"""
+Team filtering options.
+"""
+
+"""
+Defines the membership of a user to a team.
+"""
+type TeamMembership implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Whether the user is an owner of the team.
+  """
+  owner: Boolean!
+  """
+  The order of the item in the users team list.
+  """
+  sortOrder: Float!
+  """
+  The team that the membership is associated with.
+  """
+  team: Team!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user that the membership is associated with.
+  """
+  user: User!
+}
+
+type TeamMembershipConnection {
+  edges: [TeamMembershipEdge!]!
+  nodes: [TeamMembership!]!
+  pageInfo: PageInfo!
+}
+
+input TeamMembershipCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Internal. Whether the user is the owner of the team.
+  """
+  owner: Boolean
+  """
+  The position of the item in the users list.
+  """
+  sortOrder: Float
+  """
+  The identifier of the team associated with the membership.
+  """
+  teamId: String!
+  """
+  The identifier of the user associated with the membership.
+  """
+  userId: String!
+}
+
+type TeamMembershipEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: TeamMembership!
+}
+
+type TeamMembershipPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The team membership that was created or updated.
+  """
+  teamMembership: TeamMembership
+}
+
+input TeamMembershipUpdateInput {
+  """
+  Internal. Whether the user is the owner of the team.
+  """
+  owner: Boolean
+  """
+  The position of the item in the users list.
+  """
+  sortOrder: Float
+}
+
+"""
+A team notification subscription.
+"""
+
+"""
+A team notification subscription.
+"""
+type TeamNotificationSubscription implements Entity & Node & NotificationSubscription {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The contextual custom view associated with the notification subscription.
+  """
+  customView: CustomView
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The contextual initiative view associated with the notification subscription.
+  """
+  initiative: Initiative
+  """
+  The contextual label view associated with the notification subscription.
+  """
+  label: IssueLabel
+  """
+  The type of subscription.
+  """
+  notificationSubscriptionTypes: [String!]!
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team subscribed to.
+  """
+  team: Team!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user view associated with the notification subscription.
+  """
+  user: User
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+"""
+Team origin for guidance rules.
+"""
+
+"""
+Team origin for guidance rules.
+"""
+type TeamOriginWebhookPayload {
+  """
+  The team that the guidance was defined in.
+  """
+  team: TeamWithParentWebhookPayload!
+  """
+  The type of origin, always 'Team'.
+  """
+  type: String!
+}
+
+type TeamPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The team that was created or updated.
+  """
+  team: Team
+}
+
+"""
+[Internal] How to handle sub-teams when retiring a parent team.
+"""
+
+"""
+[Internal] How to handle sub-teams when retiring a parent team.
+"""
+enum TeamRetirementSubTeamHandling {
+  retire
+  unnest
+}
+
+"""
+All possible roles within a team in terms of access to team settings and operations.
+"""
+
+"""
+All possible roles within a team in terms of access to team settings and operations.
+"""
+enum TeamRoleType {
+  member
+  owner
+}
+
+input TeamSecuritySettingsInput {
+  """
+  The minimum team role required to share issues with non-team-members.
+  """
+  issueSharing: TeamRoleType
+  """
+  The minimum team role required to manage labels in the team.
+  """
+  labelManagement: TeamRoleType
+  """
+  The minimum team role required to manage full workspace members (non-guests) in the team.
+  """
+  memberManagement: TeamRoleType
+  """
+  The minimum team role required to manage team settings.
+  """
+  teamManagement: TeamRoleType
+  """
+  The minimum team role required to manage templates in the team.
+  """
+  templateManagement: TeamRoleType
+}
+
+"""
+Issue team sorting options.
+"""
+
+input TeamUpdateInput {
+  """
+  Whether to enable AI discussion summaries for issues.
+  """
+  aiDiscussionSummariesEnabled: Boolean
+  """
+  Whether to enable resolved thread AI summaries.
+  """
+  aiThreadSummariesEnabled: Boolean
+  """
+  Whether all members in the workspace can join the team. Only used for public teams.
+  """
+  allMembersCanJoin: Boolean
+  """
+  Period after which closed (completed, canceled, or duplicate) issues are automatically archived, in months.
+  """
+  autoArchivePeriod: Float
+  """
+  Whether to automatically close all sub-issues when a parent issue in this team is closed.
+  """
+  autoCloseChildIssues: Boolean
+  """
+  Whether to automatically close a parent issue in this team if all its sub-issues are closed.
+  """
+  autoCloseParentIssues: Boolean
+  """
+  Period after which issues are automatically closed, in months.
+  """
+  autoClosePeriod: Float
+  """
+  The canceled workflow state which auto closed issues will be set to.
+  """
+  autoCloseStateId: String
+  """
+  The color of the team.
+  """
+  color: String
+  """
+  The cooldown time after each cycle in weeks.
+  """
+  cycleCooldownTime: Int
+  """
+  The duration of each cycle in weeks.
+  """
+  cycleDuration: Int
+  """
+  The date to begin cycles on.
+  """
+  cycleEnabledStartDate: DateTime
+  """
+  Auto assign completed issues to current active cycle setting.
+  """
+  cycleIssueAutoAssignCompleted: Boolean
+  """
+  Auto assign started issues to current active cycle setting.
+  """
+  cycleIssueAutoAssignStarted: Boolean
+  """
+  Only allow issues with cycles in Active Issues.
+  """
+  cycleLockToActive: Boolean
+  """
+  The day of the week that a new cycle starts.
+  """
+  cycleStartDay: Float
+  """
+  Whether the team uses cycles.
+  """
+  cyclesEnabled: Boolean
+  """
+  What to use as an default estimate for unestimated issues.
+  """
+  defaultIssueEstimate: Float
+  """
+  Default status for newly created issues.
+  """
+  defaultIssueStateId: String
+  """
+  The identifier of the default project template of this team.
+  """
+  defaultProjectTemplateId: String
+  """
+  The identifier of the default template for members of this team.
+  """
+  defaultTemplateForMembersId: String
+  """
+  The identifier of the default template for non-members of this team.
+  """
+  defaultTemplateForNonMembersId: String
+  """
+  The description of the team.
+  """
+  description: String
+  """
+  Whether to group recent issue history entries.
+  """
+  groupIssueHistory: Boolean
+  """
+  [Internal] How to handle sub-teams when retiring. Required if the team has active sub-teams.
+  """
+  handleSubTeamsOnRetirement: TeamRetirementSubTeamHandling
+  """
+  The icon of the team.
+  """
+  icon: String
+  """
+  Whether the team should inherit estimation settings from its parent. Only applies to sub-teams.
+  """
+  inheritIssueEstimation: Boolean
+  """
+  [Internal] Whether the team should inherit its product intelligence scope from its parent. Only applies to sub-teams.
+  """
+  inheritProductIntelligenceScope: Boolean
+  """
+  [Internal] Whether the team should inherit its Slack auto-create project channel setting from its parent. Only applies to sub-teams.
+  """
+  inheritSlackAutoCreateProjectChannel: Boolean
+  """
+  [Internal] Whether the team should inherit workflow statuses from its parent.
+  """
+  inheritWorkflowStatuses: Boolean
+  """
+  Whether to allow zeros in issues estimates.
+  """
+  issueEstimationAllowZero: Boolean
+  """
+  Whether to add additional points to the estimate scale.
+  """
+  issueEstimationExtended: Boolean
+  """
+  The issue estimation type to use. Must be one of "notUsed", "exponential", "fibonacci", "linear", "tShirt".
+  """
+  issueEstimationType: String
+  """
+  Whether issue sharing is enabled for this team.
+  """
+  issueSharingEnabled: Boolean
+  """
+  Whether new users should join this team by default. Mutation restricted to workspace admins or owners!
+  """
+  joinByDefault: Boolean
+  """
+  The key of the team.
+  """
+  key: String
+  """
+  The workflow state into which issues are moved when they are marked as a duplicate of another issue.
+  """
+  markedAsDuplicateWorkflowStateId: String
+  """
+  The name of the team.
+  """
+  name: String
+  """
+  The parent team ID.
+  """
+  parentId: String
+  """
+  Whether the team is private or not.
+  """
+  private: Boolean
+  """
+  [Internal] The scope of product intelligence suggestion data for the team.
+  """
+  productIntelligenceScope: ProductIntelligenceScope
+  """
+  Whether an issue needs to have a priority set before leaving triage.
+  """
+  requirePriorityToLeaveTriage: Boolean
+  """
+  When the team was retired.
+  """
+  retiredAt: DateTime
+  """
+  Whether the team is managed by SCIM integration. Mutation restricted to workspace admins or owners and only unsetting is allowed!
+  """
+  scimManaged: Boolean
+  """
+  The security settings for the team.
+  """
+  securitySettings: TeamSecuritySettingsInput
+  """
+  Whether to move issues to bottom of the column when changing state.
+  """
+  setIssueSortOrderOnStateChange: String
+  """
+  [Internal] Whether to automatically create a Slack channel when a new project is created in this team.
+  """
+  slackAutoCreateProjectChannel: Boolean
+  """
+  Whether to send new issue comment notifications to Slack.
+  """
+  slackIssueComments: Boolean
+  """
+  Whether to send issue status update notifications to Slack.
+  """
+  slackIssueStatuses: Boolean
+  """
+  Whether to send new issue notifications to Slack.
+  """
+  slackNewIssue: Boolean
+  """
+  The timezone of the team.
+  """
+  timezone: String
+  """
+  Whether triage mode is enabled for the team.
+  """
+  triageEnabled: Boolean
+  """
+  How many upcoming cycles to create.
+  """
+  upcomingCycleCount: Float
+}
+
+"""
+Team properties including parent information for guidance rules.
+"""
+
+"""
+Team properties including parent information for guidance rules.
+"""
+type TeamWithParentWebhookPayload {
+  """
+  The team's display name including parent team names if applicable.
+  """
+  displayName: String!
+  """
+  The ID of the team.
+  """
+  id: String!
+  """
+  The key of the team.
+  """
+  key: String!
+  """
+  The name of the team.
+  """
+  name: String!
+  """
+  The parent team's unique identifier, if any.
+  """
+  parentId: String
+}
+
+"""
+A template object used for creating entities faster.
+"""

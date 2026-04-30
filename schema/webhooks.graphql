@@ -1,0 +1,696 @@
+# Webhook configuration and payload types
+#
+# Types in this file:
+#   type AppUserNotificationWebhookPayload
+#   type AppUserTeamAccessChangedWebhookPayload
+#   type AuditEntryWebhookPayload
+#   type BaseWebhookPayload
+#   type CustomResourceWebhookPayload
+#   union DataWebhookPayload
+#   union EntityActorWebhookPayload
+#   type EntityWebhookPayload
+#   union GuidanceRuleOriginWebhookPayload
+#   type GuidanceRuleWebhookPayload
+#   type OauthClientActorWebhookPayload
+#   type OauthClientChildWebhookPayload
+#   type OtherNotificationWebhookPayload
+#   type Webhook
+#   type WebhookConnection
+#   input WebhookCreateInput
+#   type WebhookEdge
+#   type WebhookFailureEvent
+#   type WebhookPayload
+#   type WebhookRotateSecretPayload
+#   input WebhookUpdateInput
+
+"""
+Payload for app user notification webhook events.
+"""
+type AppUserNotificationWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  ID of the app user the notification is for.
+  """
+  appUserId: String!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  Details of the notification.
+  """
+  notification: NotificationWebhookPayload!
+  """
+  ID of the OAuth client the app user is tied to.
+  """
+  oauthClientId: String!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Payload for app user team access change webhook events.
+"""
+
+"""
+Payload for app user team access change webhook events.
+"""
+type AppUserTeamAccessChangedWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  IDs of the teams the app user was added to.
+  """
+  addedTeamIds: [String!]!
+  """
+  ID of the app user the notification is for.
+  """
+  appUserId: String!
+  """
+  Whether the app user can access all public teams.
+  """
+  canAccessAllPublicTeams: Boolean!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  ID of the OAuth client the app user is tied to.
+  """
+  oauthClientId: String!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  IDs of the teams the app user was removed from.
+  """
+  removedTeamIds: [String!]!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Public information of the OAuth application.
+"""
+
+"""
+Payload for an audit entry webhook.
+"""
+type AuditEntryWebhookPayload {
+  """
+  The ID of the user that caused the audit entry to be created.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  Country code of request resulting to audit entry.
+  """
+  countryCode: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  IP from actor when entry was recorded.
+  """
+  ip: String
+  """
+  Additional metadata related to the audit entry.
+  """
+  metadata: JSONObject
+  """
+  The ID of the organization that the audit entry belongs to.
+  """
+  organizationId: String!
+  """
+  Additional information related to the request which performed the action.
+  """
+  requestInformation: JSONObject
+  """
+  The type of the audit entry.
+  """
+  type: String!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+}
+
+"""
+An identity provider.
+"""
+
+"""
+Base fields for all webhook payloads.
+"""
+type BaseWebhookPayload {
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Comparator for booleans.
+"""
+
+"""
+Payload for custom webhook resource events.
+"""
+type CustomResourceWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource.
+  """
+  type: String!
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+A custom view that has been saved by a user.
+"""
+
+"""
+Union type for all possible webhook entity data payloads
+"""
+union DataWebhookPayload =
+  | AgentActivityWebhookPayload
+  | AgentSessionWebhookPayload
+  | AttachmentWebhookPayload
+  | AuditEntryWebhookPayload
+  | CommentWebhookPayload
+  | CustomerNeedWebhookPayload
+  | CustomerWebhookPayload
+  | CycleWebhookPayload
+  | DocumentWebhookPayload
+  | InitiativeUpdateWebhookPayload
+  | InitiativeWebhookPayload
+  | IssueLabelWebhookPayload
+  | IssueWebhookPayload
+  | ProjectLabelWebhookPayload
+  | ProjectUpdateWebhookPayload
+  | ProjectWebhookPayload
+  | ReactionWebhookPayload
+  | ReleaseWebhookPayload
+  | UserWebhookPayload
+
+"""
+Comparator for dates.
+"""
+
+"""
+Union type for webhook actor payloads
+"""
+union EntityActorWebhookPayload =
+  | IntegrationActorWebhookPayload
+  | OauthClientActorWebhookPayload
+  | UserActorWebhookPayload
+
+"""
+An external link for an entity like initiative, etc...
+"""
+
+"""
+Payload for entity-related webhook events.
+"""
+type EntityWebhookPayload {
+  """
+  The type of action that triggered the webhook.
+  """
+  action: String!
+  """
+  The actor who triggered the action.
+  """
+  actor: EntityActorWebhookPayload
+  """
+  The time the payload was created.
+  """
+  createdAt: DateTime!
+  """
+  The entity that was changed.
+  """
+  data: DataWebhookPayload!
+  """
+  ID of the organization for which the webhook belongs to.
+  """
+  organizationId: String!
+  """
+  The type of resource, i.e., the name of the entity.
+  """
+  type: String!
+  """
+  In case of an update event, previous values of all updated properties.
+  """
+  updatedFrom: JSONObject
+  """
+  URL for the entity.
+  """
+  url: String
+  """
+  The ID of the webhook that sent this event.
+  """
+  webhookId: String!
+  """
+  Unix timestamp in milliseconds when the webhook was sent.
+  """
+  webhookTimestamp: Float!
+}
+
+"""
+Comparator for estimates.
+"""
+
+"""
+Union type for all possible guidance rule origins
+"""
+union GuidanceRuleOriginWebhookPayload = OrganizationOriginWebhookPayload | TeamOriginWebhookPayload
+
+"""
+Metadata for guidance that should be provided to an AI agent.
+"""
+
+"""
+Metadata for guidance that should be provided to an AI agent.
+"""
+type GuidanceRuleWebhookPayload {
+  """
+  The content of the guidance as markdown.
+  """
+  body: String!
+  """
+  Where the guidance was defined within the organization.
+  """
+  origin: GuidanceRuleOriginWebhookPayload!
+}
+
+"""
+Comparator for identifiers.
+"""
+
+"""
+OAuth client actor payload for webhooks.
+"""
+type OauthClientActorWebhookPayload {
+  """
+  The ID of the OAuth client.
+  """
+  id: String!
+  """
+  The name of the OAuth client.
+  """
+  name: String!
+  """
+  The type of actor.
+  """
+  type: String!
+}
+
+"""
+Request to install OAuth clients on organizations and the response to the request.
+"""
+
+"""
+Certain properties of an OAuth client.
+"""
+type OauthClientChildWebhookPayload {
+  """
+  The ID of the OAuth client.
+  """
+  id: String!
+  """
+  The name of the OAuth client.
+  """
+  name: String!
+}
+
+"""
+Generic notification payload.
+"""
+type OtherNotificationWebhookPayload {
+  """
+  The actor who caused the notification.
+  """
+  actor: UserChildWebhookPayload
+  """
+  The ID of the actor who caused the notification.
+  """
+  actorId: String
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The comment this notification belongs to.
+  """
+  comment: CommentChildWebhookPayload
+  """
+  The ID of the comment this notification belongs to.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The document this notification belongs to.
+  """
+  document: DocumentChildWebhookPayload
+  """
+  The ID of the document this notification belongs to.
+  """
+  documentId: String
+  """
+  The ID of the external user who caused the notification.
+  """
+  externalUserActorId: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issue this notification belongs to.
+  """
+  issue: IssueWithDescriptionChildWebhookPayload
+  """
+  The ID of the issue this notification belongs to.
+  """
+  issueId: String
+  """
+  The parent comment this notification belongs to.
+  """
+  parentComment: CommentChildWebhookPayload
+  """
+  The ID of the parent comment this notification belongs to.
+  """
+  parentCommentId: String
+  """
+  The project this notification belongs to.
+  """
+  project: ProjectChildWebhookPayload
+  """
+  The ID of the project this notification belongs to.
+  """
+  projectId: String
+  """
+  The project update this notification belongs to.
+  """
+  projectUpdate: ProjectUpdateChildWebhookPayload
+  """
+  The ID of the project update this notification belongs to.
+  """
+  projectUpdateId: String
+  """
+  The emoji of the reaction this notification is for.
+  """
+  reactionEmoji: String
+  """
+  The type of the notification.
+  """
+  type: OtherNotificationType!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The ID of the user who received the notification.
+  """
+  userId: String!
+}
+
+"""
+Customer owner sorting options.
+"""
+
+"""
+A webhook used to send HTTP notifications over data updates.
+"""
+type Webhook implements Node {
+  """
+  Whether the Webhook is enabled for all public teams, including teams created after the webhook was created.
+  """
+  allPublicTeams: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the webhook.
+  """
+  creator: User
+  """
+  Whether the Webhook is enabled.
+  """
+  enabled: Boolean!
+  """
+  [INTERNAL] Webhook failure events associated with the webhook (last 50).
+  """
+  failures: [WebhookFailureEvent!]!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Webhook label.
+  """
+  label: String
+  """
+  The resource types this webhook is subscribed to.
+  """
+  resourceTypes: [String!]!
+  """
+  Secret token for verifying the origin on the recipient side.
+  """
+  secret: String
+  """
+  The team that the webhook is associated with. If null, the webhook is associated with all public teams of the organization or multiple teams.
+  """
+  team: Team
+  """
+  [INTERNAL] The teams that the webhook is associated with. Used to represent a webhook that targets multiple teams, potentially in addition to all public teams of the organization.
+  """
+  teamIds: [String!]
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Webhook URL.
+  """
+  url: String
+}
+
+type WebhookConnection {
+  edges: [WebhookEdge!]!
+  nodes: [Webhook!]!
+  pageInfo: PageInfo!
+}
+
+input WebhookCreateInput {
+  """
+  Whether this webhook is enabled for all public teams.
+  """
+  allPublicTeams: Boolean
+  """
+  Whether this webhook is enabled.
+  """
+  enabled: Boolean = true
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Label for the webhook.
+  """
+  label: String
+  """
+  List of resources the webhook should subscribe to.
+  """
+  resourceTypes: [String!]!
+  """
+  A secret token used to sign the webhook payload.
+  """
+  secret: String
+  """
+  The identifier or key of the team associated with the Webhook.
+  """
+  teamId: String
+  """
+  The URL that will be called on data changes.
+  """
+  url: String!
+}
+
+type WebhookEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Webhook!
+}
+
+"""
+Entity representing a webhook execution failure.
+"""
+
+"""
+Entity representing a webhook execution failure.
+"""
+type WebhookFailureEvent {
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique execution ID of the webhook push. This is retained between retries of the same push.
+  """
+  executionId: String!
+  """
+  The HTTP status code returned by the recipient.
+  """
+  httpStatus: Float
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The HTTP response body returned by the recipient or error occured.
+  """
+  responseOrError: String
+  """
+  The URL that the webhook was trying to push to.
+  """
+  url: String!
+  """
+  The webhook that this failure event is associated with.
+  """
+  webhook: Webhook!
+}
+
+type WebhookPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The webhook entity being mutated.
+  """
+  webhook: Webhook!
+}
+
+type WebhookRotateSecretPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The new webhook signing secret.
+  """
+  secret: String!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input WebhookUpdateInput {
+  """
+  Whether this webhook is enabled.
+  """
+  enabled: Boolean
+  """
+  Label for the webhook.
+  """
+  label: String
+  """
+  List of resources the webhook should subscribe to.
+  """
+  resourceTypes: [String!]
+  """
+  A secret token used to sign the webhook payload.
+  """
+  secret: String
+  """
+  The URL that will be called on data changes.
+  """
+  url: String
+}
+
+"""
+A welcome message for new users joining the workspace.
+"""

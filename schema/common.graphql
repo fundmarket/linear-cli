@@ -1,0 +1,83 @@
+# Common interfaces and directives (Node, Entity, @oneOf)
+#
+# Types in this file:
+#   directive @oneOf
+#   type ActorBot
+#   interface Entity
+#   interface Node
+
+"Indicates exactly one field must be supplied and this field must not be `null`."
+directive @oneOf on INPUT_OBJECT
+
+"""
+Activity collection filtering options.
+"""
+
+"""
+A bot actor is an actor that is not a user, but an application or integration.
+"""
+type ActorBot {
+  """
+  A url pointing to the avatar representing this bot.
+  """
+  avatarUrl: String
+  id: ID
+  """
+  The display name of the bot.
+  """
+  name: String
+  """
+  The sub type of the bot.
+  """
+  subType: String
+  """
+  The type of bot.
+  """
+  type: String!
+  """
+  The display name of the external user on behalf of which the bot acted.
+  """
+  userDisplayName: String
+}
+
+"""
+An activity within an agent context.
+"""
+
+"""
+A basic entity.
+"""
+interface Entity implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+Union type for webhook actor payloads
+"""
+
+interface Node {
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+}
+
+"""
+A notification sent to a user.
+"""

@@ -1,0 +1,705 @@
+# API infrastructure types (rate limiting, file upload, search, etc.)
+#
+# Types in this file:
+#   interface ArchivePayload
+#   type ArchiveResponse
+#   type CodingAgentSandboxPayload
+#   input ContactCreateInput
+#   type ContactPayload
+#   input ContactSalesCreateInput
+#   type CreateCsvExportReportPayload
+#   type CreateOrJoinOrganizationResponse
+#   input DeleteOrganizationInput
+#   type DeletePayload
+#   input EventTrackingInput
+#   type EventTrackingPayload
+#   type FetchDataPayload
+#   type FileUploadDeletePayload
+#   type ImageUploadFromUrlPayload
+#   input OnboardingCustomerSurvey
+#   type RateLimitPayload
+#   type RateLimitResultPayload
+#   input SemanticSearchFilters
+#   type SemanticSearchPayload
+#   type SemanticSearchResult
+#   enum SemanticSearchResultType
+#   type SuccessPayload
+#   type UploadFile
+#   type UploadFileHeader
+#   type UploadPayload
+#   type WelcomeMessage
+#   type WelcomeMessageNotification
+
+"""
+A generic payload return from entity archive or deletion mutations.
+"""
+interface ArchivePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Contains requested archived model objects.
+"""
+
+"""
+Contains requested archived model objects.
+"""
+type ArchiveResponse {
+  """
+  A JSON serialized collection of model objects loaded from the archive
+  """
+  archive: String!
+  """
+  The version of the remote database. Incremented by 1 for each migration run on the database.
+  """
+  databaseVersion: Float!
+  """
+  Whether the dependencies for the model objects are included in the archive.
+  """
+  includesDependencies: [String!]!
+  """
+  The total number of entities in the archive.
+  """
+  totalCount: Float!
+}
+
+"""
+[Internal] Coding agent sandbox details for an agent session.
+"""
+type CodingAgentSandboxPayload {
+  """
+  The agent session identifier.
+  """
+  agentSessionId: String!
+  """
+  Git ref to checkout.
+  """
+  baseRef: String
+  """
+  Git branch name for this sandbox.
+  """
+  branchName: String
+  """
+  When the sandbox was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who initiated the session.
+  """
+  creatorId: String
+  """
+  Datadog logs URL for the session or sandbox.
+  """
+  datadogLogsUrl: String
+  """
+  When the session reached a terminal state.
+  """
+  endedAt: DateTime
+  """
+  The sandbox identifier.
+  """
+  id: String!
+  """
+  The organization identifier.
+  """
+  organizationId: String!
+  """
+  GitHub repository in owner/repo format.
+  """
+  repository: String!
+  """
+  The sandbox logs URL.
+  """
+  sandboxLogsUrl: String
+  """
+  Current sandbox URL.
+  """
+  sandboxUrl: String
+  """
+  When the sandbox first became active.
+  """
+  startedAt: DateTime
+  """
+  Temporal URL to view all workflows for this sandbox.
+  """
+  temporalWorkflowUrl: String
+  """
+  Claude Agent SDK conversation ID.
+  """
+  workerConversationId: String
+}
+
+"""
+A comment associated with an entity.
+"""
+
+input ContactCreateInput {
+  """
+  User's browser information.
+  """
+  browser: String
+  """
+  User's Linear client information.
+  """
+  clientVersion: String
+  """
+  User's device information.
+  """
+  device: String
+  """
+  How disappointed the user would be if they could no longer use Linear.
+  """
+  disappointmentRating: Int
+  """
+  The message the user sent.
+  """
+  message: String!
+  """
+  User's operating system.
+  """
+  operatingSystem: String
+  """
+  The type of support contact.
+  """
+  type: String!
+}
+
+type ContactPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+[INTERNAL] Input for sending a message to the Linear Sales team.
+"""
+
+"""
+[INTERNAL] Input for sending a message to the Linear Sales team.
+"""
+input ContactSalesCreateInput {
+  """
+  Size of the company.
+  """
+  companySize: String
+  """
+  PostHog distinct ID for analytics correlation.
+  """
+  distinctId: String
+  """
+  Work email of the person requesting information.
+  """
+  email: String!
+  """
+  The message the user sent.
+  """
+  message: String
+  """
+  Name of the person requesting information.
+  """
+  name: String!
+  """
+  Session ID for analytics correlation.
+  """
+  sessionId: String
+  """
+  The URL this request was sent from.
+  """
+  url: String
+}
+
+"""
+[Internal] Comparator for content.
+"""
+
+type CreateCsvExportReportPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type CreateOrJoinOrganizationResponse {
+  organization: AuthOrganization!
+  user: AuthUser!
+}
+
+input DeleteOrganizationInput {
+  """
+  The deletion code to confirm operation.
+  """
+  deletionCode: String!
+}
+
+"""
+A generic payload return from entity deletion mutations.
+"""
+
+"""
+A generic payload return from entity deletion mutations.
+"""
+type DeletePayload implements ArchivePayload {
+  """
+  The identifier of the deleted entity.
+  """
+  entityId: String!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+A document that can be attached to different entities.
+"""
+
+input EventTrackingInput {
+  """
+  The event name to track.
+  """
+  event: String!
+  """
+  Optional properties for the event.
+  """
+  properties: JSONObject
+  """
+  Client session ID for PostHog session correlation.
+  """
+  sessionId: String
+}
+
+type EventTrackingPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Information about an external entity.
+"""
+
+type FetchDataPayload {
+  """
+  The fetched data based on the natural language query.
+  """
+  data: JSONObject
+  """
+  The filters used to fetch the data.
+  """
+  filters: JSONObject
+  """
+  The GraphQL query used to fetch the data.
+  """
+  query: String
+  """
+  Whether the fetch operation was successful.
+  """
+  success: Boolean!
+}
+
+type FileUploadDeletePayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+By which resolution is frequency defined.
+"""
+
+type ImageUploadFromUrlPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The URL containing the image.
+  """
+  url: String
+}
+
+input OnboardingCustomerSurvey {
+  companyRole: String
+  companySize: String
+}
+
+type RateLimitPayload {
+  """
+  The identifier we rate limit on.
+  """
+  identifier: String
+  """
+  The kind of rate limit selected for this request.
+  """
+  kind: String!
+  """
+  The state of the rate limit.
+  """
+  limits: [RateLimitResultPayload!]!
+}
+
+type RateLimitResultPayload {
+  """
+  The total allowed quantity for this type of limit.
+  """
+  allowedAmount: Float!
+  """
+  The period in which the rate limit is fully replenished in ms.
+  """
+  period: Float!
+  """
+  The remaining quantity for this type of limit after this request.
+  """
+  remainingAmount: Float!
+  """
+  The requested quantity for this type of limit.
+  """
+  requestedAmount: Float!
+  """
+  The timestamp after the rate limit is fully replenished as a UNIX timestamp.
+  """
+  reset: Float!
+  """
+  What is being rate limited.
+  """
+  type: String!
+}
+
+"""
+A reaction associated with a comment or a project update.
+"""
+
+"""
+Filters for semantic search results.
+"""
+input SemanticSearchFilters {
+  """
+  Filters applied to documents.
+  """
+  documents: DocumentFilter
+  """
+  Filters applied to initiatives.
+  """
+  initiatives: InitiativeFilter
+  """
+  Filters applied to issues.
+  """
+  issues: IssueFilter
+  """
+  Filters applied to projects.
+  """
+  projects: ProjectFilter
+}
+
+"""
+Payload returned by semantic search.
+"""
+
+"""
+Payload returned by semantic search.
+"""
+type SemanticSearchPayload {
+  """
+  Whether the semantic search is enabled.
+  """
+  enabled: Boolean! @deprecated(reason: "Always true.")
+  results: [SemanticSearchResult!]!
+}
+
+"""
+A semantic search result reference.
+"""
+
+"""
+A semantic search result reference.
+"""
+type SemanticSearchResult implements Node {
+  """
+  The document related to the semantic search result.
+  """
+  document: Document
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative related to the semantic search result.
+  """
+  initiative: Initiative
+  """
+  The issue related to the semantic search result.
+  """
+  issue: Issue
+  """
+  The project related to the semantic search result.
+  """
+  project: Project
+  """
+  The type of the semantic search result.
+  """
+  type: SemanticSearchResultType!
+}
+
+"""
+The type of the semantic search result.
+"""
+
+"""
+The type of the semantic search result.
+"""
+enum SemanticSearchResultType {
+  document
+  initiative
+  issue
+  project
+}
+
+type SuccessPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+An AI-generated summary.
+"""
+
+"""
+Object representing Google Cloud upload policy, plus additional data.
+"""
+type UploadFile {
+  """
+  The asset URL for the uploaded file. (assigned automatically).
+  """
+  assetUrl: String!
+  """
+  The content type.
+  """
+  contentType: String!
+  """
+  The filename.
+  """
+  filename: String!
+  headers: [UploadFileHeader!]!
+  metaData: JSONObject
+  """
+  The size of the uploaded file.
+  """
+  size: Int!
+  """
+  The signed URL the for the uploaded file. (assigned automatically).
+  """
+  uploadUrl: String!
+}
+
+type UploadFileHeader {
+  """
+  Upload file header key.
+  """
+  key: String!
+  """
+  Upload file header value.
+  """
+  value: String!
+}
+
+type UploadPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  Object describing the file to be uploaded.
+  """
+  uploadFile: UploadFile
+}
+
+"""
+A user that has access to the the resources of an organization.
+"""
+
+"""
+A welcome message for new users joining the workspace.
+"""
+type WelcomeMessage implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Whether the welcome message is enabled.
+  """
+  enabled: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The title of the welcome message notification.
+  """
+  title: String
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user who last updated the welcome message.
+  """
+  updatedBy: User
+}
+
+"""
+A welcome message related notification.
+"""
+
+"""
+A welcome message related notification.
+"""
+type WelcomeMessageNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+  """
+  Related welcome message.
+  """
+  welcomeMessageId: String!
+}

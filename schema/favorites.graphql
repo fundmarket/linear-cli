@@ -1,0 +1,324 @@
+# Favorite entity and related types
+#
+# Types in this file:
+#   type Favorite
+#   type FavoriteConnection
+#   input FavoriteCreateInput
+#   type FavoriteEdge
+#   type FavoritePayload
+#   input FavoriteUpdateInput
+
+"""
+User favorites presented in the sidebar.
+"""
+type Favorite implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Children of the favorite. Only applies to favorites of type folder.
+  """
+  children(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): FavoriteConnection!
+  """
+  [Internal] Returns the color of the favorite's icon. Unavailable for avatars and views with fixed icons (e.g. cycle).
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The favorited custom view.
+  """
+  customView: CustomView
+  """
+  The favorited customer.
+  """
+  customer: Customer
+  """
+  The favorited cycle.
+  """
+  cycle: Cycle
+  """
+  The favorited dashboard.
+  """
+  dashboard: Dashboard
+  """
+  [Internal] Detail text for favorite's `title` (e.g. team's name for a project).
+  """
+  detail: String
+  """
+  The favorited document.
+  """
+  document: Document
+  """
+  [INTERNAL] The favorited facet.
+  """
+  facet: Facet
+  """
+  The name of the folder. Only applies to favorites of type folder.
+  """
+  folderName: String
+  """
+  [Internal] Name of the favorite's icon. Unavailable for standard views, issues, and avatars
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The favorited initiative.
+  """
+  initiative: Initiative
+  """
+  The targeted tab of the initiative.
+  """
+  initiativeTab: InitiativeTab
+  """
+  The favorited issue.
+  """
+  issue: Issue
+  """
+  The favorited label.
+  """
+  label: IssueLabel
+  """
+  The owner of the favorite.
+  """
+  owner: User!
+  """
+  The parent folder of the favorite.
+  """
+  parent: Favorite
+  """
+  The team of the favorited predefined view.
+  """
+  predefinedViewTeam: Team
+  """
+  The type of favorited predefined view.
+  """
+  predefinedViewType: String
+  """
+  The favorited project.
+  """
+  project: Project
+  """
+  The favorited project label.
+  """
+  projectLabel: ProjectLabel
+  """
+  The targeted tab of the project.
+  """
+  projectTab: ProjectTab
+  """
+  [DEPRECATED] The favorited team of the project.
+  """
+  projectTeam: Team
+  """
+  The favorited pull request.
+  """
+  pullRequest: PullRequest
+  """
+  [ALPHA] The favorited release.
+  """
+  release: Release
+  """
+  [ALPHA] The favorited release pipeline.
+  """
+  releasePipeline: ReleasePipeline
+  """
+  The order of the item in the favorites list.
+  """
+  sortOrder: Float!
+  """
+  [Internal] Favorite's title text (name of the favorite'd object or folder).
+  """
+  title: String!
+  """
+  The type of the favorite.
+  """
+  type: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  URL of the favorited entity. Folders return 'null' value.
+  """
+  url: String
+  """
+  The favorited user.
+  """
+  user: User
+}
+
+type FavoriteConnection {
+  edges: [FavoriteEdge!]!
+  nodes: [Favorite!]!
+  pageInfo: PageInfo!
+}
+
+input FavoriteCreateInput {
+  """
+  The identifier of the custom view to favorite.
+  """
+  customViewId: String
+  """
+  The identifier of the customer to favorite.
+  """
+  customerId: String
+  """
+  The identifier of the cycle to favorite.
+  """
+  cycleId: String
+  """
+  The identifier of the dashboard to favorite.
+  """
+  dashboardId: String
+  """
+  The identifier of the document to favorite.
+  """
+  documentId: String
+  """
+  The identifier of the facet to favorite.
+  """
+  facetId: String
+  """
+  The name of the favorite folder.
+  """
+  folderName: String
+  """
+  The identifier. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  [INTERNAL] The identifier of the initiative to favorite.
+  """
+  initiativeId: String
+  """
+  The tab of the initiative to favorite.
+  """
+  initiativeTab: InitiativeTab
+  """
+  The identifier of the issue to favorite. Can be a UUID or issue identifier (e.g., 'LIN-123').
+  """
+  issueId: String
+  """
+  The identifier of the label to favorite.
+  """
+  labelId: String
+  """
+  The parent folder of the favorite.
+  """
+  parentId: String
+  """
+  The identifier of team for the predefined view to favorite.
+  """
+  predefinedViewTeamId: String
+  """
+  The type of the predefined view to favorite.
+  """
+  predefinedViewType: String
+  """
+  The identifier of the project to favorite.
+  """
+  projectId: String
+  """
+  The identifier of the label to favorite.
+  """
+  projectLabelId: String
+  """
+  The tab of the project to favorite.
+  """
+  projectTab: ProjectTab
+  """
+  The identifier of the pull request to favorite.
+  """
+  pullRequestId: String
+  """
+  [ALPHA] The identifier of the release to favorite.
+  """
+  releaseId: String
+  """
+  [ALPHA] The identifier of the release pipeline to favorite.
+  """
+  releasePipelineId: String
+  """
+  The position of the item in the favorites list.
+  """
+  sortOrder: Float
+  """
+  The identifier of the user to favorite.
+  """
+  userId: String
+}
+
+type FavoriteEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Favorite!
+}
+
+type FavoritePayload {
+  """
+  The object that was added as a favorite.
+  """
+  favorite: Favorite!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input FavoriteUpdateInput {
+  """
+  The name of the favorite folder.
+  """
+  folderName: String
+  """
+  The identifier (in UUID v4 format) of the folder to move the favorite under.
+  """
+  parentId: String
+  """
+  The position of the item in the favorites list.
+  """
+  sortOrder: Float
+}
+
+"""
+[Internal] An item in a users feed.
+"""

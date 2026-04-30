@@ -1,0 +1,399 @@
+use crate::output::print_json;
+use anyhow::Context;
+use anyhow::Result;
+use clap::Subcommand;
+use linear_api::IssueCreateInput;
+use linear_api::IssueUpdateInput;
+use linear_api::LinearClient;
+
+#[derive(Debug, Subcommand)]
+pub enum IssueCommand {
+    /// List issues
+    List {
+        /// Filter by team key (e.g. ENG)
+        #[arg(long)]
+        team: Option<String>,
+        /// Filter by assignee (user display name, or "me")
+        #[arg(long)]
+        assignee: Option<String>,
+        /// Filter by workflow state name
+        #[arg(long)]
+        state: Option<String>,
+        /// Filter by label name
+        #[arg(long)]
+        label: Option<String>,
+        /// Filter by project name
+        #[arg(long)]
+        project: Option<String>,
+        /// Maximum number of results
+        #[arg(long, default_value = "50")]
+        limit: i32,
+    },
+    /// Show issue details
+    Show {
+        /// Issue ID or identifier (e.g. ENG-123)
+        id: String,
+        /// Show only specific field(s)
+        #[arg(long)]
+        field: Vec<String>,
+    },
+    /// Create a new issue
+    Create {
+        /// Issue title
+        #[arg(long)]
+        title: String,
+        /// Team key (e.g. ENG)
+        #[arg(long)]
+        team: String,
+        /// Description (markdown)
+        #[arg(long)]
+        description: Option<String>,
+        /// Assignee user ID
+        #[arg(long)]
+        assignee: Option<String>,
+        /// Workflow state ID
+        #[arg(long)]
+        state: Option<String>,
+        /// Priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
+        #[arg(long)]
+        priority: Option<i32>,
+        /// Label IDs (comma-separated)
+        #[arg(long, value_delimiter = ',')]
+        labels: Vec<String>,
+        /// Project ID
+        #[arg(long)]
+        project: Option<String>,
+        /// Estimate (story points)
+        #[arg(long)]
+        estimate: Option<i32>,
+        /// Due date (YYYY-MM-DD)
+        #[arg(long)]
+        due_date: Option<String>,
+        /// Parent issue ID or identifier
+        #[arg(long)]
+        parent: Option<String>,
+    },
+    /// Update an existing issue
+    Update {
+        /// Issue ID or identifier (e.g. ENG-123)
+        id: String,
+        /// New title
+        #[arg(long)]
+        title: Option<String>,
+        /// New description (markdown)
+        #[arg(long)]
+        description: Option<String>,
+        /// New assignee user ID
+        #[arg(long)]
+        assignee: Option<String>,
+        /// New workflow state ID
+        #[arg(long)]
+        state: Option<String>,
+        /// New priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
+        #[arg(long)]
+        priority: Option<i32>,
+        /// New estimate (story points)
+        #[arg(long)]
+        estimate: Option<i32>,
+        /// New due date (YYYY-MM-DD)
+        #[arg(long)]
+        due_date: Option<String>,
+    },
+    /// Mark an issue as completed
+    Close {
+        /// Issue ID or identifier (e.g. ENG-123)
+        id: String,
+    },
+    /// Search issues by text
+    Search {
+        /// Search query
+        query: String,
+        /// Maximum number of results
+        #[arg(long, default_value = "20")]
+        limit: i32,
+    },
+}
+
+pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
+    match command {
+        IssueCommand::List {
+            team,
+            assignee,
+            state,
+            label,
+            project,
+            limit,
+        } => list(client, team, assignee, state, label, project, *limit).await,
+        IssueCommand::Show { id, field } => show(client, id, field).await,
+        IssueCommand::Create {
+            title,
+            team,
+            description,
+            assignee,
+            state,
+            priority,
+            labels,
+            project,
+            estimate,
+            due_date,
+            parent,
+        } => {
+            create(
+                client,
+                title,
+                team,
+                description.as_deref(),
+                assignee.as_deref(),
+                state.as_deref(),
+                *priority,
+                labels,
+                project.as_deref(),
+                *estimate,
+                due_date.as_deref(),
+                parent.as_deref(),
+            )
+            .await
+        }
+        IssueCommand::Update {
+            id,
+            title,
+            description,
+            assignee,
+            state,
+            priority,
+            estimate,
+            due_date,
+        } => {
+            update(
+                client,
+                id,
+                title.as_deref(),
+                description.as_deref(),
+                assignee.as_deref(),
+                state.as_deref(),
+                *priority,
+                *estimate,
+                due_date.as_deref(),
+            )
+            .await
+        }
+        IssueCommand::Close { id } => close(client, id).await,
+        IssueCommand::Search { query, limit } => search(client, query, *limit).await,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn list(
+    client: &LinearClient,
+    team: &Option<String>,
+    assignee: &Option<String>,
+    state: &Option<String>,
+    label: &Option<String>,
+    project: &Option<String>,
+    limit: i32,
+) -> Result<()> {
+    let mut filter = serde_json::Map::new();
+
+    if let Some(team) = team {
+        filter.insert("team".into(), serde_json::json!({ "key": { "eq": team } }));
+    }
+    if let Some(assignee) = assignee {
+        if assignee == "me" {
+            filter.insert(
+                "assignee".into(),
+                serde_json::json!({ "isMe": { "eq": true } }),
+            );
+        } else {
+            filter.insert(
+                "assignee".into(),
+                serde_json::json!({ "displayName": { "containsIgnoreCase": assignee } }),
+            );
+        }
+    }
+    if let Some(state) = state {
+        filter.insert(
+            "state".into(),
+            serde_json::json!({ "name": { "eqIgnoreCase": state } }),
+        );
+    }
+    if let Some(label) = label {
+        filter.insert(
+            "labels".into(),
+            serde_json::json!({ "some": { "name": { "eqIgnoreCase": label } } }),
+        );
+    }
+    if let Some(project) = project {
+        filter.insert(
+            "project".into(),
+            serde_json::json!({ "name": { "containsIgnoreCase": project } }),
+        );
+    }
+
+    let filter_value = if filter.is_empty() {
+        None
+    } else {
+        Some(serde_json::Value::Object(filter))
+    };
+
+    let connection = client.issues(filter_value, Some(limit), None).await?;
+    print_json(&connection.nodes)?;
+    Ok(())
+}
+
+async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> {
+    if !fields.is_empty() {
+        let issue: serde_json::Value = client
+            .execute(
+                linear_api::queries::issue::ISSUE_QUERY,
+                linear_api::queries::issue::IdVariable { id: id.to_owned() },
+            )
+            .await
+            .context("failed to fetch issue")?;
+
+        let issue_obj = issue.get("issue").context("missing issue in response")?;
+
+        for field in fields {
+            let value = issue_obj.get(field).or_else(|| {
+                let camel = to_camel_case(field);
+                issue_obj.get(&camel)
+            });
+
+            match value {
+                Some(serde_json::Value::String(s)) => println!("{s}"),
+                Some(serde_json::Value::Null) => {}
+                Some(v) => println!("{v}"),
+                None => anyhow::bail!("unknown field: {field}"),
+            }
+        }
+        return Ok(());
+    }
+
+    let issue = client.issue(id).await?;
+    print_json(&issue)?;
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn create(
+    client: &LinearClient,
+    title: &str,
+    team: &str,
+    description: Option<&str>,
+    assignee: Option<&str>,
+    state: Option<&str>,
+    priority: Option<i32>,
+    labels: &[String],
+    project: Option<&str>,
+    estimate: Option<i32>,
+    due_date: Option<&str>,
+    parent: Option<&str>,
+) -> Result<()> {
+    let teams_response: serde_json::Value = client
+        .execute(
+            "query Teams { teams { nodes { id key } } }",
+            serde_json::Value::Null,
+        )
+        .await
+        .context("failed to fetch teams")?;
+
+    let team_id = teams_response["teams"]["nodes"]
+        .as_array()
+        .context("invalid teams response")?
+        .iter()
+        .find(|t| t["key"].as_str() == Some(team))
+        .context(format!("team with key '{team}' not found"))?["id"]
+        .as_str()
+        .context("invalid team ID")?
+        .to_owned();
+
+    let input = IssueCreateInput {
+        team_id,
+        title: Some(title.to_owned()),
+        description: description.map(String::from),
+        assignee_id: assignee.map(String::from),
+        state_id: state.map(String::from),
+        priority,
+        label_ids: if labels.is_empty() {
+            None
+        } else {
+            Some(labels.to_vec())
+        },
+        project_id: project.map(String::from),
+        estimate,
+        due_date: due_date.map(String::from),
+        parent_id: parent.map(String::from),
+        ..IssueCreateInput::default()
+    };
+
+    let issue = client.create_issue(input).await?;
+    print_json(&issue)?;
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn update(
+    client: &LinearClient,
+    id: &str,
+    title: Option<&str>,
+    description: Option<&str>,
+    assignee: Option<&str>,
+    state: Option<&str>,
+    priority: Option<i32>,
+    estimate: Option<i32>,
+    due_date: Option<&str>,
+) -> Result<()> {
+    let input = IssueUpdateInput {
+        title: title.map(String::from),
+        description: description.map(String::from),
+        assignee_id: assignee.map(String::from),
+        state_id: state.map(String::from),
+        priority,
+        estimate,
+        due_date: due_date.map(String::from),
+        ..IssueUpdateInput::default()
+    };
+
+    let issue = client.update_issue(id, input).await?;
+    print_json(&issue)?;
+    Ok(())
+}
+
+async fn close(client: &LinearClient, id: &str) -> Result<()> {
+    let states = client.issue_team_states(id).await?;
+
+    let completed_state = states
+        .iter()
+        .find(|s| s.state_type == "completed")
+        .context("no completed state found for this issue's team")?;
+
+    let input = IssueUpdateInput {
+        state_id: Some(completed_state.id.clone()),
+        ..IssueUpdateInput::default()
+    };
+
+    let issue = client.update_issue(id, input).await?;
+    print_json(&issue)?;
+    Ok(())
+}
+
+async fn search(client: &LinearClient, query: &str, limit: i32) -> Result<()> {
+    let connection = client.search_issues(query, Some(limit)).await?;
+    print_json(&connection.nodes)?;
+    Ok(())
+}
+
+fn to_camel_case(s: &str) -> String {
+    let mut result = String::new();
+    let mut capitalize_next = false;
+    for c in s.chars() {
+        if c == '_' {
+            capitalize_next = true;
+        } else if capitalize_next {
+            result.extend(c.to_uppercase());
+            capitalize_next = false;
+        } else {
+            result.push(c);
+        }
+    }
+    result
+}

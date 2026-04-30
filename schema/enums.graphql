@@ -1,0 +1,251 @@
+# Standalone enum types not tied to a specific entity
+#
+# Types in this file:
+#   enum ContextViewType
+#   enum DateResolutionType
+#   enum Day
+#   enum ExternalSyncService
+#   enum FeedSummarySchedule
+#   enum FrequencyResolutionType
+#   enum GitLinkKind
+#   enum ProductIntelligenceScope
+#   enum SLADayCountType
+#   enum SendStrategy
+#   enum SlaStatus
+#   enum TriageRuleErrorType
+#   enum ViewType
+#   enum WorkflowTrigger
+#   enum WorkflowTriggerType
+#   enum WorkflowType
+
+enum ContextViewType {
+  activeCycle
+  activeIssues
+  backlog
+  triage
+  upcomingCycle
+}
+
+"""
+By which resolution is a date defined.
+"""
+enum DateResolutionType {
+  halfYear
+  month
+  quarter
+  year
+}
+
+"""
+Represents a date and time in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+
+"""
+The day of the week.
+"""
+enum Day {
+  Friday
+  Monday
+  Saturday
+  Sunday
+  Thursday
+  Tuesday
+  Wednesday
+}
+
+"""
+Issue delegate sorting options.
+"""
+
+"""
+The service that syncs an external entity to Linear.
+"""
+enum ExternalSyncService {
+  github
+  jira
+  slack
+}
+
+"""
+An external authenticated (e.g., through Slack) user which doesn't have a Linear account, but can create and update entities in Linear from the external system that authenticated them.
+"""
+
+"""
+Cadence to generate feed summary
+"""
+enum FeedSummarySchedule {
+  daily
+  never
+  weekly
+}
+
+"""
+By which resolution is frequency defined.
+"""
+enum FrequencyResolutionType {
+  daily
+  weekly
+}
+
+"""
+[Internal] The kind of link between an issue and a pull request.
+"""
+enum GitLinkKind {
+  closes
+  contributes
+  links
+}
+
+"""
+[Internal] The scope of product intelligence suggestion data for a team.
+"""
+enum ProductIntelligenceScope {
+  none
+  team
+  teamHierarchy
+  workspace
+}
+
+"""
+A project.
+"""
+
+"""
+Which day count to use for SLA calculations.
+"""
+enum SLADayCountType {
+  all
+  onlyBusinessDays
+}
+
+"""
+[INTERNAL] Comparator for Salesforce metadata.
+"""
+
+enum SendStrategy {
+  desktop
+  desktopAndPush
+  desktopThenPush
+  push
+}
+
+enum SlaStatus {
+  Breached
+  Completed
+  Failed
+  HighRisk
+  LowRisk
+  MediumRisk
+}
+
+"""
+Comparator for sla status.
+"""
+
+"""
+The type of error that occurred during triage rule execution.
+"""
+enum TriageRuleErrorType {
+  cycle
+  default
+  labelGroupConflict
+}
+
+"""
+A universally unique identifier as specified by RFC 4122.
+"""
+
+"""
+The client view this custom view is targeting.
+"""
+enum ViewType {
+  activeIssues
+  agents
+  allIssues
+  archive
+  backlog
+  board
+  completedCycle
+  continuousPipelineReleases
+  createdReviews
+  customView
+  customViews
+  customer
+  customers
+  cycle
+  dashboards
+  embeddedCustomerNeeds
+  feedAll
+  feedCreated
+  feedFollowing
+  feedPopular
+  focus
+  inbox
+  initiative
+  initiativeOverview
+  initiativeOverviewSubInitiatives
+  initiatives
+  initiativesCompleted
+  initiativesPlanned
+  issueIdentifiers
+  label
+  myIssues
+  myIssuesActivity
+  myIssuesCreatedByMe
+  myIssuesSharedWithMe
+  myIssuesSubscribedTo
+  myReviews
+  project
+  projectCustomerNeeds
+  projectDocuments
+  projectLabel
+  projects
+  projectsAll
+  projectsBacklog
+  projectsClosed
+  quickView
+  release
+  releasePipelines
+  reviews
+  roadmap
+  roadmapAll
+  roadmapBacklog
+  roadmapClosed
+  roadmaps
+  scheduledPipelineReleases
+  search
+  splitSearch
+  subIssues
+  teams
+  triage
+  userProfile
+  userProfileCreatedByUser
+  workspaceMembers
+}
+
+"""
+A webhook used to send HTTP notifications over data updates.
+"""
+
+enum WorkflowTrigger {
+  entityCreated
+  entityCreatedOrUpdated
+  entityRemoved
+  entityUnarchived
+  entityUpdated
+}
+
+enum WorkflowTriggerType {
+  issue
+  project
+  release
+}
+
+enum WorkflowType {
+  automation
+  release
+  sla
+  triage
+  triageAutomation
+  viewSubscription
+}

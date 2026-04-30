@@ -1,0 +1,5627 @@
+# Reusable filter and comparator input types
+#
+# Types in this file:
+#   input ActivityCollectionFilter
+#   input ActivityFilter
+#   input AgentActivityFilter
+#   input AiPromptProgressFilter
+#   input AiPromptProgressStatusComparator
+#   input AiPromptProgressSubscriptionFilter
+#   input AiPromptTypeComparator
+#   input AttachmentCollectionFilter
+#   input AttachmentFilter
+#   input AuditEntryFilter
+#   input BooleanComparator
+#   input CommentCollectionFilter
+#   input CommentFilter
+#   input ContentComparator
+#   input CustomViewFilter
+#   input CustomerFilter
+#   input CustomerNeedCollectionFilter
+#   input CustomerNeedFilter
+#   input CustomerStatusFilter
+#   input CustomerTierFilter
+#   input CycleFilter
+#   input CyclePeriodComparator
+#   input DateComparator
+#   input DocumentFilter
+#   input EstimateComparator
+#   input FeedItemFilter
+#   input IDComparator
+#   input InitiativeCollectionFilter
+#   input InitiativeFilter
+#   input InitiativeUpdateFilter
+#   input InitiativeUpdatesCollectionFilter
+#   input InitiativeUpdatesFilter
+#   input IssueCollectionFilter
+#   input IssueFilter
+#   input IssueIDComparator
+#   input IssueLabelCollectionFilter
+#   input IssueLabelFilter
+#   input IssueSubscriptionFilter
+#   input IssueSuggestionCollectionFilter
+#   input IssueSuggestionFilter
+#   input NotificationFilter
+#   input NullableCommentFilter
+#   input NullableCustomerFilter
+#   input NullableCycleFilter
+#   input NullableDateComparator
+#   input NullableDocumentContentFilter
+#   input NullableDurationComparator
+#   input NullableInitiativeFilter
+#   input NullableIssueFilter
+#   input NullableNumberComparator
+#   input NullableProjectFilter
+#   input NullableProjectMilestoneFilter
+#   input NullableProjectUpdateFilter
+#   input NullableStringComparator
+#   input NullableTeamFilter
+#   input NullableTemplateFilter
+#   input NullableTimelessDateComparator
+#   input NullableUserFilter
+#   input NumberComparator
+#   input ProjectCollectionFilter
+#   input ProjectFilter
+#   input ProjectLabelCollectionFilter
+#   input ProjectLabelFilter
+#   input ProjectMilestoneCollectionFilter
+#   input ProjectMilestoneFilter
+#   input ProjectStatusFilter
+#   input ProjectUpdateFilter
+#   input ProjectUpdatesCollectionFilter
+#   input ProjectUpdatesFilter
+#   input ReactionCollectionFilter
+#   input ReactionFilter
+#   input RelationExistsComparator
+#   input ReleaseCollectionFilter
+#   input ReleaseFilter
+#   input ReleasePipelineFilter
+#   input ReleaseStageFilter
+#   input ReleaseStageTypeComparator
+#   input RoadmapCollectionFilter
+#   input RoadmapFilter
+#   input SalesforceMetadataIntegrationComparator
+#   input SlaStatusComparator
+#   input SourceMetadataComparator
+#   input SourceTypeComparator
+#   input StringArrayComparator
+#   input StringComparator
+#   input StringItemComparator
+#   input SubTypeComparator
+#   input TeamCollectionFilter
+#   input TeamFilter
+#   input UserCollectionFilter
+#   input UserFilter
+#   input WorkflowStateFilter
+
+"""
+Activity collection filtering options.
+"""
+input ActivityCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the activity.
+  """
+  and: [ActivityCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all activities.
+  """
+  every: ActivityFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the activity.
+  """
+  or: [ActivityCollectionFilter!]
+  """
+  Filters that needs to be matched by some activities.
+  """
+  some: ActivityFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the activity's user must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+Activity filtering options.
+"""
+
+"""
+Activity filtering options.
+"""
+input ActivityFilter {
+  """
+  Compound filters, all of which need to be matched by the activity.
+  """
+  and: [ActivityFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the activity.
+  """
+  or: [ActivityFilter!]
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the activity's user must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+A bot actor is an actor that is not a user, but an application or integration.
+"""
+
+"""
+Agent activity filtering options.
+"""
+input AgentActivityFilter {
+  """
+  Comparator for the agent session ID.
+  """
+  agentSessionId: StringComparator
+  """
+  Compound filters, all of which need to be matched by the agent activity.
+  """
+  and: [AgentActivityFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the agent activity.
+  """
+  or: [AgentActivityFilter!]
+  """
+  Filters that the source comment must satisfy.
+  """
+  sourceComment: NullableCommentFilter
+  """
+  Comparator for the agent activity's content type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+[Internal] AI prompt progress filtering options.
+"""
+input AiPromptProgressFilter {
+  """
+  [Internal] Compound filters, all of which need to be matched by the AI prompt progress.
+  """
+  and: [AiPromptProgressFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  [Internal] Compound filters, one of which need to be matched by the AI prompt progress.
+  """
+  or: [AiPromptProgressFilter!]
+  """
+  [Internal] Comparator for the AI prompt workflow status.
+  """
+  status: AiPromptProgressStatusComparator
+  """
+  [Internal] Comparator for the AI prompt workflow type.
+  """
+  type: AiPromptTypeComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+[Internal] The status of a prompt workflow.
+"""
+
+"""
+[Internal] Comparator for the AI prompt workflow status.
+"""
+input AiPromptProgressStatusComparator {
+  """
+  Equals constraint.
+  """
+  eq: AiPromptProgressStatus
+  """
+  In-array constraint.
+  """
+  in: [AiPromptProgressStatus!]
+  """
+  Not-equals constraint.
+  """
+  neq: AiPromptProgressStatus
+  """
+  Not-in-array constraint.
+  """
+  nin: [AiPromptProgressStatus!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+[Internal] Filter for AI prompt progress subscription events.
+"""
+
+"""
+[Internal] Filter for AI prompt progress subscription events.
+"""
+input AiPromptProgressSubscriptionFilter {
+  """
+  [Internal] Filter by comment ID.
+  """
+  commentId: IDComparator
+  """
+  [Internal] Filter by issue ID.
+  """
+  issueId: IDComparator
+  """
+  [Internal] Filter by pull request comment ID.
+  """
+  pullRequestCommentId: IDComparator
+  """
+  [Internal] Filter by prompt workflow status.
+  """
+  status: AiPromptProgressStatusComparator
+  """
+  [Internal] Filter by prompt workflow type.
+  """
+  type: AiPromptTypeComparator
+}
+
+"""
+AI prompt rules for a team.
+"""
+
+"""
+[Internal] Comparator for the AI prompt workflow type.
+"""
+input AiPromptTypeComparator {
+  """
+  Equals constraint.
+  """
+  eq: AiPromptType
+  """
+  In-array constraint.
+  """
+  in: [AiPromptType!]
+  """
+  Not-equals constraint.
+  """
+  neq: AiPromptType
+  """
+  Not-in-array constraint.
+  """
+  nin: [AiPromptType!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Attachment collection filtering options.
+"""
+input AttachmentCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the attachment.
+  """
+  and: [AttachmentCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the attachments creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Filters that needs to be matched by all attachments.
+  """
+  every: AttachmentFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the attachment.
+  """
+  or: [AttachmentCollectionFilter!]
+  """
+  Filters that needs to be matched by some attachments.
+  """
+  some: AttachmentFilter
+  """
+  Comparator for the source type.
+  """
+  sourceType: SourceTypeComparator
+  """
+  Comparator for the subtitle.
+  """
+  subtitle: NullableStringComparator
+  """
+  Comparator for the title.
+  """
+  title: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Comparator for the url.
+  """
+  url: StringComparator
+}
+
+"""
+Attachment filtering options.
+"""
+input AttachmentFilter {
+  """
+  Compound filters, all of which need to be matched by the attachment.
+  """
+  and: [AttachmentFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the attachments creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the attachment.
+  """
+  or: [AttachmentFilter!]
+  """
+  Comparator for the source type.
+  """
+  sourceType: SourceTypeComparator
+  """
+  Comparator for the subtitle.
+  """
+  subtitle: NullableStringComparator
+  """
+  Comparator for the title.
+  """
+  title: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Comparator for the url.
+  """
+  url: StringComparator
+}
+
+"""
+Audit entry filtering options.
+"""
+input AuditEntryFilter {
+  """
+  Filters that the audit entry actor must satisfy.
+  """
+  actor: NullableUserFilter
+  """
+  Compound filters, all of which need to be matched by the issue.
+  """
+  and: [AuditEntryFilter!]
+  """
+  Comparator for the country code.
+  """
+  countryCode: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the IP address.
+  """
+  ip: StringComparator
+  """
+  Compound filters, one of which need to be matched by the issue.
+  """
+  or: [AuditEntryFilter!]
+  """
+  Comparator for the type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for booleans.
+"""
+input BooleanComparator {
+  """
+  Equals constraint.
+  """
+  eq: Boolean
+  """
+  Not equals constraint.
+  """
+  neq: Boolean
+}
+
+"""
+Comment filtering options.
+"""
+input CommentCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the comment.
+  """
+  and: [CommentCollectionFilter!]
+  """
+  Comparator for the comment's body.
+  """
+  body: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the comment's document content must satisfy.
+  """
+  documentContent: NullableDocumentContentFilter
+  """
+  Filters that needs to be matched by all comments.
+  """
+  every: CommentFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  [Internal] Filters that the comment's initiative must satisfy.
+  """
+  initiative: NullableInitiativeFilter
+  """
+  Filters that the comment's issue must satisfy.
+  """
+  issue: NullableIssueFilter
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Filters that the comment's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Compound filters, one of which need to be matched by the comment.
+  """
+  or: [CommentCollectionFilter!]
+  """
+  Filters that the comment parent must satisfy.
+  """
+  parent: NullableCommentFilter
+  """
+  [Internal] Filters that the comment's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the comment's project update must satisfy.
+  """
+  projectUpdate: NullableProjectUpdateFilter
+  """
+  Filters that the comment's reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Filters that needs to be matched by some comments.
+  """
+  some: CommentFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the comment's creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+Comment filtering options.
+"""
+input CommentFilter {
+  """
+  Compound filters, all of which need to be matched by the comment.
+  """
+  and: [CommentFilter!]
+  """
+  Comparator for the comment's body.
+  """
+  body: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the comment's document content must satisfy.
+  """
+  documentContent: NullableDocumentContentFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  [Internal] Filters that the comment's initiative must satisfy.
+  """
+  initiative: NullableInitiativeFilter
+  """
+  Filters that the comment's issue must satisfy.
+  """
+  issue: NullableIssueFilter
+  """
+  Filters that the comment's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Compound filters, one of which need to be matched by the comment.
+  """
+  or: [CommentFilter!]
+  """
+  Filters that the comment parent must satisfy.
+  """
+  parent: NullableCommentFilter
+  """
+  [Internal] Filters that the comment's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the comment's project update must satisfy.
+  """
+  projectUpdate: NullableProjectUpdateFilter
+  """
+  Filters that the comment's reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the comment's creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+[Internal] Comparator for content.
+"""
+input ContentComparator {
+  """
+  [Internal] Contains constraint.
+  """
+  contains: String
+  """
+  [Internal] Not-contains constraint.
+  """
+  notContains: String
+}
+
+"""
+Custom view filtering options.
+"""
+input CustomViewFilter {
+  """
+  Compound filters, all of which need to be matched by the custom view.
+  """
+  and: [CustomViewFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the custom view creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  [INTERNAL] Filter based on whether the custom view has a facet.
+  """
+  hasFacet: Boolean
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the custom view model name.
+  """
+  modelName: StringComparator
+  """
+  Comparator for the custom view name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the custom view.
+  """
+  or: [CustomViewFilter!]
+  """
+  Comparator for whether the custom view is shared.
+  """
+  shared: BooleanComparator
+  """
+  Filters that the custom view's team must satisfy.
+  """
+  team: NullableTeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Customer filtering options.
+"""
+input CustomerFilter {
+  """
+  Compound filters, all of which need to be matched by the customer.
+  """
+  and: [CustomerFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the customer's domains.
+  """
+  domains: StringArrayComparator
+  """
+  Comparator for the customer's external IDs.
+  """
+  externalIds: StringArrayComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the customer name.
+  """
+  name: StringComparator
+  """
+  Filters that the customer's needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Compound filters, one of which need to be matched by the customer.
+  """
+  or: [CustomerFilter!]
+  """
+  Filters that the customer owner must satisfy.
+  """
+  owner: NullableUserFilter
+  """
+  Comparator for the customer generated revenue.
+  """
+  revenue: NumberComparator
+  """
+  Comparator for the customer size.
+  """
+  size: NumberComparator
+  """
+  Comparator for the customer slack channel ID.
+  """
+  slackChannelId: StringComparator
+  """
+  Filters that the customer's status must satisfy.
+  """
+  status: CustomerStatusFilter
+  """
+  Filters that the customer's tier must satisfy.
+  """
+  tier: CustomerTierFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Issue customer important count sorting options.
+"""
+
+"""
+Customer needs filtering options.
+"""
+input CustomerNeedCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the customer needs.
+  """
+  and: [CustomerNeedCollectionFilter!]
+  """
+  Filters that the need's comment must satisfy.
+  """
+  comment: NullableCommentFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the need's customer must satisfy.
+  """
+  customer: NullableCustomerFilter
+  """
+  Filters that needs to be matched by all customer needs.
+  """
+  every: CustomerNeedFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the need's issue must satisfy.
+  """
+  issue: NullableIssueFilter
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the customer needs.
+  """
+  or: [CustomerNeedCollectionFilter!]
+  """
+  Comparator for the customer need priority.
+  """
+  priority: NumberComparator
+  """
+  Filters that the need's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that needs to be matched by some customer needs.
+  """
+  some: CustomerNeedFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Customer filtering options.
+"""
+input CustomerNeedFilter {
+  """
+  Compound filters, all of which need to be matched by the customer need.
+  """
+  and: [CustomerNeedFilter!]
+  """
+  Filters that the need's comment must satisfy.
+  """
+  comment: NullableCommentFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the need's customer must satisfy.
+  """
+  customer: NullableCustomerFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the need's issue must satisfy.
+  """
+  issue: NullableIssueFilter
+  """
+  Compound filters, one of which need to be matched by the customer need.
+  """
+  or: [CustomerNeedFilter!]
+  """
+  Comparator for the customer need priority.
+  """
+  priority: NumberComparator
+  """
+  Filters that the need's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+A customer need related notification.
+"""
+
+"""
+Customer status filtering options.
+"""
+input CustomerStatusFilter {
+  """
+  Compound filters, all of which need to be matched by the customer status.
+  """
+  and: [CustomerStatusFilter!]
+  """
+  Comparator for the customer status color.
+  """
+  color: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the customer status description.
+  """
+  description: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the customer status name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which needs to be matched by the customer status.
+  """
+  or: [CustomerStatusFilter!]
+  """
+  Comparator for the customer status position.
+  """
+  position: NumberComparator
+  """
+  Comparator for the customer status type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Customer tier filtering options.
+"""
+input CustomerTierFilter {
+  """
+  Compound filters, all of which need to be matched by the customer tier.
+  """
+  and: [CustomerTierFilter!]
+  """
+  Comparator for the customer tier color.
+  """
+  color: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the customer tier description.
+  """
+  description: StringComparator
+  """
+  Comparator for the customer tier display name.
+  """
+  displayName: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which needs to be matched by the customer tier.
+  """
+  or: [CustomerTierFilter!]
+  """
+  Comparator for the customer tier position.
+  """
+  position: NumberComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Cycle filtering options.
+"""
+input CycleFilter {
+  """
+  Compound filters, all of which need to be matched by the cycle.
+  """
+  and: [CycleFilter!]
+  """
+  Comparator for the cycle completed at date.
+  """
+  completedAt: DateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the cycle ends at date.
+  """
+  endsAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the inherited cycle ID.
+  """
+  inheritedFromId: IDComparator
+  """
+  Comparator for the filtering active cycle.
+  """
+  isActive: BooleanComparator
+  """
+  Comparator for the filtering future cycles.
+  """
+  isFuture: BooleanComparator
+  """
+  Comparator for filtering for whether the cycle is currently in cooldown.
+  """
+  isInCooldown: BooleanComparator
+  """
+  Comparator for the filtering next cycle.
+  """
+  isNext: BooleanComparator
+  """
+  Comparator for the filtering past cycles.
+  """
+  isPast: BooleanComparator
+  """
+  Comparator for the filtering previous cycle.
+  """
+  isPrevious: BooleanComparator
+  """
+  Filters that the cycles issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Comparator for the cycle name.
+  """
+  name: StringComparator
+  """
+  Comparator for the cycle number.
+  """
+  number: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the cycle.
+  """
+  or: [CycleFilter!]
+  """
+  Comparator for the cycle start date.
+  """
+  startsAt: DateComparator
+  """
+  Filters that the cycles team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+A cycle notification subscription.
+"""
+
+"""
+Comparator for period when issue was added to a cycle.
+"""
+input CyclePeriodComparator {
+  """
+  Equals constraint.
+  """
+  eq: CyclePeriod
+  """
+  In-array constraint.
+  """
+  in: [CyclePeriod!]
+  """
+  Not-equals constraint.
+  """
+  neq: CyclePeriod
+  """
+  Not-in-array constraint.
+  """
+  nin: [CyclePeriod!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Input for shifting all cycles from a certain cycle onwards by a certain number of days
+"""
+
+"""
+Comparator for dates.
+"""
+input DateComparator {
+  """
+  Equals constraint.
+  """
+  eq: DateTimeOrDuration
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: DateTimeOrDuration
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: DateTimeOrDuration
+  """
+  In-array constraint.
+  """
+  in: [DateTimeOrDuration!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: DateTimeOrDuration
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: DateTimeOrDuration
+  """
+  Not-equals constraint.
+  """
+  neq: DateTimeOrDuration
+  """
+  Not-in-array constraint.
+  """
+  nin: [DateTimeOrDuration!]
+}
+
+"""
+By which resolution is a date defined.
+"""
+
+"""
+Document filtering options.
+"""
+input DocumentFilter {
+  """
+  Compound filters, all of which need to be matched by the document.
+  """
+  and: [DocumentFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the document's creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Filters that the document's cycle must satisfy.
+  """
+  cycle: CycleFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the document's initiative must satisfy.
+  """
+  initiative: InitiativeFilter
+  """
+  Filters that the document's issue must satisfy.
+  """
+  issue: IssueFilter
+  """
+  Compound filters, one of which need to be matched by the document.
+  """
+  or: [DocumentFilter!]
+  """
+  Filters that the document's project must satisfy.
+  """
+  project: ProjectFilter
+  """
+  Filters that the document's release must satisfy.
+  """
+  release: ReleaseFilter
+  """
+  Comparator for the document slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the document title.
+  """
+  title: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+A document related notification.
+"""
+
+"""
+Comparator for estimates.
+"""
+input EstimateComparator {
+  """
+  Compound filters, one of which need to be matched by the estimate.
+  """
+  and: [NullableNumberComparator!]
+  """
+  Equals constraint.
+  """
+  eq: Float
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: Float
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: Float
+  """
+  In-array constraint.
+  """
+  in: [Float!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: Float
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: Float
+  """
+  Not-equals constraint.
+  """
+  neq: Float
+  """
+  Not-in-array constraint.
+  """
+  nin: [Float!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+  """
+  Compound filters, all of which need to be matched by the estimate.
+  """
+  or: [NullableNumberComparator!]
+}
+
+"""
+Issue estimate sorting options.
+"""
+
+"""
+Feed item filtering options
+"""
+input FeedItemFilter {
+  """
+  Compound filters, all of which need to be matched by the feed item.
+  """
+  and: [FeedItemFilter!]
+  """
+  Filters that the feed item author must satisfy.
+  """
+  author: UserFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the feed item.
+  """
+  or: [FeedItemFilter!]
+  """
+  Filters that the feed item's project update must satisfy.
+  """
+  projectUpdate: ProjectUpdateFilter
+  """
+  Filters that the related feed item initiatives must satisfy.
+  """
+  relatedInitiatives: InitiativeCollectionFilter
+  """
+  Filters that the related feed item team must satisfy.
+  """
+  relatedTeams: TeamCollectionFilter
+  """
+  Comparator for the project or initiative update health: onTrack, atRisk, offTrack
+  """
+  updateHealth: StringComparator
+  """
+  Comparator for the update type: initiative, project, team
+  """
+  updateType: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Cadence to generate feed summary
+"""
+
+"""
+Comparator for identifiers.
+"""
+input IDComparator {
+  """
+  Equals constraint.
+  """
+  eq: ID
+  """
+  In-array constraint.
+  """
+  in: [ID!]
+  """
+  Not-equals constraint.
+  """
+  neq: ID
+  """
+  Not-in-array constraint.
+  """
+  nin: [ID!]
+}
+
+"""
+An identity provider.
+"""
+
+"""
+Initiative collection filtering options.
+"""
+input InitiativeCollectionFilter {
+  """
+  Comparator for the initiative activity type.
+  """
+  activityType: StringComparator
+  """
+  Filters that the initiative must be an ancestor of.
+  """
+  ancestors: InitiativeCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the initiative.
+  """
+  and: [InitiativeCollectionFilter!]
+  """
+  Comparator for the initiative completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the initiative creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Filters that needs to be matched by all initiatives.
+  """
+  every: InitiativeFilter
+  """
+  Comparator for the initiative health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the initiative health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the initiative updates must satisfy.
+  """
+  initiativeUpdates: InitiativeUpdatesCollectionFilter
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the initiative name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the initiative.
+  """
+  or: [InitiativeCollectionFilter!]
+  """
+  Filters that the initiative owner must satisfy.
+  """
+  owner: NullableUserFilter
+  """
+  Comparator for the initiative slug ID.
+  """
+  slugId: StringComparator
+  """
+  Filters that needs to be matched by some initiatives.
+  """
+  some: InitiativeFilter
+  """
+  Comparator for the initiative started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Comparator for the initiative status: Planned, Active, Completed
+  """
+  status: StringComparator
+  """
+  Comparator for the initiative target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Filters that the initiative teams must satisfy.
+  """
+  teams: TeamCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Initiative filtering options.
+"""
+input InitiativeFilter {
+  """
+  Comparator for the initiative activity type.
+  """
+  activityType: StringComparator
+  """
+  Filters that the initiative must be an ancestor of.
+  """
+  ancestors: InitiativeCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the initiative.
+  """
+  and: [InitiativeFilter!]
+  """
+  Comparator for the initiative completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the initiative creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Comparator for the initiative health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the initiative health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the initiative updates must satisfy.
+  """
+  initiativeUpdates: InitiativeUpdatesCollectionFilter
+  """
+  Comparator for the initiative name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the initiative.
+  """
+  or: [InitiativeFilter!]
+  """
+  Filters that the initiative owner must satisfy.
+  """
+  owner: NullableUserFilter
+  """
+  Comparator for the initiative slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the initiative started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Comparator for the initiative status: Planned, Active, Completed
+  """
+  status: StringComparator
+  """
+  Comparator for the initiative target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Filters that the initiative teams must satisfy.
+  """
+  teams: TeamCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Initiative health sorting options.
+"""
+
+"""
+Options for filtering initiative updates.
+"""
+input InitiativeUpdateFilter {
+  """
+  Compound filters, all of which need to be matched by the InitiativeUpdate.
+  """
+  and: [InitiativeUpdateFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the initiative update initiative must satisfy.
+  """
+  initiative: InitiativeFilter
+  """
+  Compound filters, one of which need to be matched by the InitiativeUpdate.
+  """
+  or: [InitiativeUpdateFilter!]
+  """
+  Filters that the initiative updates reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the initiative update creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+The health type when the update is created.
+"""
+
+"""
+Collection filtering options for filtering initiatives by initiative updates.
+"""
+input InitiativeUpdatesCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the initiative update.
+  """
+  and: [InitiativeUpdatesCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all initiative updates.
+  """
+  every: InitiativeUpdatesFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the update.
+  """
+  or: [InitiativeUpdatesCollectionFilter!]
+  """
+  Filters that needs to be matched by some initiative updates.
+  """
+  some: InitiativeUpdatesFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Options for filtering initiatives by initiative updates.
+"""
+
+"""
+Options for filtering initiatives by initiative updates.
+"""
+input InitiativeUpdatesFilter {
+  """
+  Compound filters, all of which need to be matched by the initiative updates.
+  """
+  and: [InitiativeUpdatesFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the initiative updates.
+  """
+  or: [InitiativeUpdatesFilter!]
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Payload for an initiative webhook.
+"""
+
+"""
+Issue filtering options.
+"""
+input IssueCollectionFilter {
+  """
+  [Internal] Comparator for the issue's accumulatedStateUpdatedAt date.
+  """
+  accumulatedStateUpdatedAt: NullableDateComparator
+  """
+  Filters that the issue's activities must satisfy.
+  """
+  activity: ActivityCollectionFilter
+  """
+  Comparator for the issues added to cycle at date.
+  """
+  addedToCycleAt: NullableDateComparator
+  """
+  Comparator for the period when issue was added to a cycle.
+  """
+  addedToCyclePeriod: CyclePeriodComparator
+  """
+  [Internal] Age (created -> now) comparator, defined if the issue is still open.
+  """
+  ageTime: NullableDurationComparator
+  """
+  Compound filters, all of which need to be matched by the issue.
+  """
+  and: [IssueCollectionFilter!]
+  """
+  Comparator for the issues archived at date.
+  """
+  archivedAt: NullableDateComparator
+  """
+  Filters that the issues assignee must satisfy.
+  """
+  assignee: NullableUserFilter
+  """
+  Filters that the issues attachments must satisfy.
+  """
+  attachments: AttachmentCollectionFilter
+  """
+  Comparator for the issues auto archived at date.
+  """
+  autoArchivedAt: NullableDateComparator
+  """
+  Comparator for the issues auto closed at date.
+  """
+  autoClosedAt: NullableDateComparator
+  """
+  Comparator for the issues canceled at date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Filters that the child issues must satisfy.
+  """
+  children: IssueCollectionFilter
+  """
+  Filters that the issues comments must satisfy.
+  """
+  comments: CommentCollectionFilter
+  """
+  Comparator for the issues completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the issues creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Filters that the issues cycle must satisfy.
+  """
+  cycle: NullableCycleFilter
+  """
+  [Internal] Cycle time (started -> completed) comparator.
+  """
+  cycleTime: NullableDurationComparator
+  """
+  Filters that the issue's delegated agent must satisfy.
+  """
+  delegate: NullableUserFilter
+  """
+  Comparator for the issues description.
+  """
+  description: NullableStringComparator
+  """
+  Comparator for the issues due date.
+  """
+  dueDate: NullableTimelessDateComparator
+  """
+  Comparator for the issues estimate.
+  """
+  estimate: EstimateComparator
+  """
+  Filters that needs to be matched by all issues.
+  """
+  every: IssueFilter
+  """
+  Comparator for filtering issues which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are duplicates.
+  """
+  hasDuplicateRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which have been shared with users outside of the team.
+  """
+  hasSharedUsers: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested assignees.
+  """
+  hasSuggestedAssignees: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested labels.
+  """
+  hasSuggestedLabels: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested projects.
+  """
+  hasSuggestedProjects: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested related issues.
+  """
+  hasSuggestedRelatedIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested similar issues.
+  """
+  hasSuggestedSimilarIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested teams.
+  """
+  hasSuggestedTeams: RelationExistsComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IssueIDComparator
+  """
+  Filters that issue labels must satisfy.
+  """
+  labels: IssueLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  [Internal] Lead time (created -> completed) comparator.
+  """
+  leadTime: NullableDurationComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Filters that the issue's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Comparator for the issues number.
+  """
+  number: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the issue.
+  """
+  or: [IssueCollectionFilter!]
+  """
+  Filters that the issue parent must satisfy.
+  """
+  parent: NullableIssueFilter
+  """
+  Comparator for the issues priority. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the issues project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the issues project milestone must satisfy.
+  """
+  projectMilestone: NullableProjectMilestoneFilter
+  """
+  Filters that the issues reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  [ALPHA] Filters that the recurring issue template must satisfy.
+  """
+  recurringIssueTemplate: NullableTemplateFilter
+  """
+  [ALPHA] Filters that the issue's releases must satisfy.
+  """
+  releases: ReleaseCollectionFilter
+  """
+  [Internal] Comparator for the issues content.
+  """
+  searchableContent: ContentComparator
+  """
+  Filters that users the issue has been shared with must satisfy.
+  """
+  sharedWith: UserCollectionFilter
+  """
+  Comparator for the issues sla status.
+  """
+  slaStatus: SlaStatusComparator
+  """
+  Filters that the issues snoozer must satisfy.
+  """
+  snoozedBy: NullableUserFilter
+  """
+  Comparator for the issues snoozed until date.
+  """
+  snoozedUntilAt: NullableDateComparator
+  """
+  Filters that needs to be matched by some issues.
+  """
+  some: IssueFilter
+  """
+  Filters that the source must satisfy.
+  """
+  sourceMetadata: SourceMetadataComparator
+  """
+  Comparator for the issues started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Filters that the issues state must satisfy.
+  """
+  state: WorkflowStateFilter
+  """
+  Filters that issue subscribers must satisfy.
+  """
+  subscribers: UserCollectionFilter
+  """
+  [Internal] Filters that the issue's suggestions must satisfy.
+  """
+  suggestions: IssueSuggestionCollectionFilter
+  """
+  Filters that the issues team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the issues title.
+  """
+  title: StringComparator
+  """
+  [Internal] Triage time (entered triaged -> triaged) comparator.
+  """
+  triageTime: NullableDurationComparator
+  """
+  Comparator for the issues triaged at date.
+  """
+  triagedAt: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+An issue comment mention notification type.
+"""
+
+"""
+Issue filtering options.
+"""
+input IssueFilter {
+  """
+  [Internal] Comparator for the issue's accumulatedStateUpdatedAt date.
+  """
+  accumulatedStateUpdatedAt: NullableDateComparator
+  """
+  Filters that the issue's activities must satisfy.
+  """
+  activity: ActivityCollectionFilter
+  """
+  Comparator for the issues added to cycle at date.
+  """
+  addedToCycleAt: NullableDateComparator
+  """
+  Comparator for the period when issue was added to a cycle.
+  """
+  addedToCyclePeriod: CyclePeriodComparator
+  """
+  [Internal] Age (created -> now) comparator, defined if the issue is still open.
+  """
+  ageTime: NullableDurationComparator
+  """
+  Compound filters, all of which need to be matched by the issue.
+  """
+  and: [IssueFilter!]
+  """
+  Comparator for the issues archived at date.
+  """
+  archivedAt: NullableDateComparator
+  """
+  Filters that the issues assignee must satisfy.
+  """
+  assignee: NullableUserFilter
+  """
+  Filters that the issues attachments must satisfy.
+  """
+  attachments: AttachmentCollectionFilter
+  """
+  Comparator for the issues auto archived at date.
+  """
+  autoArchivedAt: NullableDateComparator
+  """
+  Comparator for the issues auto closed at date.
+  """
+  autoClosedAt: NullableDateComparator
+  """
+  Comparator for the issues canceled at date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Filters that the child issues must satisfy.
+  """
+  children: IssueCollectionFilter
+  """
+  Filters that the issues comments must satisfy.
+  """
+  comments: CommentCollectionFilter
+  """
+  Comparator for the issues completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the issues creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Filters that the issues cycle must satisfy.
+  """
+  cycle: NullableCycleFilter
+  """
+  [Internal] Cycle time (started -> completed) comparator.
+  """
+  cycleTime: NullableDurationComparator
+  """
+  Filters that the issue's delegated agent must satisfy.
+  """
+  delegate: NullableUserFilter
+  """
+  Comparator for the issues description.
+  """
+  description: NullableStringComparator
+  """
+  Comparator for the issues due date.
+  """
+  dueDate: NullableTimelessDateComparator
+  """
+  Comparator for the issues estimate.
+  """
+  estimate: EstimateComparator
+  """
+  Comparator for filtering issues which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are duplicates.
+  """
+  hasDuplicateRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which have been shared with users outside of the team.
+  """
+  hasSharedUsers: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested assignees.
+  """
+  hasSuggestedAssignees: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested labels.
+  """
+  hasSuggestedLabels: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested projects.
+  """
+  hasSuggestedProjects: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested related issues.
+  """
+  hasSuggestedRelatedIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested similar issues.
+  """
+  hasSuggestedSimilarIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested teams.
+  """
+  hasSuggestedTeams: RelationExistsComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IssueIDComparator
+  """
+  Filters that issue labels must satisfy.
+  """
+  labels: IssueLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  [Internal] Lead time (created -> completed) comparator.
+  """
+  leadTime: NullableDurationComparator
+  """
+  Filters that the issue's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Comparator for the issues number.
+  """
+  number: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the issue.
+  """
+  or: [IssueFilter!]
+  """
+  Filters that the issue parent must satisfy.
+  """
+  parent: NullableIssueFilter
+  """
+  Comparator for the issues priority. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the issues project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the issues project milestone must satisfy.
+  """
+  projectMilestone: NullableProjectMilestoneFilter
+  """
+  Filters that the issues reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  [ALPHA] Filters that the recurring issue template must satisfy.
+  """
+  recurringIssueTemplate: NullableTemplateFilter
+  """
+  [ALPHA] Filters that the issue's releases must satisfy.
+  """
+  releases: ReleaseCollectionFilter
+  """
+  [Internal] Comparator for the issues content.
+  """
+  searchableContent: ContentComparator
+  """
+  Filters that users the issue has been shared with must satisfy.
+  """
+  sharedWith: UserCollectionFilter
+  """
+  Comparator for the issues sla status.
+  """
+  slaStatus: SlaStatusComparator
+  """
+  Filters that the issues snoozer must satisfy.
+  """
+  snoozedBy: NullableUserFilter
+  """
+  Comparator for the issues snoozed until date.
+  """
+  snoozedUntilAt: NullableDateComparator
+  """
+  Filters that the source must satisfy.
+  """
+  sourceMetadata: SourceMetadataComparator
+  """
+  Comparator for the issues started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Filters that the issues state must satisfy.
+  """
+  state: WorkflowStateFilter
+  """
+  Filters that issue subscribers must satisfy.
+  """
+  subscribers: UserCollectionFilter
+  """
+  [Internal] Filters that the issue's suggestions must satisfy.
+  """
+  suggestions: IssueSuggestionCollectionFilter
+  """
+  Filters that the issues team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the issues title.
+  """
+  title: StringComparator
+  """
+  [Internal] Triage time (entered triaged -> triaged) comparator.
+  """
+  triageTime: NullableDurationComparator
+  """
+  Comparator for the issues triaged at date.
+  """
+  triagedAt: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for issue identifiers.
+"""
+input IssueIDComparator {
+  """
+  Equals constraint.
+  """
+  eq: ID
+  """
+  In-array constraint.
+  """
+  in: [ID!]
+  """
+  Not-equals constraint.
+  """
+  neq: ID
+  """
+  Not-in-array constraint.
+  """
+  nin: [ID!]
+}
+
+"""
+An import job for data from an external service.
+"""
+
+"""
+Issue label filtering options.
+"""
+input IssueLabelCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the label.
+  """
+  and: [IssueLabelCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the issue labels creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Filters that needs to be matched by all issue labels.
+  """
+  every: IssueLabelFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for whether the label is a group label.
+  """
+  isGroup: BooleanComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the label.
+  """
+  or: [IssueLabelCollectionFilter!]
+  """
+  Filters that the issue label's parent label must satisfy.
+  """
+  parent: IssueLabelFilter
+  """
+  Filters that needs to be matched by some issue labels.
+  """
+  some: IssueLabelFilter
+  """
+  Filters that the issue labels team must satisfy.
+  """
+  team: NullableTeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Issue label filtering options.
+"""
+input IssueLabelFilter {
+  """
+  Compound filters, all of which need to be matched by the label.
+  """
+  and: [IssueLabelFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the issue labels creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for whether the label is a group label.
+  """
+  isGroup: BooleanComparator
+  """
+  Comparator for the name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the label.
+  """
+  or: [IssueLabelFilter!]
+  """
+  Filters that the issue label's parent label must satisfy.
+  """
+  parent: IssueLabelFilter
+  """
+  Filters that the issue labels team must satisfy.
+  """
+  team: NullableTeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Filter for issue subscription events.
+"""
+input IssueSubscriptionFilter {
+  """
+  Filter by assignee ID.
+  """
+  assigneeId: IDComparator
+  """
+  Filter by parent issue ID.
+  """
+  parentId: IDComparator
+  """
+  Filter by project ID.
+  """
+  projectId: IDComparator
+  """
+  Filter by workflow state ID.
+  """
+  stateId: IDComparator
+  """
+  Filter by team ID.
+  """
+  teamId: IDComparator
+}
+
+"""
+IssueSuggestion collection filtering options.
+"""
+input IssueSuggestionCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the suggestion.
+  """
+  and: [IssueSuggestionCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all suggestions.
+  """
+  every: IssueSuggestionFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the suggestion.
+  """
+  or: [IssueSuggestionCollectionFilter!]
+  """
+  Filters that needs to be matched by some suggestions.
+  """
+  some: IssueSuggestionFilter
+  """
+  Comparator for the suggestion state.
+  """
+  state: StringComparator
+  """
+  Filters that the suggested label must satisfy.
+  """
+  suggestedLabel: IssueLabelFilter
+  """
+  Filters that the suggested project must satisfy.
+  """
+  suggestedProject: NullableProjectFilter
+  """
+  Filters that the suggested team must satisfy.
+  """
+  suggestedTeam: NullableTeamFilter
+  """
+  Filters that the suggested user must satisfy.
+  """
+  suggestedUser: NullableUserFilter
+  """
+  Comparator for the suggestion type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+IssueSuggestion filtering options.
+"""
+input IssueSuggestionFilter {
+  """
+  Compound filters, all of which need to be matched by the suggestion.
+  """
+  and: [IssueSuggestionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the suggestion.
+  """
+  or: [IssueSuggestionFilter!]
+  """
+  Comparator for the suggestion state.
+  """
+  state: StringComparator
+  """
+  Filters that the suggested label must satisfy.
+  """
+  suggestedLabel: IssueLabelFilter
+  """
+  Filters that the suggested project must satisfy.
+  """
+  suggestedProject: NullableProjectFilter
+  """
+  Filters that the suggested team must satisfy.
+  """
+  suggestedTeam: NullableTeamFilter
+  """
+  Filters that the suggested user must satisfy.
+  """
+  suggestedUser: NullableUserFilter
+  """
+  Comparator for the suggestion type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Notification filtering options.
+"""
+input NotificationFilter {
+  """
+  Compound filters, all of which need to be matched by the notification.
+  """
+  and: [NotificationFilter!]
+  """
+  Comparator for the archived at date.
+  """
+  archivedAt: DateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the notification.
+  """
+  or: [NotificationFilter!]
+  """
+  Comparator for the notification type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comment filtering options.
+"""
+input NullableCommentFilter {
+  """
+  Compound filters, all of which need to be matched by the comment.
+  """
+  and: [NullableCommentFilter!]
+  """
+  Comparator for the comment's body.
+  """
+  body: StringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the comment's document content must satisfy.
+  """
+  documentContent: NullableDocumentContentFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  [Internal] Filters that the comment's initiative must satisfy.
+  """
+  initiative: NullableInitiativeFilter
+  """
+  Filters that the comment's issue must satisfy.
+  """
+  issue: NullableIssueFilter
+  """
+  Filters that the comment's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the comment.
+  """
+  or: [NullableCommentFilter!]
+  """
+  Filters that the comment parent must satisfy.
+  """
+  parent: NullableCommentFilter
+  """
+  [Internal] Filters that the comment's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the comment's project update must satisfy.
+  """
+  projectUpdate: NullableProjectUpdateFilter
+  """
+  Filters that the comment's reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the comment's creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+Customer filtering options.
+"""
+
+"""
+Customer filtering options.
+"""
+input NullableCustomerFilter {
+  """
+  Compound filters, all of which need to be matched by the customer.
+  """
+  and: [NullableCustomerFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the customer's domains.
+  """
+  domains: StringArrayComparator
+  """
+  Comparator for the customer's external IDs.
+  """
+  externalIds: StringArrayComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the customer name.
+  """
+  name: StringComparator
+  """
+  Filters that the customer's needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the customer.
+  """
+  or: [NullableCustomerFilter!]
+  """
+  Filters that the customer owner must satisfy.
+  """
+  owner: NullableUserFilter
+  """
+  Comparator for the customer generated revenue.
+  """
+  revenue: NumberComparator
+  """
+  Comparator for the customer size.
+  """
+  size: NumberComparator
+  """
+  Comparator for the customer slack channel ID.
+  """
+  slackChannelId: StringComparator
+  """
+  Filters that the customer's status must satisfy.
+  """
+  status: CustomerStatusFilter
+  """
+  Filters that the customer's tier must satisfy.
+  """
+  tier: CustomerTierFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Cycle filtering options.
+"""
+
+"""
+Cycle filtering options.
+"""
+input NullableCycleFilter {
+  """
+  Compound filters, all of which need to be matched by the cycle.
+  """
+  and: [NullableCycleFilter!]
+  """
+  Comparator for the cycle completed at date.
+  """
+  completedAt: DateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the cycle ends at date.
+  """
+  endsAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the inherited cycle ID.
+  """
+  inheritedFromId: IDComparator
+  """
+  Comparator for the filtering active cycle.
+  """
+  isActive: BooleanComparator
+  """
+  Comparator for the filtering future cycles.
+  """
+  isFuture: BooleanComparator
+  """
+  Comparator for filtering for whether the cycle is currently in cooldown.
+  """
+  isInCooldown: BooleanComparator
+  """
+  Comparator for the filtering next cycle.
+  """
+  isNext: BooleanComparator
+  """
+  Comparator for the filtering past cycles.
+  """
+  isPast: BooleanComparator
+  """
+  Comparator for the filtering previous cycle.
+  """
+  isPrevious: BooleanComparator
+  """
+  Filters that the cycles issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Comparator for the cycle name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Comparator for the cycle number.
+  """
+  number: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the cycle.
+  """
+  or: [NullableCycleFilter!]
+  """
+  Comparator for the cycle start date.
+  """
+  startsAt: DateComparator
+  """
+  Filters that the cycles team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for optional dates.
+"""
+
+"""
+Comparator for optional dates.
+"""
+input NullableDateComparator {
+  """
+  Equals constraint.
+  """
+  eq: DateTimeOrDuration
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: DateTimeOrDuration
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: DateTimeOrDuration
+  """
+  In-array constraint.
+  """
+  in: [DateTimeOrDuration!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: DateTimeOrDuration
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: DateTimeOrDuration
+  """
+  Not-equals constraint.
+  """
+  neq: DateTimeOrDuration
+  """
+  Not-in-array constraint.
+  """
+  nin: [DateTimeOrDuration!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Document content filtering options.
+"""
+
+"""
+Document content filtering options.
+"""
+input NullableDocumentContentFilter {
+  """
+  Compound filters, all of which need to be matched by the user.
+  """
+  and: [NullableDocumentContentFilter!]
+  """
+  Comparator for the document content.
+  """
+  content: NullableStringComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the document content document must satisfy.
+  """
+  document: DocumentFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the user.
+  """
+  or: [NullableDocumentContentFilter!]
+  """
+  Filters that the document content project must satisfy.
+  """
+  project: ProjectFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Nullable comparator for optional durations.
+"""
+
+"""
+Nullable comparator for optional durations.
+"""
+input NullableDurationComparator {
+  """
+  Equals constraint.
+  """
+  eq: Duration
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: Duration
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: Duration
+  """
+  In-array constraint.
+  """
+  in: [Duration!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: Duration
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: Duration
+  """
+  Not-equals constraint.
+  """
+  neq: Duration
+  """
+  Not-in-array constraint.
+  """
+  nin: [Duration!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Initiative filtering options.
+"""
+
+"""
+Initiative filtering options.
+"""
+input NullableInitiativeFilter {
+  """
+  Comparator for the initiative activity type.
+  """
+  activityType: StringComparator
+  """
+  Filters that the initiative must be an ancestor of.
+  """
+  ancestors: InitiativeCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the initiative.
+  """
+  and: [NullableInitiativeFilter!]
+  """
+  Comparator for the initiative completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the initiative creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Comparator for the initiative health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the initiative health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the initiative updates must satisfy.
+  """
+  initiativeUpdates: InitiativeUpdatesCollectionFilter
+  """
+  Comparator for the initiative name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the initiative.
+  """
+  or: [NullableInitiativeFilter!]
+  """
+  Filters that the initiative owner must satisfy.
+  """
+  owner: NullableUserFilter
+  """
+  Comparator for the initiative slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the initiative started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Comparator for the initiative status: Planned, Active, Completed
+  """
+  status: StringComparator
+  """
+  Comparator for the initiative target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Filters that the initiative teams must satisfy.
+  """
+  teams: TeamCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Issue filtering options.
+"""
+
+"""
+Issue filtering options.
+"""
+input NullableIssueFilter {
+  """
+  [Internal] Comparator for the issue's accumulatedStateUpdatedAt date.
+  """
+  accumulatedStateUpdatedAt: NullableDateComparator
+  """
+  Filters that the issue's activities must satisfy.
+  """
+  activity: ActivityCollectionFilter
+  """
+  Comparator for the issues added to cycle at date.
+  """
+  addedToCycleAt: NullableDateComparator
+  """
+  Comparator for the period when issue was added to a cycle.
+  """
+  addedToCyclePeriod: CyclePeriodComparator
+  """
+  [Internal] Age (created -> now) comparator, defined if the issue is still open.
+  """
+  ageTime: NullableDurationComparator
+  """
+  Compound filters, all of which need to be matched by the issue.
+  """
+  and: [NullableIssueFilter!]
+  """
+  Comparator for the issues archived at date.
+  """
+  archivedAt: NullableDateComparator
+  """
+  Filters that the issues assignee must satisfy.
+  """
+  assignee: NullableUserFilter
+  """
+  Filters that the issues attachments must satisfy.
+  """
+  attachments: AttachmentCollectionFilter
+  """
+  Comparator for the issues auto archived at date.
+  """
+  autoArchivedAt: NullableDateComparator
+  """
+  Comparator for the issues auto closed at date.
+  """
+  autoClosedAt: NullableDateComparator
+  """
+  Comparator for the issues canceled at date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Filters that the child issues must satisfy.
+  """
+  children: IssueCollectionFilter
+  """
+  Filters that the issues comments must satisfy.
+  """
+  comments: CommentCollectionFilter
+  """
+  Comparator for the issues completed at date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the issues creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Filters that the issues cycle must satisfy.
+  """
+  cycle: NullableCycleFilter
+  """
+  [Internal] Cycle time (started -> completed) comparator.
+  """
+  cycleTime: NullableDurationComparator
+  """
+  Filters that the issue's delegated agent must satisfy.
+  """
+  delegate: NullableUserFilter
+  """
+  Comparator for the issues description.
+  """
+  description: NullableStringComparator
+  """
+  Comparator for the issues due date.
+  """
+  dueDate: NullableTimelessDateComparator
+  """
+  Comparator for the issues estimate.
+  """
+  estimate: EstimateComparator
+  """
+  Comparator for filtering issues which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which are duplicates.
+  """
+  hasDuplicateRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering issues which have been shared with users outside of the team.
+  """
+  hasSharedUsers: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested assignees.
+  """
+  hasSuggestedAssignees: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested labels.
+  """
+  hasSuggestedLabels: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested projects.
+  """
+  hasSuggestedProjects: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested related issues.
+  """
+  hasSuggestedRelatedIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested similar issues.
+  """
+  hasSuggestedSimilarIssues: RelationExistsComparator
+  """
+  [Internal] Comparator for filtering issues which have suggested teams.
+  """
+  hasSuggestedTeams: RelationExistsComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IssueIDComparator
+  """
+  Filters that issue labels must satisfy.
+  """
+  labels: IssueLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  [Internal] Lead time (created -> completed) comparator.
+  """
+  leadTime: NullableDurationComparator
+  """
+  Filters that the issue's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Comparator for the issues number.
+  """
+  number: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the issue.
+  """
+  or: [NullableIssueFilter!]
+  """
+  Filters that the issue parent must satisfy.
+  """
+  parent: NullableIssueFilter
+  """
+  Comparator for the issues priority. 0 = No priority, 1 = Urgent, 2 = High, 3 = Medium, 4 = Low.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the issues project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that the issues project milestone must satisfy.
+  """
+  projectMilestone: NullableProjectMilestoneFilter
+  """
+  Filters that the issues reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  [ALPHA] Filters that the recurring issue template must satisfy.
+  """
+  recurringIssueTemplate: NullableTemplateFilter
+  """
+  [ALPHA] Filters that the issue's releases must satisfy.
+  """
+  releases: ReleaseCollectionFilter
+  """
+  [Internal] Comparator for the issues content.
+  """
+  searchableContent: ContentComparator
+  """
+  Filters that users the issue has been shared with must satisfy.
+  """
+  sharedWith: UserCollectionFilter
+  """
+  Comparator for the issues sla status.
+  """
+  slaStatus: SlaStatusComparator
+  """
+  Filters that the issues snoozer must satisfy.
+  """
+  snoozedBy: NullableUserFilter
+  """
+  Comparator for the issues snoozed until date.
+  """
+  snoozedUntilAt: NullableDateComparator
+  """
+  Filters that the source must satisfy.
+  """
+  sourceMetadata: SourceMetadataComparator
+  """
+  Comparator for the issues started at date.
+  """
+  startedAt: NullableDateComparator
+  """
+  Filters that the issues state must satisfy.
+  """
+  state: WorkflowStateFilter
+  """
+  Filters that issue subscribers must satisfy.
+  """
+  subscribers: UserCollectionFilter
+  """
+  [Internal] Filters that the issue's suggestions must satisfy.
+  """
+  suggestions: IssueSuggestionCollectionFilter
+  """
+  Filters that the issues team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the issues title.
+  """
+  title: StringComparator
+  """
+  [Internal] Triage time (entered triaged -> triaged) comparator.
+  """
+  triageTime: NullableDurationComparator
+  """
+  Comparator for the issues triaged at date.
+  """
+  triagedAt: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for optional numbers.
+"""
+
+"""
+Comparator for optional numbers.
+"""
+input NullableNumberComparator {
+  """
+  Equals constraint.
+  """
+  eq: Float
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: Float
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: Float
+  """
+  In-array constraint.
+  """
+  in: [Float!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: Float
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: Float
+  """
+  Not-equals constraint.
+  """
+  neq: Float
+  """
+  Not-in-array constraint.
+  """
+  nin: [Float!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Project filtering options.
+"""
+
+"""
+Project filtering options.
+"""
+input NullableProjectFilter {
+  """
+  Filters that the project's team must satisfy.
+  """
+  accessibleTeams: TeamCollectionFilter
+  """
+  [ALPHA] Comparator for the project activity type: buzzin, active, some, none
+  """
+  activityType: StringComparator
+  """
+  Compound filters, all of which need to be matched by the project.
+  """
+  and: [NullableProjectFilter!]
+  """
+  Comparator for the project cancelation date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Comparator for the project completion date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Filters that the project's completed milestones must satisfy.
+  """
+  completedProjectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the projects creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Comparator for filtering projects which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  [Deprecated] Comparator for filtering projects which this is depended on by.
+  """
+  hasDependedOnByRelations: RelationExistsComparator
+  """
+  [Deprecated]Comparator for filtering projects which this depends on.
+  """
+  hasDependsOnRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with violated dependencies.
+  """
+  hasViolatedRelations: RelationExistsComparator
+  """
+  Comparator for the project health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the project health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the projects initiatives must satisfy.
+  """
+  initiatives: InitiativeCollectionFilter
+  """
+  Filters that the projects issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Filters that project labels must satisfy.
+  """
+  labels: ProjectLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  Filters that the projects lead must satisfy.
+  """
+  lead: NullableUserFilter
+  """
+  Filters that the projects members must satisfy.
+  """
+  members: UserCollectionFilter
+  """
+  Comparator for the project name.
+  """
+  name: StringComparator
+  """
+  Filters that the project's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filters that the project's next milestone must satisfy.
+  """
+  nextProjectMilestone: ProjectMilestoneFilter
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the project.
+  """
+  or: [NullableProjectFilter!]
+  """
+  Comparator for the projects priority.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the project's milestones must satisfy.
+  """
+  projectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the project updates.
+  """
+  projectUpdates: ProjectUpdatesCollectionFilter
+  """
+  Filters that the projects roadmaps must satisfy.
+  """
+  roadmaps: RoadmapCollectionFilter
+  """
+  [Internal] Comparator for the project's content.
+  """
+  searchableContent: ContentComparator
+  """
+  Comparator for the project slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the project start date.
+  """
+  startDate: NullableDateComparator
+  """
+  Comparator for the project started date (when it was moved to an "In Progress" status).
+  """
+  startedAt: NullableDateComparator
+  """
+  [DEPRECATED] Comparator for the project state.
+  """
+  state: StringComparator
+  """
+  Filters that the project's status must satisfy.
+  """
+  status: ProjectStatusFilter
+  """
+  Comparator for the project target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project milestone filtering options.
+"""
+
+"""
+Project milestone filtering options.
+"""
+input NullableProjectMilestoneFilter {
+  """
+  Compound filters, all of which need to be matched by the project milestone.
+  """
+  and: [NullableProjectMilestoneFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the project milestone name.
+  """
+  name: NullableStringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the project milestone.
+  """
+  or: [NullableProjectMilestoneFilter!]
+  """
+  Filters that the project milestone's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Comparator for the project milestone target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Nullable project update filtering options.
+"""
+
+"""
+Nullable project update filtering options.
+"""
+input NullableProjectUpdateFilter {
+  """
+  Compound filters, all of which need to be matched by the project update.
+  """
+  and: [NullableProjectUpdateFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the project update.
+  """
+  or: [NullableProjectUpdateFilter!]
+  """
+  Filters that the project update project must satisfy.
+  """
+  project: ProjectFilter
+  """
+  Filters that the project updates reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the project update creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+Comparator for optional strings.
+"""
+
+"""
+Comparator for optional strings.
+"""
+input NullableStringComparator {
+  """
+  Contains constraint. Matches any values that contain the given string.
+  """
+  contains: String
+  """
+  Contains case insensitive constraint. Matches any values that contain the given string case insensitive.
+  """
+  containsIgnoreCase: String
+  """
+  Contains case and accent insensitive constraint. Matches any values that contain the given string case and accent insensitive.
+  """
+  containsIgnoreCaseAndAccent: String
+  """
+  Ends with constraint. Matches any values that end with the given string.
+  """
+  endsWith: String
+  """
+  Equals constraint.
+  """
+  eq: String
+  """
+  Equals case insensitive. Matches any values that matches the given string case insensitive.
+  """
+  eqIgnoreCase: String
+  """
+  In-array constraint.
+  """
+  in: [String!]
+  """
+  Not-equals constraint.
+  """
+  neq: String
+  """
+  Not-equals case insensitive. Matches any values that don't match the given string case insensitive.
+  """
+  neqIgnoreCase: String
+  """
+  Not-in-array constraint.
+  """
+  nin: [String!]
+  """
+  Doesn't contain constraint. Matches any values that don't contain the given string.
+  """
+  notContains: String
+  """
+  Doesn't contain case insensitive constraint. Matches any values that don't contain the given string case insensitive.
+  """
+  notContainsIgnoreCase: String
+  """
+  Doesn't end with constraint. Matches any values that don't end with the given string.
+  """
+  notEndsWith: String
+  """
+  Doesn't start with constraint. Matches any values that don't start with the given string.
+  """
+  notStartsWith: String
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+  """
+  Starts with constraint. Matches any values that start with the given string.
+  """
+  startsWith: String
+  """
+  Starts with case insensitive constraint. Matches any values that start with the given string.
+  """
+  startsWithIgnoreCase: String
+}
+
+"""
+Team filtering options.
+"""
+
+"""
+Team filtering options.
+"""
+input NullableTeamFilter {
+  """
+  Filters that the team's ancestors must satisfy.
+  """
+  ancestors: TeamCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the team.
+  """
+  and: [NullableTeamFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the team description.
+  """
+  description: NullableStringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the teams issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Comparator for the team key.
+  """
+  key: StringComparator
+  """
+  Comparator for the team name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the team.
+  """
+  or: [NullableTeamFilter!]
+  """
+  Filters that the teams parent must satisfy.
+  """
+  parent: NullableTeamFilter
+  """
+  Comparator for the team privacy.
+  """
+  private: BooleanComparator
+  """
+  Comparator for the time at which the team was retired.
+  """
+  retiredAt: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Template filtering options.
+"""
+
+"""
+Template filtering options.
+"""
+input NullableTemplateFilter {
+  """
+  Compound filters, all of which need to be matched by the template.
+  """
+  and: [NullableTemplateFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the inherited template's ID.
+  """
+  inheritedFromId: IDComparator
+  """
+  Comparator for the template's name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the template.
+  """
+  or: [NullableTemplateFilter!]
+  """
+  Comparator for the template's type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for optional timeless dates.
+"""
+
+"""
+Comparator for optional timeless dates.
+"""
+input NullableTimelessDateComparator {
+  """
+  Equals constraint.
+  """
+  eq: TimelessDateOrDuration
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: TimelessDateOrDuration
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: TimelessDateOrDuration
+  """
+  In-array constraint.
+  """
+  in: [TimelessDateOrDuration!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: TimelessDateOrDuration
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: TimelessDateOrDuration
+  """
+  Not-equals constraint.
+  """
+  neq: TimelessDateOrDuration
+  """
+  Not-in-array constraint.
+  """
+  nin: [TimelessDateOrDuration!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+User filtering options.
+"""
+
+"""
+User filtering options.
+"""
+input NullableUserFilter {
+  """
+  Comparator for the user's activity status.
+  """
+  active: BooleanComparator
+  """
+  Comparator for the user's admin status.
+  """
+  admin: BooleanComparator
+  """
+  Compound filters, all of which need to be matched by the user.
+  """
+  and: [NullableUserFilter!]
+  """
+  Comparator for the user's app status.
+  """
+  app: BooleanComparator
+  """
+  Filters that the users assigned issues must satisfy.
+  """
+  assignedIssues: IssueCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the user's display name.
+  """
+  displayName: StringComparator
+  """
+  Comparator for the user's email.
+  """
+  email: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the user's invited status.
+  """
+  invited: BooleanComparator
+  """
+  Comparator for the user's invited status.
+  """
+  isInvited: BooleanComparator
+  """
+  Filter based on the currently authenticated user. Set to true to filter for the authenticated user, false for any other user.
+  """
+  isMe: BooleanComparator
+  """
+  Comparator for the user's name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the user.
+  """
+  or: [NullableUserFilter!]
+  """
+  Comparator for the user's owner status.
+  """
+  owner: BooleanComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for numbers.
+"""
+
+"""
+Comparator for numbers.
+"""
+input NumberComparator {
+  """
+  Equals constraint.
+  """
+  eq: Float
+  """
+  Greater-than constraint. Matches any values that are greater than the given value.
+  """
+  gt: Float
+  """
+  Greater-than-or-equal constraint. Matches any values that are greater than or equal to the given value.
+  """
+  gte: Float
+  """
+  In-array constraint.
+  """
+  in: [Float!]
+  """
+  Less-than constraint. Matches any values that are less than the given value.
+  """
+  lt: Float
+  """
+  Less-than-or-equal constraint. Matches any values that are less than or equal to the given value.
+  """
+  lte: Float
+  """
+  Not-equals constraint.
+  """
+  neq: Float
+  """
+  Not-in-array constraint.
+  """
+  nin: [Float!]
+}
+
+"""
+Payload for OAuth app webhook events.
+"""
+
+"""
+Project filtering options.
+"""
+input ProjectCollectionFilter {
+  """
+  Filters that the project's team must satisfy.
+  """
+  accessibleTeams: TeamCollectionFilter
+  """
+  [ALPHA] Comparator for the project activity type: buzzin, active, some, none
+  """
+  activityType: StringComparator
+  """
+  Compound filters, all of which need to be matched by the project.
+  """
+  and: [ProjectCollectionFilter!]
+  """
+  Comparator for the project cancelation date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Comparator for the project completion date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Filters that the project's completed milestones must satisfy.
+  """
+  completedProjectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the projects creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Filters that needs to be matched by all projects.
+  """
+  every: ProjectFilter
+  """
+  Comparator for filtering projects which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  [Deprecated] Comparator for filtering projects which this is depended on by.
+  """
+  hasDependedOnByRelations: RelationExistsComparator
+  """
+  [Deprecated]Comparator for filtering projects which this depends on.
+  """
+  hasDependsOnRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with violated dependencies.
+  """
+  hasViolatedRelations: RelationExistsComparator
+  """
+  Comparator for the project health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the project health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the projects initiatives must satisfy.
+  """
+  initiatives: InitiativeCollectionFilter
+  """
+  Filters that the projects issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Filters that project labels must satisfy.
+  """
+  labels: ProjectLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  Filters that the projects lead must satisfy.
+  """
+  lead: NullableUserFilter
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Filters that the projects members must satisfy.
+  """
+  members: UserCollectionFilter
+  """
+  Comparator for the project name.
+  """
+  name: StringComparator
+  """
+  Filters that the project's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filters that the project's next milestone must satisfy.
+  """
+  nextProjectMilestone: ProjectMilestoneFilter
+  """
+  Compound filters, one of which need to be matched by the project.
+  """
+  or: [ProjectCollectionFilter!]
+  """
+  Comparator for the projects priority.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the project's milestones must satisfy.
+  """
+  projectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the project updates.
+  """
+  projectUpdates: ProjectUpdatesCollectionFilter
+  """
+  Filters that the projects roadmaps must satisfy.
+  """
+  roadmaps: RoadmapCollectionFilter
+  """
+  [Internal] Comparator for the project's content.
+  """
+  searchableContent: ContentComparator
+  """
+  Comparator for the project slug ID.
+  """
+  slugId: StringComparator
+  """
+  Filters that needs to be matched by some projects.
+  """
+  some: ProjectFilter
+  """
+  Comparator for the project start date.
+  """
+  startDate: NullableDateComparator
+  """
+  Comparator for the project started date (when it was moved to an "In Progress" status).
+  """
+  startedAt: NullableDateComparator
+  """
+  [DEPRECATED] Comparator for the project state.
+  """
+  state: StringComparator
+  """
+  Filters that the project's status must satisfy.
+  """
+  status: ProjectStatusFilter
+  """
+  Comparator for the project target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project filtering options.
+"""
+input ProjectFilter {
+  """
+  Filters that the project's team must satisfy.
+  """
+  accessibleTeams: TeamCollectionFilter
+  """
+  [ALPHA] Comparator for the project activity type: buzzin, active, some, none
+  """
+  activityType: StringComparator
+  """
+  Compound filters, all of which need to be matched by the project.
+  """
+  and: [ProjectFilter!]
+  """
+  Comparator for the project cancelation date.
+  """
+  canceledAt: NullableDateComparator
+  """
+  Comparator for the project completion date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Filters that the project's completed milestones must satisfy.
+  """
+  completedProjectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the projects creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Count of customers
+  """
+  customerCount: NumberComparator
+  """
+  Count of important customers
+  """
+  customerImportantCount: NumberComparator
+  """
+  Comparator for filtering projects which are blocked.
+  """
+  hasBlockedByRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects which are blocking.
+  """
+  hasBlockingRelations: RelationExistsComparator
+  """
+  [Deprecated] Comparator for filtering projects which this is depended on by.
+  """
+  hasDependedOnByRelations: RelationExistsComparator
+  """
+  [Deprecated]Comparator for filtering projects which this depends on.
+  """
+  hasDependsOnRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with relations.
+  """
+  hasRelatedRelations: RelationExistsComparator
+  """
+  Comparator for filtering projects with violated dependencies.
+  """
+  hasViolatedRelations: RelationExistsComparator
+  """
+  Comparator for the project health: onTrack, atRisk, offTrack
+  """
+  health: StringComparator
+  """
+  Comparator for the project health (with age): onTrack, atRisk, offTrack, outdated, noUpdate
+  """
+  healthWithAge: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the projects initiatives must satisfy.
+  """
+  initiatives: InitiativeCollectionFilter
+  """
+  Filters that the projects issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Filters that project labels must satisfy.
+  """
+  labels: ProjectLabelCollectionFilter
+  """
+  Filters that the last applied template must satisfy.
+  """
+  lastAppliedTemplate: NullableTemplateFilter
+  """
+  Filters that the projects lead must satisfy.
+  """
+  lead: NullableUserFilter
+  """
+  Filters that the projects members must satisfy.
+  """
+  members: UserCollectionFilter
+  """
+  Comparator for the project name.
+  """
+  name: StringComparator
+  """
+  Filters that the project's customer needs must satisfy.
+  """
+  needs: CustomerNeedCollectionFilter
+  """
+  Filters that the project's next milestone must satisfy.
+  """
+  nextProjectMilestone: ProjectMilestoneFilter
+  """
+  Compound filters, one of which need to be matched by the project.
+  """
+  or: [ProjectFilter!]
+  """
+  Comparator for the projects priority.
+  """
+  priority: NullableNumberComparator
+  """
+  Filters that the project's milestones must satisfy.
+  """
+  projectMilestones: ProjectMilestoneCollectionFilter
+  """
+  Comparator for the project updates.
+  """
+  projectUpdates: ProjectUpdatesCollectionFilter
+  """
+  Filters that the projects roadmaps must satisfy.
+  """
+  roadmaps: RoadmapCollectionFilter
+  """
+  [Internal] Comparator for the project's content.
+  """
+  searchableContent: ContentComparator
+  """
+  Comparator for the project slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the project start date.
+  """
+  startDate: NullableDateComparator
+  """
+  Comparator for the project started date (when it was moved to an "In Progress" status).
+  """
+  startedAt: NullableDateComparator
+  """
+  [DEPRECATED] Comparator for the project state.
+  """
+  state: StringComparator
+  """
+  Filters that the project's status must satisfy.
+  """
+  status: ProjectStatusFilter
+  """
+  Comparator for the project target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project label filtering options.
+"""
+input ProjectLabelCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the label.
+  """
+  and: [ProjectLabelCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the project labels creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Filters that needs to be matched by all project labels.
+  """
+  every: ProjectLabelFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for whether the label is a group label.
+  """
+  isGroup: BooleanComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the name.
+  """
+  name: StringComparator
+  """
+  Filter based on the existence of the relation.
+  """
+  null: Boolean
+  """
+  Compound filters, one of which need to be matched by the label.
+  """
+  or: [ProjectLabelCollectionFilter!]
+  """
+  Filters that the project label's parent label must satisfy.
+  """
+  parent: ProjectLabelFilter
+  """
+  Filters that needs to be matched by some project labels.
+  """
+  some: ProjectLabelCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project label filtering options.
+"""
+input ProjectLabelFilter {
+  """
+  Compound filters, all of which need to be matched by the label.
+  """
+  and: [ProjectLabelFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the project labels creator must satisfy.
+  """
+  creator: NullableUserFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for whether the label is a group label.
+  """
+  isGroup: BooleanComparator
+  """
+  Comparator for the name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the label.
+  """
+  or: [ProjectLabelFilter!]
+  """
+  Filters that the project label's parent label must satisfy.
+  """
+  parent: ProjectLabelFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Milestone collection filtering options.
+"""
+input ProjectMilestoneCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the milestone.
+  """
+  and: [ProjectMilestoneCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all milestones.
+  """
+  every: ProjectMilestoneFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the project milestone name.
+  """
+  name: NullableStringComparator
+  """
+  Compound filters, one of which need to be matched by the milestone.
+  """
+  or: [ProjectMilestoneCollectionFilter!]
+  """
+  Filters that the project milestone's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Filters that needs to be matched by some milestones.
+  """
+  some: ProjectMilestoneFilter
+  """
+  Comparator for the project milestone target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project milestone filtering options.
+"""
+input ProjectMilestoneFilter {
+  """
+  Compound filters, all of which need to be matched by the project milestone.
+  """
+  and: [ProjectMilestoneFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the project milestone name.
+  """
+  name: NullableStringComparator
+  """
+  Compound filters, one of which need to be matched by the project milestone.
+  """
+  or: [ProjectMilestoneFilter!]
+  """
+  Filters that the project milestone's project must satisfy.
+  """
+  project: NullableProjectFilter
+  """
+  Comparator for the project milestone target date.
+  """
+  targetDate: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Project status filtering options.
+"""
+input ProjectStatusFilter {
+  """
+  Compound filters, all of which need to be matched by the project status.
+  """
+  and: [ProjectStatusFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the project status description.
+  """
+  description: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the project status name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which needs to be matched by the project status.
+  """
+  or: [ProjectStatusFilter!]
+  """
+  Comparator for the project status position.
+  """
+  position: NumberComparator
+  """
+  Filters that the project status projects must satisfy.
+  """
+  projects: ProjectCollectionFilter
+  """
+  Comparator for the project status type.
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Options for filtering project updates.
+"""
+input ProjectUpdateFilter {
+  """
+  Compound filters, all of which need to be matched by the ProjectUpdate.
+  """
+  and: [ProjectUpdateFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the ProjectUpdate.
+  """
+  or: [ProjectUpdateFilter!]
+  """
+  Filters that the project update project must satisfy.
+  """
+  project: ProjectFilter
+  """
+  Filters that the project updates reactions must satisfy.
+  """
+  reactions: ReactionCollectionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Filters that the project update creator must satisfy.
+  """
+  user: UserFilter
+}
+
+"""
+The health type when the project update is created.
+"""
+
+"""
+Collection filtering options for filtering projects by project updates.
+"""
+input ProjectUpdatesCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the project update.
+  """
+  and: [ProjectUpdatesCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all updates.
+  """
+  every: ProjectUpdatesFilter
+  """
+  Comparator for the project update health.
+  """
+  health: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the update.
+  """
+  or: [ProjectUpdatesCollectionFilter!]
+  """
+  Filters that needs to be matched by some updates.
+  """
+  some: ProjectUpdatesFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Options for filtering projects by project updates.
+"""
+
+"""
+Options for filtering projects by project updates.
+"""
+input ProjectUpdatesFilter {
+  """
+  Compound filters, all of which need to be matched by the project updates.
+  """
+  and: [ProjectUpdatesFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the project update health.
+  """
+  health: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the project updates.
+  """
+  or: [ProjectUpdatesFilter!]
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Payload for a project webhook.
+"""
+
+"""
+Reaction filtering options.
+"""
+input ReactionCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the reaction.
+  """
+  and: [ReactionCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the reactions custom emoji.
+  """
+  customEmojiId: IDComparator
+  """
+  Comparator for the reactions emoji.
+  """
+  emoji: StringComparator
+  """
+  Filters that needs to be matched by all reactions.
+  """
+  every: ReactionFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the reaction.
+  """
+  or: [ReactionCollectionFilter!]
+  """
+  Filters that needs to be matched by some reactions.
+  """
+  some: ReactionFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Reaction filtering options.
+"""
+input ReactionFilter {
+  """
+  Compound filters, all of which need to be matched by the reaction.
+  """
+  and: [ReactionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the reactions custom emoji.
+  """
+  customEmojiId: IDComparator
+  """
+  Comparator for the reactions emoji.
+  """
+  emoji: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Compound filters, one of which need to be matched by the reaction.
+  """
+  or: [ReactionFilter!]
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Comparator for relation existence.
+"""
+input RelationExistsComparator {
+  """
+  Equals constraint.
+  """
+  eq: Boolean
+  """
+  Not equals constraint.
+  """
+  neq: Boolean
+}
+
+"""
+[Internal] A release.
+"""
+
+"""
+[ALPHA] Release collection filtering options.
+"""
+input ReleaseCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the release.
+  """
+  and: [ReleaseCollectionFilter!]
+  """
+  Comparator for the release completion date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all releases.
+  """
+  every: ReleaseFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the release name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the release.
+  """
+  or: [ReleaseCollectionFilter!]
+  """
+  Filters that the release's pipeline must satisfy.
+  """
+  pipeline: ReleasePipelineFilter
+  """
+  Filters that needs to be matched by some releases.
+  """
+  some: ReleaseFilter
+  """
+  Filters that the release's stage must satisfy.
+  """
+  stage: ReleaseStageFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Comparator for the release version.
+  """
+  version: StringComparator
+}
+
+"""
+[ALPHA] Release filtering options.
+"""
+input ReleaseFilter {
+  """
+  Compound filters, all of which need to be matched by the release.
+  """
+  and: [ReleaseFilter!]
+  """
+  Comparator for the release completion date.
+  """
+  completedAt: NullableDateComparator
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the release name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the release.
+  """
+  or: [ReleaseFilter!]
+  """
+  Filters that the release's pipeline must satisfy.
+  """
+  pipeline: ReleasePipelineFilter
+  """
+  Filters that the release's stage must satisfy.
+  """
+  stage: ReleaseStageFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+  """
+  Comparator for the release version.
+  """
+  version: StringComparator
+}
+
+"""
+[Internal] A release history containing relevant change events.
+"""
+
+"""
+[ALPHA] Release pipeline filtering options.
+"""
+input ReleasePipelineFilter {
+  """
+  Compound filters, all of which need to be matched by the pipeline.
+  """
+  and: [ReleasePipelineFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the pipeline production flag.
+  """
+  isProduction: BooleanComparator
+  """
+  Comparator for the pipeline name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the pipeline.
+  """
+  or: [ReleasePipelineFilter!]
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Release pipeline name sorting options.
+"""
+
+"""
+[ALPHA] Release stage filtering options.
+"""
+input ReleaseStageFilter {
+  """
+  Compound filters, all of which need to be matched by the stage.
+  """
+  and: [ReleaseStageFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the stage name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the stage.
+  """
+  or: [ReleaseStageFilter!]
+  """
+  Comparator for the stage type.
+  """
+  type: ReleaseStageTypeComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+[ALPHA] Comparator for release stage type.
+"""
+input ReleaseStageTypeComparator {
+  """
+  Equals constraint.
+  """
+  eq: ReleaseStageType
+  """
+  In-array constraint.
+  """
+  in: [ReleaseStageType!]
+  """
+  Not-equals constraint.
+  """
+  neq: ReleaseStageType
+  """
+  Not-in-array constraint.
+  """
+  nin: [ReleaseStageType!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Roadmap collection filtering options.
+"""
+input RoadmapCollectionFilter {
+  """
+  Compound filters, all of which need to be matched by the roadmap.
+  """
+  and: [RoadmapCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the roadmap creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Filters that needs to be matched by all roadmaps.
+  """
+  every: RoadmapFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the roadmap name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the roadmap.
+  """
+  or: [RoadmapCollectionFilter!]
+  """
+  Comparator for the roadmap slug ID.
+  """
+  slugId: StringComparator
+  """
+  Filters that needs to be matched by some roadmaps.
+  """
+  some: RoadmapFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Roadmap filtering options.
+"""
+input RoadmapFilter {
+  """
+  Compound filters, all of which need to be matched by the roadmap.
+  """
+  and: [RoadmapFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that the roadmap creator must satisfy.
+  """
+  creator: UserFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the roadmap name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the roadmap.
+  """
+  or: [RoadmapFilter!]
+  """
+  Comparator for the roadmap slug ID.
+  """
+  slugId: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+[INTERNAL] Comparator for Salesforce metadata.
+"""
+input SalesforceMetadataIntegrationComparator {
+  """
+  Salesforce Case metadata filter
+  """
+  caseMetadata: JSONObject
+}
+
+"""
+Comparator for sla status.
+"""
+input SlaStatusComparator {
+  """
+  Equals constraint.
+  """
+  eq: SlaStatus
+  """
+  In-array constraint.
+  """
+  in: [SlaStatus!]
+  """
+  Not-equals constraint.
+  """
+  neq: SlaStatus
+  """
+  Not-in-array constraint.
+  """
+  nin: [SlaStatus!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Issue SLA status sorting options.
+"""
+
+"""
+Comparator for issue source type.
+"""
+input SourceMetadataComparator {
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+  """
+  [INTERNAL] Comparator for the salesforce metadata.
+  """
+  salesforceMetadata: SalesforceMetadataIntegrationComparator
+  """
+  Comparator for the sub type.
+  """
+  subType: SubTypeComparator
+}
+
+"""
+Comparator for `sourceType` field.
+"""
+
+"""
+Comparator for `sourceType` field.
+"""
+input SourceTypeComparator {
+  """
+  Contains constraint. Matches any values that contain the given string.
+  """
+  contains: String
+  """
+  Contains case insensitive constraint. Matches any values that contain the given string case insensitive.
+  """
+  containsIgnoreCase: String
+  """
+  Contains case and accent insensitive constraint. Matches any values that contain the given string case and accent insensitive.
+  """
+  containsIgnoreCaseAndAccent: String
+  """
+  Ends with constraint. Matches any values that end with the given string.
+  """
+  endsWith: String
+  """
+  Equals constraint.
+  """
+  eq: String
+  """
+  Equals case insensitive. Matches any values that matches the given string case insensitive.
+  """
+  eqIgnoreCase: String
+  """
+  In-array constraint.
+  """
+  in: [String!]
+  """
+  Not-equals constraint.
+  """
+  neq: String
+  """
+  Not-equals case insensitive. Matches any values that don't match the given string case insensitive.
+  """
+  neqIgnoreCase: String
+  """
+  Not-in-array constraint.
+  """
+  nin: [String!]
+  """
+  Doesn't contain constraint. Matches any values that don't contain the given string.
+  """
+  notContains: String
+  """
+  Doesn't contain case insensitive constraint. Matches any values that don't contain the given string case insensitive.
+  """
+  notContainsIgnoreCase: String
+  """
+  Doesn't end with constraint. Matches any values that don't end with the given string.
+  """
+  notEndsWith: String
+  """
+  Doesn't start with constraint. Matches any values that don't start with the given string.
+  """
+  notStartsWith: String
+  """
+  Starts with constraint. Matches any values that start with the given string.
+  """
+  startsWith: String
+  """
+  Starts with case insensitive constraint. Matches any values that start with the given string.
+  """
+  startsWithIgnoreCase: String
+}
+
+"""
+Comparator for strings.
+"""
+input StringArrayComparator {
+  """
+  Compound filters, all of which need to be matched.
+  """
+  every: StringItemComparator
+  """
+  Length of the array. Matches any values that have the given length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which needs to be matched.
+  """
+  some: StringItemComparator
+}
+
+"""
+Comparator for strings.
+"""
+
+"""
+Comparator for strings.
+"""
+input StringComparator {
+  """
+  Contains constraint. Matches any values that contain the given string.
+  """
+  contains: String
+  """
+  Contains case insensitive constraint. Matches any values that contain the given string case insensitive.
+  """
+  containsIgnoreCase: String
+  """
+  Contains case and accent insensitive constraint. Matches any values that contain the given string case and accent insensitive.
+  """
+  containsIgnoreCaseAndAccent: String
+  """
+  Ends with constraint. Matches any values that end with the given string.
+  """
+  endsWith: String
+  """
+  Equals constraint.
+  """
+  eq: String
+  """
+  Equals case insensitive. Matches any values that matches the given string case insensitive.
+  """
+  eqIgnoreCase: String
+  """
+  In-array constraint.
+  """
+  in: [String!]
+  """
+  Not-equals constraint.
+  """
+  neq: String
+  """
+  Not-equals case insensitive. Matches any values that don't match the given string case insensitive.
+  """
+  neqIgnoreCase: String
+  """
+  Not-in-array constraint.
+  """
+  nin: [String!]
+  """
+  Doesn't contain constraint. Matches any values that don't contain the given string.
+  """
+  notContains: String
+  """
+  Doesn't contain case insensitive constraint. Matches any values that don't contain the given string case insensitive.
+  """
+  notContainsIgnoreCase: String
+  """
+  Doesn't end with constraint. Matches any values that don't end with the given string.
+  """
+  notEndsWith: String
+  """
+  Doesn't start with constraint. Matches any values that don't start with the given string.
+  """
+  notStartsWith: String
+  """
+  Starts with constraint. Matches any values that start with the given string.
+  """
+  startsWith: String
+  """
+  Starts with case insensitive constraint. Matches any values that start with the given string.
+  """
+  startsWithIgnoreCase: String
+}
+
+"""
+Comparator for strings in arrays.
+"""
+
+"""
+Comparator for strings in arrays.
+"""
+input StringItemComparator {
+  """
+  Contains constraint. Matches any values that contain the given string.
+  """
+  contains: String
+  """
+  Contains case insensitive constraint. Matches any values that contain the given string case insensitive.
+  """
+  containsIgnoreCase: String
+  """
+  Contains case and accent insensitive constraint. Matches any values that contain the given string case and accent insensitive.
+  """
+  containsIgnoreCaseAndAccent: String
+  """
+  Ends with constraint. Matches any values that end with the given string.
+  """
+  endsWith: String
+  """
+  Equals constraint.
+  """
+  eq: String
+  """
+  Equals case insensitive. Matches any values that matches the given string case insensitive.
+  """
+  eqIgnoreCase: String
+  """
+  In-array constraint.
+  """
+  in: [String!]
+  """
+  Not-equals constraint.
+  """
+  neq: String
+  """
+  Not-equals case insensitive. Matches any values that don't match the given string case insensitive.
+  """
+  neqIgnoreCase: String
+  """
+  Not-in-array constraint.
+  """
+  nin: [String!]
+  """
+  Doesn't contain constraint. Matches any values that don't contain the given string.
+  """
+  notContains: String
+  """
+  Doesn't contain case insensitive constraint. Matches any values that don't contain the given string case insensitive.
+  """
+  notContainsIgnoreCase: String
+  """
+  Doesn't end with constraint. Matches any values that don't end with the given string.
+  """
+  notEndsWith: String
+  """
+  Doesn't start with constraint. Matches any values that don't start with the given string.
+  """
+  notStartsWith: String
+  """
+  Starts with constraint. Matches any values that start with the given string.
+  """
+  startsWith: String
+  """
+  Starts with case insensitive constraint. Matches any values that start with the given string.
+  """
+  startsWithIgnoreCase: String
+}
+
+"""
+Comparator for source type.
+"""
+
+"""
+Comparator for source type.
+"""
+input SubTypeComparator {
+  """
+  Equals constraint.
+  """
+  eq: String
+  """
+  In-array constraint.
+  """
+  in: [String!]
+  """
+  Not-equals constraint.
+  """
+  neq: String
+  """
+  Not-in-array constraint.
+  """
+  nin: [String!]
+  """
+  Null constraint. Matches any non-null values if the given value is false, otherwise it matches null values.
+  """
+  null: Boolean
+}
+
+"""
+Team collection filtering options.
+"""
+input TeamCollectionFilter {
+  """
+  Filters that the team's ancestors must satisfy.
+  """
+  ancestors: TeamCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the team.
+  """
+  and: [TeamCollectionFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Filters that needs to be matched by all teams.
+  """
+  every: TeamFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Compound filters, one of which need to be matched by the team.
+  """
+  or: [TeamCollectionFilter!]
+  """
+  Filters that the teams parent must satisfy.
+  """
+  parent: NullableTeamFilter
+  """
+  Filters that needs to be matched by some teams.
+  """
+  some: TeamFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Team filtering options.
+"""
+input TeamFilter {
+  """
+  Filters that the team's ancestors must satisfy.
+  """
+  ancestors: TeamCollectionFilter
+  """
+  Compound filters, all of which need to be matched by the team.
+  """
+  and: [TeamFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the team description.
+  """
+  description: NullableStringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the teams issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Comparator for the team key.
+  """
+  key: StringComparator
+  """
+  Comparator for the team name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the team.
+  """
+  or: [TeamFilter!]
+  """
+  Filters that the teams parent must satisfy.
+  """
+  parent: NullableTeamFilter
+  """
+  Comparator for the team privacy.
+  """
+  private: BooleanComparator
+  """
+  Comparator for the time at which the team was retired.
+  """
+  retiredAt: NullableDateComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+Defines the membership of a user to a team.
+"""
+
+"""
+User filtering options.
+"""
+input UserCollectionFilter {
+  """
+  Comparator for the user's activity status.
+  """
+  active: BooleanComparator
+  """
+  Comparator for the user's admin status.
+  """
+  admin: BooleanComparator
+  """
+  Compound filters, all of which need to be matched by the user.
+  """
+  and: [UserCollectionFilter!]
+  """
+  Comparator for the user's app status.
+  """
+  app: BooleanComparator
+  """
+  Filters that the users assigned issues must satisfy.
+  """
+  assignedIssues: IssueCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the user's display name.
+  """
+  displayName: StringComparator
+  """
+  Comparator for the user's email.
+  """
+  email: StringComparator
+  """
+  Filters that needs to be matched by all users.
+  """
+  every: UserFilter
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the user's invited status.
+  """
+  invited: BooleanComparator
+  """
+  Comparator for the user's invited status.
+  """
+  isInvited: BooleanComparator
+  """
+  Filter based on the currently authenticated user. Set to true to filter for the authenticated user, false for any other user.
+  """
+  isMe: BooleanComparator
+  """
+  Comparator for the collection length.
+  """
+  length: NumberComparator
+  """
+  Comparator for the user's name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the user.
+  """
+  or: [UserCollectionFilter!]
+  """
+  Comparator for the user's owner status.
+  """
+  owner: BooleanComparator
+  """
+  Filters that needs to be matched by some users.
+  """
+  some: UserFilter
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+User filtering options.
+"""
+input UserFilter {
+  """
+  Comparator for the user's activity status.
+  """
+  active: BooleanComparator
+  """
+  Comparator for the user's admin status.
+  """
+  admin: BooleanComparator
+  """
+  Compound filters, all of which need to be matched by the user.
+  """
+  and: [UserFilter!]
+  """
+  Comparator for the user's app status.
+  """
+  app: BooleanComparator
+  """
+  Filters that the users assigned issues must satisfy.
+  """
+  assignedIssues: IssueCollectionFilter
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the user's display name.
+  """
+  displayName: StringComparator
+  """
+  Comparator for the user's email.
+  """
+  email: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Comparator for the user's invited status.
+  """
+  invited: BooleanComparator
+  """
+  Comparator for the user's invited status.
+  """
+  isInvited: BooleanComparator
+  """
+  Filter based on the currently authenticated user. Set to true to filter for the authenticated user, false for any other user.
+  """
+  isMe: BooleanComparator
+  """
+  Comparator for the user's name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the user.
+  """
+  or: [UserFilter!]
+  """
+  Comparator for the user's owner status.
+  """
+  owner: BooleanComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}
+
+"""
+The types of flags that the user can have.
+"""
+
+"""
+Workflow state filtering options.
+"""
+input WorkflowStateFilter {
+  """
+  Compound filters, all of which need to be matched by the workflow state.
+  """
+  and: [WorkflowStateFilter!]
+  """
+  Comparator for the created at date.
+  """
+  createdAt: DateComparator
+  """
+  Comparator for the workflow state description.
+  """
+  description: StringComparator
+  """
+  Comparator for the identifier.
+  """
+  id: IDComparator
+  """
+  Filters that the workflow states issues must satisfy.
+  """
+  issues: IssueCollectionFilter
+  """
+  Comparator for the workflow state name.
+  """
+  name: StringComparator
+  """
+  Compound filters, one of which need to be matched by the workflow state.
+  """
+  or: [WorkflowStateFilter!]
+  """
+  Comparator for the workflow state position.
+  """
+  position: NumberComparator
+  """
+  Filters that the workflow states team must satisfy.
+  """
+  team: TeamFilter
+  """
+  Comparator for the workflow state type. Possible values are "triage", "backlog", "unstarted", "started", "completed", "canceled", "duplicate".
+  """
+  type: StringComparator
+  """
+  Comparator for the updated at date.
+  """
+  updatedAt: DateComparator
+}

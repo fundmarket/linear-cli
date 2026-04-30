@@ -1,0 +1,1841 @@
+# Third-party integrations (GitHub, Slack, Jira, GitLab, etc.)
+#
+# Types in this file:
+#   input AirbyteConfigurationInput
+#   input CandidateRepository
+#   type FrontAttachmentPayload
+#   input FrontSettingsInput
+#   type GitHubCommitIntegrationPayload
+#   type GitHubEnterpriseServerInstallVerificationPayload
+#   type GitHubEnterpriseServerPayload
+#   input GitHubImportSettingsInput
+#   input GitHubPersonalSettingsInput
+#   input GitHubRepoInput
+#   input GitHubRepoMappingInput
+#   input GitHubSettingsInput
+#   type GitLabIntegrationCreatePayload
+#   input GitLabSettingsInput
+#   type GitLabTestConnectionPayload
+#   enum GithubOrgType
+#   input GongRecordingImportConfigInput
+#   input GongSettingsInput
+#   type Integration
+#   type IntegrationActorWebhookPayload
+#   type IntegrationChildWebhookPayload
+#   type IntegrationConnection
+#   input IntegrationCustomerDataAttributesRefreshInput
+#   type IntegrationEdge
+#   type IntegrationHasScopesPayload
+#   type IntegrationPayload
+#   input IntegrationRequestInput
+#   type IntegrationRequestPayload
+#   enum IntegrationService
+#   input IntegrationSettingsInput
+#   type IntegrationSlackWorkspaceNamePayload
+#   type IntegrationTemplate
+#   type IntegrationTemplateConnection
+#   input IntegrationTemplateCreateInput
+#   type IntegrationTemplateEdge
+#   type IntegrationTemplatePayload
+#   input IntegrationUpdateInput
+#   type IntegrationsSettings
+#   input IntegrationsSettingsCreateInput
+#   type IntegrationsSettingsPayload
+#   input IntegrationsSettingsUpdateInput
+#   input IntercomSettingsInput
+#   input JiraConfigurationInput
+#   input JiraFetchProjectStatusesInput
+#   type JiraFetchProjectStatusesPayload
+#   input JiraLinearMappingInput
+#   input JiraPersonalSettingsInput
+#   input JiraProjectDataInput
+#   input JiraSettingsInput
+#   input JiraUpdateInput
+#   input LaunchDarklySettingsInput
+#   input MicrosoftTeamsSettingsInput
+#   input NotionSettingsInput
+#   input OpsgenieInput
+#   input PagerDutyInput
+#   input RepositoryDataInput
+#   type RepositorySuggestion
+#   type RepositorySuggestionsPayload
+#   input SalesforceSettingsInput
+#   input SentrySettingsInput
+#   type SesDomainIdentity
+#   type SesDomainIdentityDnsRecord
+#   input SlackAsksSettingsInput
+#   type SlackAsksTeamSettings
+#   input SlackAsksTeamSettingsInput
+#   type SlackChannelConnectPayload
+#   type SlackChannelNameMapping
+#   input SlackChannelNameMappingInput
+#   enum SlackChannelType
+#   input SlackPostSettingsInput
+#   input SlackSettingsInput
+#   input ZendeskSettingsInput
+
+input AirbyteConfigurationInput {
+  """
+  Linear export API key.
+  """
+  apiKey: String!
+}
+
+"""
+Payload for app user notification webhook events.
+"""
+
+input CandidateRepository {
+  """
+  Hostname of the Git service (e.g., 'github.com', 'github.company.com').
+  """
+  hostname: String!
+  """
+  The full name of the repository in owner/name format (e.g., 'acme/backend').
+  """
+  repositoryFullName: String!
+}
+
+"""
+[Internal] Coding agent sandbox details for an agent session.
+"""
+
+type FrontAttachmentPayload {
+  """
+  The issue attachment that was created.
+  """
+  attachment: Attachment!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input FrontSettingsInput {
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is cancelled.
+  """
+  automateTicketReopeningOnCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when a comment is posted on its linked Linear issue
+  """
+  automateTicketReopeningOnComment: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is completed.
+  """
+  automateTicketReopeningOnCompletion: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is cancelled.
+  """
+  automateTicketReopeningOnProjectCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is completed.
+  """
+  automateTicketReopeningOnProjectCompletion: Boolean
+  """
+  [ALPHA] Whether customer and customer requests should not be automatically created when conversations are linked to a Linear issue.
+  """
+  disableCustomerRequestsAutoCreation: Boolean
+  """
+  Whether Linear Agent should be enabled for this integration.
+  """
+  enableAiIntake: Boolean
+  """
+  Whether an internal message should be added when someone comments on an issue.
+  """
+  sendNoteOnComment: Boolean
+  """
+  Whether an internal message should be added when a Linear issue changes status (for status types except completed or canceled).
+  """
+  sendNoteOnStatusChange: Boolean
+}
+
+"""
+A trigger that updates the issue status according to Git automations.
+"""
+
+type GitHubCommitIntegrationPayload {
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The webhook secret to provide to GitHub.
+  """
+  webhookSecret: String!
+}
+
+type GitHubEnterpriseServerInstallVerificationPayload {
+  """
+  Has the install been successful.
+  """
+  success: Boolean!
+}
+
+type GitHubEnterpriseServerPayload {
+  """
+  The app install address.
+  """
+  installUrl: String!
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The setup address.
+  """
+  setupUrl: String!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The webhook secret to provide to GitHub.
+  """
+  webhookSecret: String!
+}
+
+input GitHubImportSettingsInput {
+  """
+  A map storing all available issue labels per repository
+  """
+  labels: JSONObject
+  """
+  The avatar URL for the GitHub organization.
+  """
+  orgAvatarUrl: String!
+  """
+  The GitHub organization's name.
+  """
+  orgLogin: String!
+  """
+  The type of Github org
+  """
+  orgType: GithubOrgType!
+  """
+  The names of the repositories connected for the GitHub integration.
+  """
+  repositories: [GitHubRepoInput!]!
+}
+
+input GitHubPersonalSettingsInput {
+  """
+  The GitHub user's name.
+  """
+  login: String!
+}
+
+input GitHubRepoInput {
+  """
+  Whether the repository is archived.
+  """
+  archived: Boolean
+  """
+  The external identifier (GitHub node ID) for the repository.
+  """
+  externalId: String
+  """
+  The full name of the repository.
+  """
+  fullName: String!
+  """
+  The GitHub repo id.
+  """
+  id: Float!
+}
+
+input GitHubRepoMappingInput {
+  """
+  Whether the sync for this mapping is bidirectional.
+  """
+  bidirectional: Boolean
+  """
+  Whether this mapping is the default one for issue creation.
+  """
+  default: Boolean
+  """
+  Labels to filter incoming GitHub issue creation by.
+  """
+  gitHubLabels: [String!]
+  """
+  The GitHub repo id.
+  """
+  gitHubRepoId: Float!
+  """
+  The unique identifier for this mapping.
+  """
+  id: String!
+  """
+  The Linear team id to map to the given project.
+  """
+  linearTeamId: String!
+}
+
+input GitHubSettingsInput {
+  """
+  Whether the integration has code access
+  """
+  codeAccess: Boolean
+  """
+  The enterprise URL if this is a GitHub Enterprise Cloud integration.
+  """
+  enterpriseUrl: String
+  """
+  The stable external identifier (GitHub node ID) for the organization.
+  """
+  externalOrgId: String
+  """
+  The avatar URL for the GitHub organization.
+  """
+  orgAvatarUrl: String
+  """
+  The GitHub organization's name.
+  """
+  orgLogin: String!
+  """
+  The type of Github org
+  """
+  orgType: GithubOrgType
+  pullRequestReviewTool: PullRequestReviewTool
+  """
+  The names of the repositories connected for the GitHub integration.
+  """
+  repositories: [GitHubRepoInput!]
+  """
+  Mapping of team to repository for syncing.
+  """
+  repositoriesMapping: [GitHubRepoMappingInput!]
+}
+
+type GitLabIntegrationCreatePayload {
+  """
+  Error message if the connection failed.
+  """
+  error: String
+  """
+  Response body from GitLab for debugging.
+  """
+  errorResponseBody: String
+  """
+  Response headers from GitLab for debugging (JSON stringified).
+  """
+  errorResponseHeaders: String
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+  """
+  The webhook secret to provide to GitLab.
+  """
+  webhookSecret: String!
+}
+
+input GitLabSettingsInput {
+  """
+  The ISO timestamp the GitLab access token expires.
+  """
+  expiresAt: String
+  """
+  Whether the token is limited to a read-only scope.
+  """
+  readonly: Boolean
+  """
+  The self-hosted URL of the GitLab instance.
+  """
+  url: String
+}
+
+type GitLabTestConnectionPayload {
+  """
+  Error message if the connection test failed.
+  """
+  error: String
+  """
+  Response body from GitLab for debugging.
+  """
+  errorResponseBody: String
+  """
+  Response headers from GitLab for debugging (JSON stringified).
+  """
+  errorResponseHeaders: String
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+[Internal] The kind of link between an issue and a pull request.
+"""
+
+enum GithubOrgType {
+  organization
+  user
+}
+
+input GongRecordingImportConfigInput {
+  """
+  The team ID to create issues in for imported recordings. Set to null to disable import.
+  """
+  teamId: String
+}
+
+input GongSettingsInput {
+  """
+  Configuration for recording import.
+  """
+  importConfig: GongRecordingImportConfigInput
+  """
+  Whether to tag matching internal Gong call participants as user mentions in created issues.
+  """
+  tagParticipantsInIssues: Boolean
+}
+
+"""
+An integration with an external service.
+"""
+type Integration implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user that added the integration.
+  """
+  creator: User!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The organization that the integration is associated with.
+  """
+  organization: Organization!
+  """
+  The integration's type.
+  """
+  service: String!
+  """
+  The team that the integration is associated with.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+Integration actor payload for webhooks.
+"""
+
+"""
+Integration actor payload for webhooks.
+"""
+type IntegrationActorWebhookPayload {
+  """
+  The ID of the integration.
+  """
+  id: String!
+  """
+  The service of the integration.
+  """
+  service: String!
+  """
+  The type of actor.
+  """
+  type: String!
+}
+
+"""
+Certain properties of an integration.
+"""
+
+"""
+Certain properties of an integration.
+"""
+type IntegrationChildWebhookPayload {
+  """
+  The ID of the integration.
+  """
+  id: String!
+  """
+  The service of the integration.
+  """
+  service: String!
+}
+
+type IntegrationConnection {
+  edges: [IntegrationEdge!]!
+  nodes: [Integration!]!
+  pageInfo: PageInfo!
+}
+
+input IntegrationCustomerDataAttributesRefreshInput {
+  """
+  The integration service to refresh customer data attributes from.
+  """
+  service: String!
+}
+
+type IntegrationEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Integration!
+}
+
+type IntegrationHasScopesPayload {
+  """
+  Whether the integration has the required scopes.
+  """
+  hasAllScopes: Boolean!
+  """
+  The missing scopes.
+  """
+  missingScopes: [String!]
+}
+
+type IntegrationPayload {
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input IntegrationRequestInput {
+  """
+  Email associated with the request.
+  """
+  email: String
+  """
+  Name of the requested integration.
+  """
+  name: String!
+}
+
+type IntegrationRequestPayload {
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Linear supported integration services.
+"""
+
+"""
+Linear supported integration services.
+"""
+enum IntegrationService {
+  airbyte
+  asksWeb
+  discord
+  email
+  figma
+  figmaPlugin
+  front
+  github
+  githubCodeAccessPersonal
+  githubCommit
+  githubEnterpriseServer
+  githubImport
+  githubPersonal
+  gitlab
+  gong
+  googleCalendarPersonal
+  googleSheets
+  intercom
+  jira
+  jiraPersonal
+  launchDarkly
+  launchDarklyPersonal
+  loom
+  mcpServer
+  mcpServerPersonal
+  microsoftPersonal
+  microsoftTeams
+  notion
+  opsgenie
+  pagerDuty
+  salesforce
+  sentry
+  slack
+  slackAsks
+  slackCustomViewNotifications
+  slackInitiativePost
+  slackOrgInitiativeUpdatesPost
+  slackOrgProjectUpdatesPost
+  slackPersonal
+  slackPost
+  slackProjectPost
+  slackProjectUpdatesPost
+  zendesk
+}
+
+input IntegrationSettingsInput {
+  front: FrontSettingsInput
+  gitHub: GitHubSettingsInput
+  gitHubImport: GitHubImportSettingsInput
+  gitHubPersonal: GitHubPersonalSettingsInput
+  gitLab: GitLabSettingsInput
+  gong: GongSettingsInput
+  googleSheets: GoogleSheetsSettingsInput
+  intercom: IntercomSettingsInput
+  jira: JiraSettingsInput
+  jiraPersonal: JiraPersonalSettingsInput
+  launchDarkly: LaunchDarklySettingsInput
+  microsoftTeams: MicrosoftTeamsSettingsInput
+  notion: NotionSettingsInput
+  opsgenie: OpsgenieInput
+  pagerDuty: PagerDutyInput
+  salesforce: SalesforceSettingsInput
+  sentry: SentrySettingsInput
+  slack: SlackSettingsInput
+  slackAsks: SlackAsksSettingsInput
+  slackCustomViewNotifications: SlackPostSettingsInput
+  slackInitiativePost: SlackPostSettingsInput
+  slackOrgInitiativeUpdatesPost: SlackPostSettingsInput
+  slackOrgProjectUpdatesPost: SlackPostSettingsInput
+  slackPost: SlackPostSettingsInput
+  slackProjectPost: SlackPostSettingsInput
+  zendesk: ZendeskSettingsInput
+}
+
+type IntegrationSlackWorkspaceNamePayload {
+  """
+  The current name of the Slack workspace.
+  """
+  name: String!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Join table between templates and integrations.
+"""
+
+"""
+Join table between templates and integrations.
+"""
+type IntegrationTemplate implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  ID of the foreign entity in the external integration this template is for, e.g., Slack channel ID.
+  """
+  foreignEntityId: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The integration that the template is associated with.
+  """
+  integration: Integration!
+  """
+  The template that the integration is associated with.
+  """
+  template: Template!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type IntegrationTemplateConnection {
+  edges: [IntegrationTemplateEdge!]!
+  nodes: [IntegrationTemplate!]!
+  pageInfo: PageInfo!
+}
+
+input IntegrationTemplateCreateInput {
+  """
+  The foreign identifier in the other service.
+  """
+  foreignEntityId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the integration.
+  """
+  integrationId: String!
+  """
+  The identifier of the template.
+  """
+  templateId: String!
+}
+
+type IntegrationTemplateEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IntegrationTemplate!
+}
+
+type IntegrationTemplatePayload {
+  """
+  The IntegrationTemplate that was created or updated.
+  """
+  integrationTemplate: IntegrationTemplate!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input IntegrationUpdateInput {
+  """
+  The settings to update.
+  """
+  settings: IntegrationSettingsInput
+}
+
+"""
+The configuration of all integrations for different entities.
+"""
+
+"""
+The configuration of all integrations for different entities.
+"""
+type IntegrationsSettings implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the integration settings context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Initiative which those settings apply to.
+  """
+  initiative: Initiative
+  """
+  Project which those settings apply to.
+  """
+  project: Project
+  """
+  Whether to send a Slack message when a initiate update is created.
+  """
+  slackInitiativeUpdateCreated: Boolean
+  """
+  Whether to send a Slack message when a new issue is added to triage.
+  """
+  slackIssueAddedToTriage: Boolean
+  """
+  Whether to send a Slack message when an issue is added to the custom view.
+  """
+  slackIssueAddedToView: Boolean
+  """
+  Whether to send a Slack message when a new issue is created for the project or the team.
+  """
+  slackIssueCreated: Boolean @deprecated(reason: "No longer in use. Use `slackIssueAddedToView` instead.")
+  """
+  Whether to send a Slack message when a comment is created on any of the project or team's issues.
+  """
+  slackIssueNewComment: Boolean
+  """
+  Whether to send a Slack message when an SLA is breached.
+  """
+  slackIssueSlaBreached: Boolean
+  """
+  Whether to send a Slack message when an SLA is at high risk.
+  """
+  slackIssueSlaHighRisk: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues has a change in status.
+  """
+  slackIssueStatusChangedAll: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues change to completed or cancelled.
+  """
+  slackIssueStatusChangedDone: Boolean
+  """
+  Whether to send a Slack message when a project update is created.
+  """
+  slackProjectUpdateCreated: Boolean
+  """
+  Whether to send a new project update to team Slack channels.
+  """
+  slackProjectUpdateCreatedToTeam: Boolean
+  """
+  Whether to send a new project update to workspace Slack channel.
+  """
+  slackProjectUpdateCreatedToWorkspace: Boolean
+  """
+  Team which those settings apply to.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+input IntegrationsSettingsCreateInput {
+  """
+  The type of view to which the integration settings context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The identifier of the custom view to create settings for.
+  """
+  customViewId: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the initiative to create settings for.
+  """
+  initiativeId: String
+  """
+  The identifier of the project to create settings for.
+  """
+  projectId: String
+  """
+  Whether to send a Slack message when an initiative update is created.
+  """
+  slackInitiativeUpdateCreated: Boolean
+  """
+  Whether to send a Slack message when a new issue is added to triage.
+  """
+  slackIssueAddedToTriage: Boolean
+  """
+  Whether to send a Slack message when an issue is added to a view.
+  """
+  slackIssueAddedToView: Boolean
+  """
+  Whether to send a Slack message when a new issue is created for the project or the team.
+  """
+  slackIssueCreated: Boolean
+  """
+  Whether to send a Slack message when a comment is created on any of the project or team's issues.
+  """
+  slackIssueNewComment: Boolean
+  """
+  Whether to receive notification when an SLA has breached on Slack.
+  """
+  slackIssueSlaBreached: Boolean
+  """
+  Whether to send a Slack message when an SLA is at high risk.
+  """
+  slackIssueSlaHighRisk: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues has a change in status.
+  """
+  slackIssueStatusChangedAll: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues change to completed or cancelled.
+  """
+  slackIssueStatusChangedDone: Boolean
+  """
+  Whether to send a Slack message when a project update is created.
+  """
+  slackProjectUpdateCreated: Boolean
+  """
+  Whether to send a Slack message when a project update is created to team channels.
+  """
+  slackProjectUpdateCreatedToTeam: Boolean
+  """
+  Whether to send a Slack message when a project update is created to workspace channel.
+  """
+  slackProjectUpdateCreatedToWorkspace: Boolean
+  """
+  The identifier of the team to create settings for.
+  """
+  teamId: String
+}
+
+type IntegrationsSettingsPayload {
+  """
+  The settings that were created or updated.
+  """
+  integrationsSettings: IntegrationsSettings!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input IntegrationsSettingsUpdateInput {
+  """
+  Whether to send a Slack message when an initiative update is created.
+  """
+  slackInitiativeUpdateCreated: Boolean
+  """
+  Whether to send a Slack message when a new issue is added to triage.
+  """
+  slackIssueAddedToTriage: Boolean
+  """
+  Whether to send a Slack message when an issue is added to a view.
+  """
+  slackIssueAddedToView: Boolean
+  """
+  Whether to send a Slack message when a new issue is created for the project or the team.
+  """
+  slackIssueCreated: Boolean
+  """
+  Whether to send a Slack message when a comment is created on any of the project or team's issues.
+  """
+  slackIssueNewComment: Boolean
+  """
+  Whether to receive notification when an SLA has breached on Slack.
+  """
+  slackIssueSlaBreached: Boolean
+  """
+  Whether to send a Slack message when an SLA is at high risk.
+  """
+  slackIssueSlaHighRisk: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues has a change in status.
+  """
+  slackIssueStatusChangedAll: Boolean
+  """
+  Whether to send a Slack message when any of the project or team's issues change to completed or cancelled.
+  """
+  slackIssueStatusChangedDone: Boolean
+  """
+  Whether to send a Slack message when a project update is created.
+  """
+  slackProjectUpdateCreated: Boolean
+  """
+  Whether to send a Slack message when a project update is created to team channels.
+  """
+  slackProjectUpdateCreatedToTeam: Boolean
+  """
+  Whether to send a Slack message when a project update is created to workspace channel.
+  """
+  slackProjectUpdateCreatedToWorkspace: Boolean
+}
+
+input IntercomSettingsInput {
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is cancelled.
+  """
+  automateTicketReopeningOnCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when a comment is posted on its linked Linear issue
+  """
+  automateTicketReopeningOnComment: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is completed.
+  """
+  automateTicketReopeningOnCompletion: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is cancelled.
+  """
+  automateTicketReopeningOnProjectCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is completed.
+  """
+  automateTicketReopeningOnProjectCompletion: Boolean
+  """
+  [ALPHA] Whether customer and customer requests should not be automatically created when conversations are linked to a Linear issue.
+  """
+  disableCustomerRequestsAutoCreation: Boolean
+  """
+  Whether Linear Agent should be enabled for this integration.
+  """
+  enableAiIntake: Boolean
+  """
+  Whether an internal message should be added when someone comments on an issue.
+  """
+  sendNoteOnComment: Boolean
+  """
+  Whether an internal message should be added when a Linear issue changes status (for status types except completed or canceled).
+  """
+  sendNoteOnStatusChange: Boolean
+}
+
+"""
+An issue.
+"""
+
+input JiraConfigurationInput {
+  """
+  The Jira personal access token.
+  """
+  accessToken: String!
+  """
+  The Jira user's email address. A username is also accepted on Jira Server / DC.
+  """
+  email: String!
+  """
+  The Jira installation hostname.
+  """
+  hostname: String!
+  """
+  Whether this integration will be setup using the manual webhook flow.
+  """
+  manualSetup: Boolean
+}
+
+input JiraFetchProjectStatusesInput {
+  """
+  The id of the Jira integration.
+  """
+  integrationId: String!
+  """
+  The Jira project ID to fetch statuses for.
+  """
+  projectId: String!
+}
+
+type JiraFetchProjectStatusesPayload {
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The fetched Jira issue statuses (non-Epic).
+  """
+  issueStatuses: [String!]!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The fetched Jira project statuses (Epic).
+  """
+  projectStatuses: [String!]!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input JiraLinearMappingInput {
+  """
+  Whether the sync for this mapping is bidirectional.
+  """
+  bidirectional: Boolean
+  """
+  Whether this mapping is the default one for issue creation.
+  """
+  default: Boolean
+  """
+  The Jira id for this project.
+  """
+  jiraProjectId: String!
+  """
+  Whether this mapping uses legacy unidirectional sync behavior where no changes sync from Linear to Jira.
+  """
+  legacyUnidirectional: Boolean
+  """
+  The Linear team id to map to the given project.
+  """
+  linearTeamId: String!
+}
+
+input JiraPersonalSettingsInput {
+  """
+  The name of the Jira site currently authorized through the integration.
+  """
+  siteName: String
+}
+
+input JiraProjectDataInput {
+  """
+  The Jira id for this project.
+  """
+  id: String!
+  """
+  The Jira key for this project, such as ENG.
+  """
+  key: String!
+  """
+  The Jira name for this project, such as Engineering.
+  """
+  name: String!
+}
+
+input JiraSettingsInput {
+  """
+  The custom OAuth server token endpoint URL (enterprise SSO).
+  """
+  customOAuthServerUrl: String
+  """
+  Whether this integration uses custom OAuth authentication (enterprise SSO).
+  """
+  isCustomOAuth: Boolean
+  """
+  Whether this integration is for Jira Server or not.
+  """
+  isJiraServer: Boolean = false
+  """
+  The label of the Jira instance, for visual identification purposes only
+  """
+  label: String
+  """
+  Whether this integration is using a manual setup flow.
+  """
+  manualSetup: Boolean
+  """
+  The OAuth client ID for the personal connection OAuth app, when using custom OAuth.
+  """
+  personalOAuthClientId: String
+  """
+  The mapping of Jira project id => Linear team id.
+  """
+  projectMapping: [JiraLinearMappingInput!]
+  """
+  The Jira projects for the organization.
+  """
+  projects: [JiraProjectDataInput!]!
+  """
+  Whether the user needs to provide setup information about the webhook to complete the integration setup. Only relevant for integrations that use a manual setup flow
+  """
+  setupPending: Boolean
+  """
+  Jira status names grouped by project, separated into issue statuses (non-Epic) and project statuses (Epic). Structure: projectId -> { issueStatuses: string[], projectStatuses: string[] }
+  """
+  statusNamesPerIssueType: JSONObject
+}
+
+input JiraUpdateInput {
+  """
+  The Jira personal access token.
+  """
+  accessToken: String
+  """
+  Whether to delete the current manual webhook configuration.
+  """
+  deleteWebhook: Boolean
+  """
+  The Jira user email address associated with the personal access token.
+  """
+  email: String
+  """
+  The id of the integration to update.
+  """
+  id: String!
+  """
+  Whether the Jira instance does not support webhook secrets.
+  """
+  noSecret: Boolean
+  """
+  Whether to refresh Jira metadata for the integration.
+  """
+  updateMetadata: Boolean
+  """
+  Whether to refresh Jira Projects for the integration.
+  """
+  updateProjects: Boolean
+  """
+  Webhook secret for a new manual configuration.
+  """
+  webhookSecret: String
+}
+
+input LaunchDarklySettingsInput {
+  """
+  The environment of the LaunchDarkly integration.
+  """
+  environment: String!
+  """
+  The project key of the LaunchDarkly integration.
+  """
+  projectKey: String!
+}
+
+"""
+[ALPHA] Issue link count sorting options.
+"""
+
+input MicrosoftTeamsSettingsInput {
+  """
+  The display name of the Azure AD tenant.
+  """
+  tenantName: String
+}
+
+"""
+Issue project milestone options.
+"""
+
+input NotionSettingsInput {
+  """
+  The ID of the Notion workspace being connected.
+  """
+  workspaceId: String!
+  """
+  The name of the Notion workspace being connected.
+  """
+  workspaceName: String!
+}
+
+"""
+Comment filtering options.
+"""
+
+input OpsgenieInput {
+  """
+  The date when the Opsgenie API failed with an unauthorized error.
+  """
+  apiFailedWithUnauthorizedErrorAt: DateTime
+}
+
+"""
+An organization. Organizations are root-level objects that contain user accounts and teams.
+"""
+
+input PagerDutyInput {
+  """
+  The date when the PagerDuty API failed with an unauthorized error.
+  """
+  apiFailedWithUnauthorizedErrorAt: DateTime
+}
+
+"""
+How to treat NULL values, whether they should appear first or last
+"""
+
+"""
+Information about the source repository.
+"""
+input RepositoryDataInput {
+  """
+  The name of the repository.
+  """
+  name: String!
+  """
+  The owner of the repository (e.g., organization or user name).
+  """
+  owner: String!
+  """
+  The VCS provider hosting the repository (e.g., 'github', 'gitlab').
+  """
+  provider: String!
+  """
+  The base URL of the repository on the hosting provider (e.g., 'https://github.com/linear/linear-app').
+  """
+  url: String!
+}
+
+type RepositorySuggestion {
+  """
+  Confidence score from 0.0 to 1.0.
+  """
+  confidence: Float!
+  """
+  Hostname of the Git service (e.g., 'github.com', 'github.company.com').
+  """
+  hostname: String
+  """
+  The full name of the repository in owner/name format (e.g., 'acme/backend').
+  """
+  repositoryFullName: String!
+}
+
+type RepositorySuggestionsPayload {
+  """
+  The suggested repositories.
+  """
+  suggestions: [RepositorySuggestion!]!
+}
+
+"""
+Customer revenue sorting options.
+"""
+
+input SalesforceSettingsInput {
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is cancelled.
+  """
+  automateTicketReopeningOnCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when a comment is posted on its linked Linear issue
+  """
+  automateTicketReopeningOnComment: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is completed.
+  """
+  automateTicketReopeningOnCompletion: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is cancelled.
+  """
+  automateTicketReopeningOnProjectCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is completed.
+  """
+  automateTicketReopeningOnProjectCompletion: Boolean
+  """
+  The Salesforce team to use when a template doesn't specify a team.
+  """
+  defaultTeam: String
+  """
+  [ALPHA] Whether customer and customer requests should not be automatically created when conversations are linked to a Linear issue.
+  """
+  disableCustomerRequestsAutoCreation: Boolean
+  """
+  Whether Linear Agent should be enabled for this integration.
+  """
+  enableAiIntake: Boolean
+  """
+  The Salesforce case status to use to reopen cases.
+  """
+  reopenCaseStatus: String
+  """
+  Whether to restrict visibility of the integration to issues that have been either created from Salesforce or linked to Salesforce.
+  """
+  restrictVisibility: Boolean
+  """
+  Whether an internal message should be added when someone comments on an issue.
+  """
+  sendNoteOnComment: Boolean
+  """
+  Whether an internal message should be added when a Linear issue changes status (for status types except completed or canceled).
+  """
+  sendNoteOnStatusChange: Boolean
+  """
+  The Salesforce subdomain.
+  """
+  subdomain: String
+  """
+  The Salesforce instance URL.
+  """
+  url: String
+}
+
+"""
+Filters for semantic search results.
+"""
+
+input SentrySettingsInput {
+  """
+  The ID of the Sentry organization being connected.
+  """
+  organizationId: ID!
+  """
+  The slug of the Sentry organization being connected.
+  """
+  organizationSlug: String!
+  """
+  Whether Sentry issues resolving completes Linear issues.
+  """
+  resolvingCompletesIssues: Boolean!
+  """
+  Whether Sentry issues unresolving reopens Linear issues.
+  """
+  unresolvingReopensIssues: Boolean!
+}
+
+"""
+SES domain identity used for sending emails from a custom domain.
+"""
+
+"""
+SES domain identity used for sending emails from a custom domain.
+"""
+type SesDomainIdentity implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Whether the domain is fully verified and can be used for sending emails.
+  """
+  canSendFromCustomDomain: Boolean!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the SES domain identity.
+  """
+  creator: User
+  """
+  The DNS records for the SES domain identity.
+  """
+  dnsRecords: [SesDomainIdentityDnsRecord!]!
+  """
+  The domain of the SES domain identity.
+  """
+  domain: String!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The organization of the SES domain identity.
+  """
+  organization: Organization!
+  """
+  The AWS region of the SES domain identity.
+  """
+  region: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+A DNS record for a SES domain identity.
+"""
+
+"""
+A DNS record for a SES domain identity.
+"""
+type SesDomainIdentityDnsRecord {
+  """
+  The content of the DNS record.
+  """
+  content: String!
+  """
+  Whether the DNS record is verified in the domain's DNS configuration.
+  """
+  isVerified: Boolean!
+  """
+  The name of the DNS record.
+  """
+  name: String!
+  """
+  The type of the DNS record.
+  """
+  type: String!
+}
+
+"""
+Customer size sorting options.
+"""
+
+input SlackAsksSettingsInput {
+  """
+  The user role type that is allowed to manage Asks settings.
+  """
+  canAdministrate: UserRoleType!
+  """
+  Controls who can see and set Customers when creating Asks in Slack.
+  """
+  customerVisibility: CustomerVisibilityMode
+  """
+  Whether Linear Agent should be enabled for this Slack Asks integration.
+  """
+  enableAgent: Boolean
+  """
+  Whether Linear Agent should be given Org-wide access within Slack workflows.
+  """
+  enableLinearAgentWorkflowAccess: Boolean
+  """
+  Enterprise id of the connected Slack enterprise
+  """
+  enterpriseId: String
+  """
+  Enterprise name of the connected Slack enterprise
+  """
+  enterpriseName: String
+  """
+  Whether to allow external users to perform actions on unfurls
+  """
+  externalUserActions: Boolean
+  """
+  Whether to show unfurl previews in Slack
+  """
+  shouldUnfurl: Boolean
+  """
+  Whether to show unfurls in the default style instead of Work Objects in Slack
+  """
+  shouldUseDefaultUnfurl: Boolean
+  """
+  The mapping of Slack channel ID => Slack channel name for connected channels.
+  """
+  slackChannelMapping: [SlackChannelNameMappingInput!]
+  """
+  Slack workspace id
+  """
+  teamId: String
+  """
+  Slack workspace name
+  """
+  teamName: String
+}
+
+"""
+Tuple for mapping Slack channel IDs to names.
+"""
+
+"""
+Tuple for mapping Slack channel IDs to names.
+"""
+type SlackAsksTeamSettings {
+  """
+  Whether the default Asks template is enabled in the given channel for this team.
+  """
+  hasDefaultAsk: Boolean!
+  """
+  The Linear team ID.
+  """
+  id: String!
+}
+
+input SlackAsksTeamSettingsInput {
+  """
+  Whether the default Asks template is enabled in the given channel for this team.
+  """
+  hasDefaultAsk: Boolean!
+  """
+  The Linear team ID.
+  """
+  id: String!
+}
+
+type SlackChannelConnectPayload {
+  """
+  Whether the bot needs to be manually added to the channel.
+  """
+  addBot: Boolean!
+  """
+  The integration that was created or updated.
+  """
+  integration: Integration
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether it's recommended to connect main Slack integration.
+  """
+  nudgeToConnectMainSlackIntegration: Boolean
+  """
+  Whether it's recommended to update main Slack integration.
+  """
+  nudgeToUpdateMainSlackIntegration: Boolean
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Object for mapping Slack channel IDs to names and other settings.
+"""
+
+"""
+Object for mapping Slack channel IDs to names and other settings.
+"""
+type SlackChannelNameMapping {
+  """
+  Whether or not to use AI to generate titles for Asks created in this channel.
+  """
+  aiTitles: Boolean
+  """
+  Whether or not @-mentioning the bot should automatically create an Ask with the message.
+  """
+  autoCreateOnBotMention: Boolean
+  """
+  Whether or not using the :ticket: emoji in this channel should automatically create Asks.
+  """
+  autoCreateOnEmoji: Boolean
+  """
+  Whether or not top-level messages in this channel should automatically create Asks.
+  """
+  autoCreateOnMessage: Boolean
+  """
+  The optional template ID to use for Asks auto-created in this channel. If not set, auto-created Asks won't use any template.
+  """
+  autoCreateTemplateId: String
+  """
+  Whether or not the Linear Asks bot has been added to this Slack channel.
+  """
+  botAdded: Boolean
+  """
+  The Slack channel ID.
+  """
+  id: String!
+  """
+  Whether or not the Slack channel is private.
+  """
+  isPrivate: Boolean
+  """
+  Whether or not the Slack channel is shared with an external org.
+  """
+  isShared: Boolean
+  """
+  The Slack channel name.
+  """
+  name: String!
+  """
+  Whether or not synced Slack threads should be updated with a message when their Ask is accepted from triage.
+  """
+  postAcceptedFromTriageUpdates: Boolean
+  """
+  Whether or not synced Slack threads should be updated with a message and emoji when their Ask is canceled.
+  """
+  postCancellationUpdates: Boolean
+  """
+  Whether or not synced Slack threads should be updated with a message and emoji when their Ask is completed.
+  """
+  postCompletionUpdates: Boolean
+  """
+  Which teams are connected to the channel and settings for those teams.
+  """
+  teams: [SlackAsksTeamSettings!]!
+}
+
+input SlackChannelNameMappingInput {
+  """
+  Whether or not to use AI to generate titles for Asks created in this channel.
+  """
+  aiTitles: Boolean
+  """
+  Whether or not @-mentioning the bot should automatically create an Ask with the message.
+  """
+  autoCreateOnBotMention: Boolean
+  """
+  Whether or not using the :ticket: emoji in this channel should automatically create Asks.
+  """
+  autoCreateOnEmoji: Boolean
+  """
+  Whether or not top-level messages in this channel should automatically create Asks.
+  """
+  autoCreateOnMessage: Boolean
+  """
+  The optional template ID to use for Asks auto-created in this channel. If not set, auto-created Asks won't use any template.
+  """
+  autoCreateTemplateId: String
+  """
+  Whether or not the Linear Asks bot has been added to this Slack channel.
+  """
+  botAdded: Boolean
+  """
+  The Slack channel ID.
+  """
+  id: String!
+  """
+  Whether or not the Slack channel is private.
+  """
+  isPrivate: Boolean
+  """
+  Whether or not the Slack channel is shared with an external org.
+  """
+  isShared: Boolean
+  """
+  The Slack channel name.
+  """
+  name: String!
+  """
+  Whether or not synced Slack threads should be updated with a message when their Ask is accepted from triage.
+  """
+  postAcceptedFromTriageUpdates: Boolean
+  """
+  Whether or not synced Slack threads should be updated with a message and emoji when their Ask is canceled.
+  """
+  postCancellationUpdates: Boolean
+  """
+  Whether or not synced Slack threads should be updated with a message and emoji when their Ask is completed.
+  """
+  postCompletionUpdates: Boolean
+  """
+  Which teams are connected to the channel and settings for those teams.
+  """
+  teams: [SlackAsksTeamSettingsInput!]!
+}
+
+enum SlackChannelType {
+  DirectMessage
+  MultiPersonDirectMessage
+  Private
+  PrivateGroup
+  Public
+}
+
+input SlackPostSettingsInput {
+  channel: String!
+  channelId: String!
+  channelType: SlackChannelType
+  configurationUrl: String!
+  """
+  Slack workspace id
+  """
+  teamId: String
+}
+
+input SlackSettingsInput {
+  """
+  Whether Linear Agent should be enabled for this Slack integration.
+  """
+  enableAgent: Boolean
+  """
+  Whether Linear Agent should be given Org-wide access within Slack workflows.
+  """
+  enableLinearAgentWorkflowAccess: Boolean
+  """
+  Enterprise id of the connected Slack enterprise
+  """
+  enterpriseId: String
+  """
+  Enterprise name of the connected Slack enterprise
+  """
+  enterpriseName: String
+  """
+  Whether to allow external users to perform actions on unfurls
+  """
+  externalUserActions: Boolean
+  """
+  Whether Linear should automatically respond with issue unfurls when an issue identifier is mentioned in a Slack message.
+  """
+  linkOnIssueIdMention: Boolean!
+  """
+  Whether to show unfurl previews in Slack
+  """
+  shouldUnfurl: Boolean
+  """
+  Whether to show unfurls in the default style instead of Work Objects in Slack
+  """
+  shouldUseDefaultUnfurl: Boolean
+  """
+  Slack workspace id
+  """
+  teamId: String
+  """
+  Slack workspace name
+  """
+  teamName: String
+}
+
+"""
+Comparator for issue source type.
+"""
+
+input ZendeskSettingsInput {
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is cancelled.
+  """
+  automateTicketReopeningOnCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when a comment is posted on its linked Linear issue
+  """
+  automateTicketReopeningOnComment: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear issue is completed.
+  """
+  automateTicketReopeningOnCompletion: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is cancelled.
+  """
+  automateTicketReopeningOnProjectCancellation: Boolean
+  """
+  Whether a ticket should be automatically reopened when its linked Linear project is completed.
+  """
+  automateTicketReopeningOnProjectCompletion: Boolean
+  """
+  The ID of the Linear bot user.
+  """
+  botUserId: String
+  """
+  [INTERNAL] Temporary flag indicating if the integration has the necessary scopes for Customers
+  """
+  canReadCustomers: Boolean
+  """
+  [ALPHA] Whether customer and customer requests should not be automatically created when conversations are linked to a Linear issue.
+  """
+  disableCustomerRequestsAutoCreation: Boolean
+  """
+  Whether Linear Agent should be enabled for this integration.
+  """
+  enableAiIntake: Boolean
+  """
+  The host mappings from Zendesk brands.
+  """
+  hostMappings: [String!]
+  """
+  Whether an internal message should be added when someone comments on an issue.
+  """
+  sendNoteOnComment: Boolean
+  """
+  Whether an internal message should be added when a Linear issue changes status (for status types except completed or canceled).
+  """
+  sendNoteOnStatusChange: Boolean
+  """
+  The subdomain of the Zendesk organization being connected.
+  """
+  subdomain: String!
+  """
+  [INTERNAL] Flag indicating if the integration supports OAuth refresh tokens
+  """
+  supportsOAuthRefresh: Boolean
+  """
+  The URL of the connected Zendesk organization.
+  """
+  url: String!
+}

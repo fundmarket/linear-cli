@@ -1,0 +1,159 @@
+# Custom scalar types (DateTime, JSON, UUID, etc.)
+#
+# Types in this file:
+#   scalar DateTime
+#   scalar DateTimeOrDuration
+#   scalar Duration
+#   scalar IssueAssignedToYouNotificationType
+#   scalar IssueCommentMentionNotificationType
+#   scalar IssueCommentReactionNotificationType
+#   scalar IssueEmojiReactionNotificationType
+#   scalar IssueMentionNotificationType
+#   scalar IssueNewCommentNotificationType
+#   scalar IssueStatusChangedNotificationType
+#   scalar IssueUnassignedFromYouNotificationType
+#   scalar JSON
+#   scalar JSONObject
+#   scalar TimelessDate
+#   scalar TimelessDateOrDuration
+#   scalar UUID
+
+"""
+Represents a date and time in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+scalar DateTime
+
+"""
+Represents a date and time in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+
+"""
+Represents a date and time in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+scalar DateTimeOrDuration
+
+"""
+The day of the week.
+"""
+
+"""
+Represents a duration in ISO 8601 format. Accepts ISO 8601 duration strings or integers in milliseconds.
+"""
+scalar Duration
+
+"""
+An email address that can be used for submitting issues.
+"""
+
+"""
+An issue assignment notification type.
+"""
+scalar IssueAssignedToYouNotificationType
+
+"""
+Payload for an issue assigned to you notification.
+"""
+
+"""
+An issue comment mention notification type.
+"""
+scalar IssueCommentMentionNotificationType
+
+"""
+Payload for an issue comment mention notification.
+"""
+
+"""
+An issue comment reaction notification type.
+"""
+scalar IssueCommentReactionNotificationType
+
+"""
+Payload for an issue comment reaction notification.
+"""
+
+"""
+An issue emoji reaction notification type.
+"""
+scalar IssueEmojiReactionNotificationType
+
+"""
+Payload for an issue emoji reaction notification.
+"""
+
+"""
+An issue mention notification type.
+"""
+scalar IssueMentionNotificationType
+
+"""
+Payload for an issue mention notification.
+"""
+
+"""
+An issue new comment notification type.
+"""
+scalar IssueNewCommentNotificationType
+
+"""
+Payload for an issue new comment notification.
+"""
+
+"""
+An issue status changed notification type.
+"""
+scalar IssueStatusChangedNotificationType
+
+"""
+Payload for a terminal issue status change notification.
+"""
+
+"""
+An issue unassignment notification type.
+"""
+scalar IssueUnassignedFromYouNotificationType
+
+"""
+Payload for an issue unassignment notification.
+"""
+
+"""
+The `JSON` scalar type represents arbitrary values as *stringified* JSON
+"""
+scalar JSON
+
+"""
+The `JSONObject` scalar type represents arbitrary values as *embedded* JSON
+"""
+
+"""
+The `JSONObject` scalar type represents arbitrary values as *embedded* JSON
+"""
+scalar JSONObject
+
+"""
+Represents a date in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
+"""
+scalar TimelessDate
+
+"""
+Represents a date in ISO 8601 format or a duration. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings (e.g '-P2W1D'), which are not converted to dates.
+"""
+
+"""
+Represents a date in ISO 8601 format or a duration. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings (e.g '-P2W1D'), which are not converted to dates.
+"""
+scalar TimelessDateOrDuration
+
+"""
+Issue title sorting options.
+"""
+
+"""
+A universally unique identifier as specified by RFC 4122.
+"""
+scalar UUID
+
+"""
+Issue update date sorting options.
+"""

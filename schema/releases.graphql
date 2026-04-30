@@ -1,0 +1,1312 @@
+# Release and ReleasePipeline types
+#
+# Types in this file:
+#   type Release
+#   type ReleaseArchivePayload
+#   enum ReleaseChannel
+#   input ReleaseCompleteInput
+#   input ReleaseCompleteInputBase
+#   type ReleaseConnection
+#   input ReleaseCreateInput
+#   input ReleaseDebugSinkInput
+#   type ReleaseEdge
+#   type ReleaseHistory
+#   type ReleaseHistoryConnection
+#   type ReleaseHistoryEdge
+#   type ReleasePayload
+#   type ReleasePipeline
+#   type ReleasePipelineArchivePayload
+#   type ReleasePipelineChildWebhookPayload
+#   type ReleasePipelineConnection
+#   input ReleasePipelineCreateInput
+#   type ReleasePipelineEdge
+#   type ReleasePipelinePayload
+#   input ReleasePipelineSortInput
+#   enum ReleasePipelineType
+#   input ReleasePipelineUpdateInput
+#   input ReleaseSortInput
+#   type ReleaseStage
+#   type ReleaseStageArchivePayload
+#   type ReleaseStageChildWebhookPayload
+#   type ReleaseStageConnection
+#   input ReleaseStageCreateInput
+#   type ReleaseStageEdge
+#   type ReleaseStagePayload
+#   enum ReleaseStageType
+#   input ReleaseStageUpdateInput
+#   input ReleaseSyncInput
+#   input ReleaseSyncInputBase
+#   input ReleaseUpdateByPipelineInput
+#   input ReleaseUpdateByPipelineInputBase
+#   input ReleaseUpdateInput
+#   type ReleaseWebhookPayload
+
+"""
+[Internal] A release.
+"""
+type Release implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the release was canceled.
+  """
+  canceledAt: DateTime
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String
+  """
+  The time at which the release was completed.
+  """
+  completedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the release.
+  """
+  creator: User
+  """
+  [Internal] The current progress of the release.
+  """
+  currentProgress: JSONObject!
+  """
+  The release's description.
+  """
+  description: String
+  """
+  [Internal] Documents associated with the release.
+  """
+  documents(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned documents.
+    """
+    filter: DocumentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): DocumentConnection!
+  """
+  [Internal] History entries associated with the release.
+  """
+  history(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ReleaseHistoryConnection!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [ALPHA] Number of issues associated with the release.
+  """
+  issueCount(
+    """
+    Include archived issues in the count.
+    """
+    includeArchived: Boolean = false
+  ): Int!
+  """
+  [ALPHA] Issues associated with the release.
+  """
+  issues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  [Internal] Links associated with the release.
+  """
+  links(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): EntityExternalLinkConnection!
+  """
+  The name of the release.
+  """
+  name: String!
+  """
+  The pipeline this release belongs to.
+  """
+  pipeline: ReleasePipeline!
+  """
+  [Internal] The progress history of the release.
+  """
+  progressHistory: JSONObject!
+  """
+  The release's unique URL slug.
+  """
+  slugId: String!
+  """
+  The current stage of the release.
+  """
+  stage: ReleaseStage!
+  """
+  The estimated start date of the release.
+  """
+  startDate: TimelessDate
+  """
+  The time at which the release was started.
+  """
+  startedAt: DateTime
+  """
+  The estimated completion date of the release.
+  """
+  targetDate: TimelessDate
+  """
+  A flag that indicates whether the release is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Release URL.
+  """
+  url: String!
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type ReleaseArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Release
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Features release channel.
+"""
+
+"""
+Features release channel.
+"""
+enum ReleaseChannel {
+  beta
+  development
+  internal
+  preRelease
+  privateBeta
+  public
+}
+
+"""
+[ALPHA] Release collection filtering options.
+"""
+
+input ReleaseCompleteInput {
+  """
+  The commit SHA associated with this completion. If a completed release with this SHA already exists, it will be returned instead of completing a new release.
+  """
+  commitSha: String
+  """
+  The identifier of the pipeline to mark a release as completed.
+  """
+  pipelineId: String!
+  """
+  The version of the release to complete. If not provided, the latest started release will be completed.
+  """
+  version: String
+}
+
+input ReleaseCompleteInputBase {
+  """
+  The commit SHA associated with this completion. If a completed release with this SHA already exists, it will be returned instead of completing a new release.
+  """
+  commitSha: String
+  """
+  The version of the release to complete. If not provided, the latest started release will be completed.
+  """
+  version: String
+}
+
+type ReleaseConnection {
+  edges: [ReleaseEdge!]!
+  nodes: [Release!]!
+  pageInfo: PageInfo!
+}
+
+"""
+The input for creating a release.
+"""
+
+"""
+The input for creating a release.
+"""
+input ReleaseCreateInput {
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String
+  """
+  The description of the release.
+  """
+  description: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the release.
+  """
+  name: String!
+  """
+  The identifier of the pipeline this release belongs to.
+  """
+  pipelineId: String!
+  """
+  The current stage of the release. Defaults to the first 'completed' stage for continuous pipelines, or the first 'started' stage for scheduled pipelines.
+  """
+  stageId: String
+  """
+  The estimated start date of the release.
+  """
+  startDate: TimelessDate
+  """
+  The estimated completion date of the release.
+  """
+  targetDate: TimelessDate
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+Debug sink for release creation diagnostics.
+"""
+
+"""
+Debug sink for release creation diagnostics.
+"""
+input ReleaseDebugSinkInput {
+  """
+  List of paths applied during commit scanning.
+  """
+  includePaths: [String!]
+  """
+  List of commit SHAs that were inspected.
+  """
+  inspectedShas: [String!]!
+  """
+  Map of issue identifiers to their source information.
+  """
+  issues: JSONObject!
+  """
+  Pull request debug information.
+  """
+  pullRequests: [JSONObject!]!
+  """
+  Map of reverted issue identifiers to their source information.
+  """
+  revertedIssues: JSONObject
+}
+
+type ReleaseEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Release!
+}
+
+"""
+[ALPHA] Release filtering options.
+"""
+
+"""
+[Internal] A release history containing relevant change events.
+"""
+type ReleaseHistory implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The events that happened while recording that history.
+  """
+  entries: JSONObject!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The release that the history is associated with.
+  """
+  release: Release!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type ReleaseHistoryConnection {
+  edges: [ReleaseHistoryEdge!]!
+  nodes: [ReleaseHistory!]!
+  pageInfo: PageInfo!
+}
+
+type ReleaseHistoryEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: ReleaseHistory!
+}
+
+type ReleasePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The release that was created or updated.
+  """
+  release: Release!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+[Internal] A release pipeline.
+"""
+
+"""
+[Internal] A release pipeline.
+"""
+type ReleasePipeline implements Node {
+  """
+  [ALPHA] The number of non-archived releases in this pipeline.
+  """
+  approximateReleaseCount: Int!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Glob patterns to include commits affecting matching file paths.
+  """
+  includePathPatterns: [String!]!
+  """
+  [ALPHA] Whether this pipeline targets a production environment. Default to true.
+  """
+  isProduction: Boolean!
+  """
+  The name of the pipeline.
+  """
+  name: String!
+  """
+  [ALPHA] Releases associated with this pipeline.
+  """
+  releases(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [ALPHA] Sort returned releases.
+    """
+    sort: [ReleaseSortInput!]
+  ): ReleaseConnection!
+  """
+  The pipeline's unique slug identifier.
+  """
+  slugId: String!
+  """
+  [ALPHA] Stages associated with this pipeline.
+  """
+  stages(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ReleaseStageConnection!
+  """
+  [ALPHA] Teams associated with this pipeline.
+  """
+  teams(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): TeamConnection!
+  """
+  The type of the pipeline.
+  """
+  type: ReleasePipelineType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] Release pipeline URL.
+  """
+  url: String!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type ReleasePipelineArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: ReleasePipeline
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a release pipeline.
+"""
+
+"""
+Certain properties of a release pipeline.
+"""
+type ReleasePipelineChildWebhookPayload {
+  """
+  The ID of the release pipeline.
+  """
+  id: String!
+  """
+  The name of the release pipeline.
+  """
+  name: String!
+  """
+  The pipeline's unique slug identifier.
+  """
+  slugId: String!
+  """
+  The type of the release pipeline.
+  """
+  type: String!
+  """
+  The URL of the release pipeline.
+  """
+  url: String!
+}
+
+type ReleasePipelineConnection {
+  edges: [ReleasePipelineEdge!]!
+  nodes: [ReleasePipeline!]!
+  pageInfo: PageInfo!
+}
+
+input ReleasePipelineCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Glob patterns to include commits affecting matching file paths.
+  """
+  includePathPatterns: [String!]
+  """
+  Whether this pipeline targets a production environment. Default to true.
+  """
+  isProduction: Boolean
+  """
+  The name of the pipeline.
+  """
+  name: String!
+  """
+  The pipeline's unique slug identifier. If not provided, it will be auto-generated.
+  """
+  slugId: String
+  """
+  The identifiers of the teams this pipeline is associated with.
+  """
+  teamIds: [String!]
+  """
+  The type of the pipeline.
+  """
+  type: ReleasePipelineType
+}
+
+type ReleasePipelineEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: ReleasePipeline!
+}
+
+"""
+[ALPHA] Release pipeline filtering options.
+"""
+
+type ReleasePipelinePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The release pipeline that was created or updated.
+  """
+  releasePipeline: ReleasePipeline!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Release pipeline sorting options.
+"""
+
+"""
+Release pipeline sorting options.
+"""
+input ReleasePipelineSortInput {
+  """
+  Sort by release pipeline name.
+  """
+  name: ReleasePipelineNameSort
+}
+
+"""
+A type of release pipeline.
+"""
+
+"""
+A type of release pipeline.
+"""
+enum ReleasePipelineType {
+  continuous
+  scheduled
+}
+
+input ReleasePipelineUpdateInput {
+  """
+  Glob patterns to include commits affecting matching file paths.
+  """
+  includePathPatterns: [String!]
+  """
+  Whether this pipeline targets a production environment. Default to true.
+  """
+  isProduction: Boolean
+  """
+  The name of the pipeline.
+  """
+  name: String
+  """
+  The pipeline's unique slug identifier.
+  """
+  slugId: String
+  """
+  The identifiers of the teams this pipeline is associated with.
+  """
+  teamIds: [String!]
+  """
+  The type of the pipeline.
+  """
+  type: ReleasePipelineType
+}
+
+"""
+[Internal] Issue release sorting options.
+"""
+
+"""
+Release sorting options.
+"""
+input ReleaseSortInput {
+  """
+  Sort by release stage
+  """
+  stage: ReleaseStageSort
+}
+
+"""
+[Internal] A release stage.
+"""
+
+"""
+[Internal] A release stage.
+"""
+type ReleaseStage implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The UI color of the stage as a HEX string.
+  """
+  color: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  Whether this stage is frozen. Only applicable to started type stages.
+  """
+  frozen: Boolean!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The name of the stage.
+  """
+  name: String!
+  """
+  The pipeline this stage belongs to.
+  """
+  pipeline: ReleasePipeline!
+  """
+  The position of the stage.
+  """
+  position: Float!
+  """
+  [ALPHA] Releases associated with this stage.
+  """
+  releases(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ReleaseConnection!
+  """
+  The type of the stage.
+  """
+  type: ReleaseStageType!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type ReleaseStageArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: ReleaseStage
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of a release stage.
+"""
+
+"""
+Certain properties of a release stage.
+"""
+type ReleaseStageChildWebhookPayload {
+  """
+  The UI color of the stage as a HEX string.
+  """
+  color: String!
+  """
+  The ID of the release stage.
+  """
+  id: String!
+  """
+  The name of the stage.
+  """
+  name: String!
+  """
+  The position of the stage.
+  """
+  position: Float!
+  """
+  The type of the stage.
+  """
+  type: String!
+}
+
+type ReleaseStageConnection {
+  edges: [ReleaseStageEdge!]!
+  nodes: [ReleaseStage!]!
+  pageInfo: PageInfo!
+}
+
+input ReleaseStageCreateInput {
+  """
+  The UI color of the stage as a HEX string.
+  """
+  color: String!
+  """
+  Whether this stage is frozen. Only applicable to started stages.
+  """
+  frozen: Boolean
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the stage.
+  """
+  name: String!
+  """
+  The identifier of the pipeline this stage belongs to.
+  """
+  pipelineId: String!
+  """
+  The position of the stage.
+  """
+  position: Float!
+  """
+  The type of the stage.
+  """
+  type: ReleaseStageType!
+}
+
+type ReleaseStageEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: ReleaseStage!
+}
+
+"""
+[ALPHA] Release stage filtering options.
+"""
+
+type ReleaseStagePayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The release stage that was created or updated.
+  """
+  releaseStage: ReleaseStage!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Release stage sorting options.
+"""
+
+"""
+A type of release stage.
+"""
+enum ReleaseStageType {
+  canceled
+  completed
+  planned
+  started
+}
+
+"""
+[ALPHA] Comparator for release stage type.
+"""
+
+input ReleaseStageUpdateInput {
+  """
+  The UI color of the stage as a HEX string.
+  """
+  color: String
+  """
+  Whether this stage is frozen. Only applicable to started stages.
+  """
+  frozen: Boolean
+  """
+  The name of the stage.
+  """
+  name: String
+  """
+  The position of the stage.
+  """
+  position: Float
+}
+
+"""
+The release data to sync.
+"""
+
+"""
+The release data to sync.
+"""
+input ReleaseSyncInput {
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String!
+  """
+  Debug information for release creation diagnostics.
+  """
+  debugSink: ReleaseDebugSinkInput
+  """
+  Issue references (e.g. ENG-123) to associate with this release.
+  """
+  issueReferences: [IssueReferenceInput!]
+  """
+  The name of the release.
+  """
+  name: String
+  """
+  The identifier of the pipeline this release belongs to.
+  """
+  pipelineId: String!
+  """
+  Pull request references to look up. Issues linked to found PRs will be associated with this release.
+  """
+  pullRequestReferences: [PullRequestReferenceInput!]
+  """
+  Information about the source repository.
+  """
+  repository: RepositoryDataInput
+  """
+  Issue references that were reverted and should be removed from the release.
+  """
+  revertedIssueReferences: [IssueReferenceInput!]
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+Base release sync data without pipeline specification.
+"""
+
+"""
+Base release sync data without pipeline specification.
+"""
+input ReleaseSyncInputBase {
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String!
+  """
+  Debug information for release creation diagnostics.
+  """
+  debugSink: ReleaseDebugSinkInput
+  """
+  Issue references (e.g. ENG-123) to associate with this release.
+  """
+  issueReferences: [IssueReferenceInput!]
+  """
+  The name of the release.
+  """
+  name: String
+  """
+  Pull request references to look up. Issues linked to found PRs will be associated with this release.
+  """
+  pullRequestReferences: [PullRequestReferenceInput!]
+  """
+  Information about the source repository.
+  """
+  repository: RepositoryDataInput
+  """
+  Issue references that were reverted and should be removed from the release.
+  """
+  revertedIssueReferences: [IssueReferenceInput!]
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+Input for updating a release by pipeline.
+"""
+
+"""
+Input for updating a release by pipeline.
+"""
+input ReleaseUpdateByPipelineInput {
+  """
+  The identifier of the pipeline.
+  """
+  pipelineId: String!
+  """
+  The stage name to set. First tries exact match, then falls back to case-insensitive matching with dashes/underscores treated as spaces.
+  """
+  stage: String
+  """
+  The version of the release to update. If not provided, the latest started or latest planned release will be updated.
+  """
+  version: String
+}
+
+input ReleaseUpdateByPipelineInputBase {
+  """
+  The stage name to set. First tries exact match, then falls back to case-insensitive matching with dashes/underscores treated as spaces.
+  """
+  stage: String
+  """
+  The version of the release to update. If not provided, the latest started or latest planned release will be updated.
+  """
+  version: String
+}
+
+input ReleaseUpdateInput {
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String
+  """
+  The description of the release.
+  """
+  description: String
+  """
+  The name of the release.
+  """
+  name: String
+  """
+  The identifier of the pipeline this release belongs to.
+  """
+  pipelineId: String
+  """
+  The current stage of the release.
+  """
+  stageId: String
+  """
+  The estimated start date of the release.
+  """
+  startDate: TimelessDate
+  """
+  The estimated completion date of the release.
+  """
+  targetDate: TimelessDate
+  """
+  Whether the release has been trashed.
+  """
+  trashed: Boolean
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+Payload for a release webhook.
+"""
+
+"""
+Payload for a release webhook.
+"""
+type ReleaseWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The time at which the release was canceled.
+  """
+  canceledAt: String
+  """
+  The commit SHA associated with this release.
+  """
+  commitSha: String
+  """
+  The time at which the release was completed.
+  """
+  completedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The ID of the user who created the release.
+  """
+  creatorId: String
+  """
+  The release's description.
+  """
+  description: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The issues associated with the release.
+  """
+  issues: [IssueChildWebhookPayload!]
+  """
+  The name of the release.
+  """
+  name: String!
+  """
+  The pipeline this release belongs to.
+  """
+  pipeline: ReleasePipelineChildWebhookPayload
+  """
+  The ID of the pipeline this release belongs to.
+  """
+  pipelineId: String!
+  """
+  The release's unique URL slug.
+  """
+  slugId: String!
+  """
+  The current stage of the release.
+  """
+  stage: ReleaseStageChildWebhookPayload
+  """
+  The ID of the current stage of the release.
+  """
+  stageId: String!
+  """
+  The estimated start date of the release.
+  """
+  startDate: String
+  """
+  The time at which the release was started.
+  """
+  startedAt: String
+  """
+  The estimated completion date of the release.
+  """
+  targetDate: String
+  """
+  Whether the release is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the release.
+  """
+  url: String!
+  """
+  The version of the release.
+  """
+  version: String
+}
+
+"""
+Information about the source repository.
+"""

@@ -1,0 +1,332 @@
+# IssueLabel entity and related types
+#
+# Types in this file:
+#   type IssueLabel
+#   type IssueLabelChildWebhookPayload
+#   type IssueLabelConnection
+#   input IssueLabelCreateInput
+#   type IssueLabelEdge
+#   type IssueLabelPayload
+#   input IssueLabelUpdateInput
+#   type IssueLabelWebhookPayload
+
+"""
+Labels that can be associated with issues.
+"""
+type IssueLabel implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  Children of the label.
+  """
+  children(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issue labels.
+    """
+    filter: IssueLabelFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueLabelConnection!
+  """
+  The label's color as a HEX string.
+  """
+  color: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the label.
+  """
+  creator: User
+  """
+  The label's description.
+  """
+  description: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The original label inherited from.
+  """
+  inheritedFrom: IssueLabel
+  """
+  Whether the label is a group.
+  """
+  isGroup: Boolean!
+  """
+  Issues associated with the label.
+  """
+  issues(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned issues.
+    """
+    filter: IssueFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): IssueConnection!
+  """
+  The date when the label was last applied to an issue or project.
+  """
+  lastAppliedAt: DateTime
+  """
+  The label's name.
+  """
+  name: String!
+  organization: Organization! @deprecated(reason: "Workspace labels are identified by their team being null.")
+  """
+  The parent label.
+  """
+  parent: IssueLabel
+  """
+  [Internal] When the label was retired.
+  """
+  retiredAt: DateTime
+  """
+  The user who retired the label.
+  """
+  retiredBy: User
+  """
+  The team that the label is associated with. If null, the label is associated with the global workspace.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+Certain properties of an issue label.
+"""
+
+"""
+Certain properties of an issue label.
+"""
+type IssueLabelChildWebhookPayload {
+  """
+  The color of the issue label.
+  """
+  color: String!
+  """
+  The ID of the issue label.
+  """
+  id: String!
+  """
+  The name of the issue label.
+  """
+  name: String!
+  """
+  The parent ID of the issue label.
+  """
+  parentId: String
+}
+
+"""
+Issue label filtering options.
+"""
+
+type IssueLabelConnection {
+  edges: [IssueLabelEdge!]!
+  nodes: [IssueLabel!]!
+  pageInfo: PageInfo!
+}
+
+input IssueLabelCreateInput {
+  """
+  The color of the label.
+  """
+  color: String
+  """
+  The description of the label.
+  """
+  description: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  Whether the label is a group.
+  """
+  isGroup: Boolean
+  """
+  The name of the label.
+  """
+  name: String!
+  """
+  The identifier of the parent label.
+  """
+  parentId: String
+  """
+  When the label was retired.
+  """
+  retiredAt: DateTime
+  """
+  The team associated with the label. If not given, the label will be associated with the entire workspace.
+  """
+  teamId: String
+}
+
+type IssueLabelEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: IssueLabel!
+}
+
+"""
+Issue label filtering options.
+"""
+
+type IssueLabelPayload {
+  """
+  The label that was created or updated.
+  """
+  issueLabel: IssueLabel!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input IssueLabelUpdateInput {
+  """
+  The color of the label.
+  """
+  color: String
+  """
+  The description of the label.
+  """
+  description: String
+  """
+  Whether the label is a group.
+  """
+  isGroup: Boolean
+  """
+  The name of the label.
+  """
+  name: String
+  """
+  The identifier of the parent label.
+  """
+  parentId: String
+  """
+  When the label was retired.
+  """
+  retiredAt: DateTime
+}
+
+"""
+Payload for an issue label webhook.
+"""
+
+"""
+Payload for an issue label webhook.
+"""
+type IssueLabelWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The color of the issue label.
+  """
+  color: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The creator ID of the issue label.
+  """
+  creatorId: String
+  """
+  The label's description.
+  """
+  description: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The original label inherited from.
+  """
+  inheritedFromId: String
+  """
+  Whether the label is a group.
+  """
+  isGroup: Boolean!
+  """
+  The name of the issue label.
+  """
+  name: String!
+  """
+  The parent ID of the issue label.
+  """
+  parentId: String
+  """
+  The team ID of the issue label.
+  """
+  teamId: String
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+}
+
+"""
+An issue mention notification type.
+"""

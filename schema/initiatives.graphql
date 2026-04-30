@@ -1,0 +1,2013 @@
+# Initiative, Roadmap, and related types
+#
+# Types in this file:
+#   type Initiative
+#   type InitiativeArchivePayload
+#   type InitiativeChildWebhookPayload
+#   type InitiativeConnection
+#   input InitiativeCreateInput
+#   type InitiativeEdge
+#   type InitiativeHistory
+#   type InitiativeHistoryConnection
+#   type InitiativeHistoryEdge
+#   type InitiativeNotification
+#   type InitiativeNotificationSubscription
+#   type InitiativePayload
+#   type InitiativeRelation
+#   type InitiativeRelationConnection
+#   input InitiativeRelationCreateInput
+#   type InitiativeRelationEdge
+#   type InitiativeRelationPayload
+#   input InitiativeRelationUpdateInput
+#   input InitiativeSortInput
+#   enum InitiativeStatus
+#   enum InitiativeTab
+#   type InitiativeToProject
+#   type InitiativeToProjectConnection
+#   input InitiativeToProjectCreateInput
+#   type InitiativeToProjectEdge
+#   type InitiativeToProjectPayload
+#   input InitiativeToProjectUpdateInput
+#   type InitiativeUpdate
+#   type InitiativeUpdateArchivePayload
+#   type InitiativeUpdateChildWebhookPayload
+#   type InitiativeUpdateConnection
+#   input InitiativeUpdateCreateInput
+#   type InitiativeUpdateEdge
+#   enum InitiativeUpdateHealthType
+#   input InitiativeUpdateInput
+#   type InitiativeUpdatePayload
+#   type InitiativeUpdateReminderPayload
+#   input InitiativeUpdateUpdateInput
+#   type InitiativeUpdateWebhookPayload
+#   type InitiativeWebhookPayload
+#   type Roadmap
+#   type RoadmapArchivePayload
+#   type RoadmapConnection
+#   input RoadmapCreateInput
+#   type RoadmapEdge
+#   type RoadmapPayload
+#   type RoadmapToProject
+#   type RoadmapToProjectConnection
+#   input RoadmapToProjectCreateInput
+#   type RoadmapToProjectEdge
+#   type RoadmapToProjectPayload
+#   input RoadmapToProjectUpdateInput
+#   input RoadmapUpdateInput
+
+"""
+An initiative to group projects.
+"""
+type Initiative implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The initiative's color.
+  """
+  color: String
+  """
+  The time at which the initiative was moved into completed status.
+  """
+  completedAt: DateTime
+  """
+  The initiative's content in markdown format.
+  """
+  content: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the initiative.
+  """
+  creator: User
+  """
+  The description of the initiative.
+  """
+  description: String
+  """
+  The content of the initiative description.
+  """
+  documentContent: DocumentContent
+  """
+  Documents associated with the initiative.
+  """
+  documents(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned documents.
+    """
+    filter: DocumentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): DocumentConnection!
+  """
+  [Internal] Facets associated with the initiative.
+  """
+  facets: [Facet!]!
+  """
+  The resolution of the reminder frequency.
+  """
+  frequencyResolution: FrequencyResolutionType!
+  """
+  The health of the initiative.
+  """
+  health: InitiativeUpdateHealthType
+  """
+  The time at which the initiative health was updated.
+  """
+  healthUpdatedAt: DateTime
+  """
+  History entries associated with the initiative.
+  """
+  history(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): InitiativeHistoryConnection!
+  """
+  The icon of the initiative.
+  """
+  icon: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  Initiative updates associated with the initiative.
+  """
+  initiativeUpdates(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): InitiativeUpdateConnection!
+  """
+  Settings for all integrations associated with that initiative.
+  """
+  integrationsSettings: IntegrationsSettings
+  """
+  The last initiative update posted for this initiative.
+  """
+  lastUpdate: InitiativeUpdate
+  """
+  Links associated with the initiative.
+  """
+  links(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): EntityExternalLinkConnection!
+  """
+  The name of the initiative.
+  """
+  name: String!
+  """
+  The organization of the initiative.
+  """
+  organization: Organization!
+  """
+  The user who owns the initiative.
+  """
+  owner: User
+  """
+  Parent initiative associated with the initiative.
+  """
+  parentInitiative: Initiative
+  """
+  [Internal] Parent initiatives associated with the initiative.
+  """
+  parentInitiatives(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned parent initiatives.
+    """
+    filter: InitiativeFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned initiatives.
+    """
+    sort: [InitiativeSortInput!]
+  ): InitiativeConnection!
+  """
+  Projects associated with the initiative.
+  """
+  projects(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned projects.
+    """
+    filter: ProjectFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    Whether to include projects from sub-initiatives. Defaults to true.
+    """
+    includeSubInitiatives: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned projects.
+    """
+    sort: [ProjectSortInput!]
+  ): ProjectConnection!
+  """
+  The initiative's unique URL slug.
+  """
+  slugId: String!
+  """
+  The sort order of the initiative within the organization.
+  """
+  sortOrder: Float!
+  """
+  The time at which the initiative was moved into active status.
+  """
+  startedAt: DateTime
+  """
+  The status of the initiative. One of Planned, Active, Completed
+  """
+  status: InitiativeStatus!
+  """
+  Sub-initiatives associated with the initiative.
+  """
+  subInitiatives(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned sub-initiatives.
+    """
+    filter: InitiativeFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+    """
+    [INTERNAL] Sort returned initiatives.
+    """
+    sort: [InitiativeSortInput!]
+  ): InitiativeConnection!
+  """
+  The estimated completion date of the initiative.
+  """
+  targetDate: TimelessDate
+  """
+  The resolution of the initiative's estimated completion date.
+  """
+  targetDateResolution: DateResolutionType
+  """
+  A flag that indicates whether the initiative is in the trash bin.
+  """
+  trashed: Boolean
+  """
+  The frequency at which to prompt for updates. When not set, reminders are inherited from workspace.
+  """
+  updateReminderFrequency: Float
+  """
+  The n-weekly frequency at which to prompt for updates. When not set, reminders are inherited from workspace.
+  """
+  updateReminderFrequencyInWeeks: Float
+  """
+  The day at which to prompt for updates.
+  """
+  updateRemindersDay: Day
+  """
+  The hour at which to prompt for updates.
+  """
+  updateRemindersHour: Float
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  Initiative URL.
+  """
+  url: String!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type InitiativeArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Initiative
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of an initiative.
+"""
+
+"""
+Certain properties of an initiative.
+"""
+type InitiativeChildWebhookPayload {
+  """
+  The ID of the initiative.
+  """
+  id: String!
+  """
+  The name of the initiative.
+  """
+  name: String!
+  """
+  The URL of the initiative.
+  """
+  url: String!
+}
+
+"""
+Initiative collection filtering options.
+"""
+
+type InitiativeConnection {
+  edges: [InitiativeEdge!]!
+  nodes: [Initiative!]!
+  pageInfo: PageInfo!
+}
+
+"""
+The properties of the initiative to create.
+"""
+
+"""
+The properties of the initiative to create.
+"""
+input InitiativeCreateInput {
+  """
+  The initiative's color.
+  """
+  color: String
+  """
+  The initiative's content in markdown format.
+  """
+  content: String
+  """
+  The description of the initiative.
+  """
+  description: String
+  """
+  The initiative's icon.
+  """
+  icon: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the initiative.
+  """
+  name: String!
+  """
+  The owner of the initiative.
+  """
+  ownerId: String
+  """
+  The sort order of the initiative within the organization.
+  """
+  sortOrder: Float
+  """
+  The initiative's status.
+  """
+  status: InitiativeStatus
+  """
+  The estimated completion date of the initiative.
+  """
+  targetDate: TimelessDate
+  """
+  The resolution of the initiative's estimated completion date.
+  """
+  targetDateResolution: DateResolutionType
+}
+
+"""
+Initiative creation date sorting options.
+"""
+
+type InitiativeEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Initiative!
+}
+
+"""
+Initiative filtering options.
+"""
+
+"""
+A initiative history containing relevant change events.
+"""
+type InitiativeHistory implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The events that happened while recording that history.
+  """
+  entries: JSONObject!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the history is associated with.
+  """
+  initiative: Initiative!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type InitiativeHistoryConnection {
+  edges: [InitiativeHistoryEdge!]!
+  nodes: [InitiativeHistory!]!
+  pageInfo: PageInfo!
+}
+
+type InitiativeHistoryEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: InitiativeHistory!
+}
+
+"""
+Initiative manual sorting options.
+"""
+
+"""
+An initiative related notification.
+"""
+type InitiativeNotification implements Entity & Node & Notification {
+  """
+  The user that caused the notification.
+  """
+  actor: User
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorAvatarColor: String!
+  """
+  [Internal] Notification avatar URL.
+  """
+  actorAvatarUrl: String
+  """
+  [Internal] Notification actor initials if avatar is not available.
+  """
+  actorInitials: String
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The bot that caused the notification.
+  """
+  botActor: ActorBot
+  """
+  The category of the notification.
+  """
+  category: NotificationCategory!
+  """
+  The comment related to the notification.
+  """
+  comment: Comment
+  """
+  Related comment ID. Null if the notification is not related to a comment.
+  """
+  commentId: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The document related to the notification.
+  """
+  document: Document
+  """
+  The time at when an email reminder for this notification was sent to the user. Null, if no email
+      reminder has been sent.
+  """
+  emailedAt: DateTime
+  """
+  The external user that caused the notification.
+  """
+  externalUserActor: ExternalUser
+  """
+  [Internal] Notifications with the same grouping key will be grouped together in the UI.
+  """
+  groupingKey: String!
+  """
+  [Internal] Priority of the notification with the same grouping key. Higher number means higher priority. If priority is the same, notifications should be sorted by `createdAt`.
+  """
+  groupingPriority: Float!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Inbox URL for the notification.
+  """
+  inboxUrl: String!
+  """
+  The initiative related to the notification.
+  """
+  initiative: Initiative
+  """
+  Related initiative ID.
+  """
+  initiativeId: String!
+  """
+  The initiative update related to the notification.
+  """
+  initiativeUpdate: InitiativeUpdate
+  """
+  [Internal] Initiative update health for new updates.
+  """
+  initiativeUpdateHealth: String
+  """
+  Related initiative update ID.
+  """
+  initiativeUpdateId: String
+  """
+  [Internal] If notification actor was Linear.
+  """
+  isLinearActor: Boolean!
+  """
+  [Internal] Issue's status type for issue notifications.
+  """
+  issueStatusType: String
+  """
+  The parent comment related to the notification, if a notification is a reply comment notification.
+  """
+  parentComment: Comment
+  """
+  Related parent comment ID. Null if the notification is not related to a comment.
+  """
+  parentCommentId: String
+  """
+  [Internal] Project update health for new updates.
+  """
+  projectUpdateHealth: String
+  """
+  Name of the reaction emoji related to the notification.
+  """
+  reactionEmoji: String
+  """
+  The time at when the user marked the notification as read. Null, if the the user hasn't read the notification
+  """
+  readAt: DateTime
+  """
+  The time until a notification will be snoozed. After that it will appear in the inbox again.
+  """
+  snoozedUntilAt: DateTime
+  """
+  [Internal] Notification subtitle.
+  """
+  subtitle: String!
+  """
+  [Internal] Notification title.
+  """
+  title: String!
+  """
+  Notification type.
+  """
+  type: String!
+  """
+  The time at which a notification was unsnoozed..
+  """
+  unsnoozedAt: DateTime
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  [Internal] URL to the target of the notification.
+  """
+  url: String!
+  """
+  The user that received the notification.
+  """
+  user: User!
+}
+
+"""
+An initiative notification subscription.
+"""
+
+"""
+An initiative notification subscription.
+"""
+type InitiativeNotificationSubscription implements Entity & Node & NotificationSubscription {
+  """
+  Whether the subscription is active or not.
+  """
+  active: Boolean!
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The type of view to which the notification subscription context is associated with.
+  """
+  contextViewType: ContextViewType
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The contextual custom view associated with the notification subscription.
+  """
+  customView: CustomView
+  """
+  The customer associated with the notification subscription.
+  """
+  customer: Customer
+  """
+  The contextual cycle view associated with the notification subscription.
+  """
+  cycle: Cycle
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative subscribed to.
+  """
+  initiative: Initiative!
+  """
+  The contextual label view associated with the notification subscription.
+  """
+  label: IssueLabel
+  """
+  The type of subscription.
+  """
+  notificationSubscriptionTypes: [String!]!
+  """
+  The contextual project view associated with the notification subscription.
+  """
+  project: Project
+  """
+  The user that subscribed to receive notifications.
+  """
+  subscriber: User!
+  """
+  The team associated with the notification subscription.
+  """
+  team: Team
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The user view associated with the notification subscription.
+  """
+  user: User
+  """
+  The type of user view to which the notification subscription context is associated with.
+  """
+  userContextViewType: UserContextViewType
+}
+
+"""
+Initiative owner sorting options.
+"""
+
+"""
+The payload returned by the initiative mutations.
+"""
+type InitiativePayload {
+  """
+  The initiative that was created or updated.
+  """
+  initiative: Initiative!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+A relation representing the dependency between two initiatives.
+"""
+
+"""
+A relation representing the dependency between two initiatives.
+"""
+type InitiativeRelation implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The parent initiative.
+  """
+  initiative: Initiative!
+  """
+  The child initiative.
+  """
+  relatedInitiative: Initiative!
+  """
+  The sort order of the relation within the initiative.
+  """
+  sortOrder: Float!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The last user who created or modified the relation.
+  """
+  user: User
+}
+
+type InitiativeRelationConnection {
+  edges: [InitiativeRelationEdge!]!
+  nodes: [InitiativeRelation!]!
+  pageInfo: PageInfo!
+}
+
+input InitiativeRelationCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the parent initiative.
+  """
+  initiativeId: String!
+  """
+  The identifier of the child initiative.
+  """
+  relatedInitiativeId: String!
+  """
+  The sort order of the initiative relation.
+  """
+  sortOrder: Float
+}
+
+type InitiativeRelationEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: InitiativeRelation!
+}
+
+type InitiativeRelationPayload {
+  """
+  The initiative relation that was created or updated.
+  """
+  initiativeRelation: InitiativeRelation!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The properties of the initiativeRelation to update.
+"""
+
+"""
+The properties of the initiativeRelation to update.
+"""
+input InitiativeRelationUpdateInput {
+  """
+  The sort order of the initiative relation.
+  """
+  sortOrder: Float
+}
+
+"""
+Initiative sorting options.
+"""
+
+"""
+Initiative sorting options.
+"""
+input InitiativeSortInput {
+  """
+  Sort by initiative creation date.
+  """
+  createdAt: InitiativeCreatedAtSort
+  """
+  Sort by initiative health status.
+  """
+  health: InitiativeHealthSort
+  """
+  Sort by initiative health update date.
+  """
+  healthUpdatedAt: InitiativeHealthUpdatedAtSort
+  """
+  Sort by manual order.
+  """
+  manual: InitiativeManualSort
+  """
+  Sort by initiative name.
+  """
+  name: InitiativeNameSort
+  """
+  Sort by initiative owner name.
+  """
+  owner: InitiativeOwnerSort
+  """
+  Sort by initiative target date.
+  """
+  targetDate: InitiativeTargetDateSort
+  """
+  Sort by initiative update date.
+  """
+  updatedAt: InitiativeUpdatedAtSort
+}
+
+enum InitiativeStatus {
+  Active
+  Completed
+  Planned
+}
+
+"""
+Different tabs available inside an initiative.
+"""
+
+"""
+Different tabs available inside an initiative.
+"""
+enum InitiativeTab {
+  overview
+  projects
+  updates
+}
+
+"""
+Initiative target date sorting options.
+"""
+
+"""
+Join table between projects and initiatives.
+"""
+type InitiativeToProject implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The initiative that the project is associated with.
+  """
+  initiative: Initiative!
+  """
+  The project that the initiative is associated with.
+  """
+  project: Project!
+  """
+  The sort order of the project within the initiative.
+  """
+  sortOrder: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type InitiativeToProjectConnection {
+  edges: [InitiativeToProjectEdge!]!
+  nodes: [InitiativeToProject!]!
+  pageInfo: PageInfo!
+}
+
+"""
+The properties of the initiativeToProject to create.
+"""
+
+"""
+The properties of the initiativeToProject to create.
+"""
+input InitiativeToProjectCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the initiative.
+  """
+  initiativeId: String!
+  """
+  The identifier of the project.
+  """
+  projectId: String!
+  """
+  The sort order for the project within its organization.
+  """
+  sortOrder: Float
+}
+
+type InitiativeToProjectEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: InitiativeToProject!
+}
+
+"""
+The result of a initiativeToProject mutation.
+"""
+
+"""
+The result of a initiativeToProject mutation.
+"""
+type InitiativeToProjectPayload {
+  """
+  The initiativeToProject that was created or updated.
+  """
+  initiativeToProject: InitiativeToProject!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+The properties of the initiativeToProject to update.
+"""
+
+"""
+The properties of the initiativeToProject to update.
+"""
+input InitiativeToProjectUpdateInput {
+  """
+  The sort order for the project within its organization.
+  """
+  sortOrder: Float
+}
+
+"""
+An initiative update.
+"""
+
+"""
+An initiative update.
+"""
+type InitiativeUpdate implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The update content in markdown format.
+  """
+  body: String!
+  """
+  [Internal] The content of the update as a Prosemirror document.
+  """
+  bodyData: String!
+  """
+  Number of comments associated with the initiative update.
+  """
+  commentCount: Int!
+  """
+  Comments associated with the initiative update.
+  """
+  comments(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned comments.
+    """
+    filter: CommentFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): CommentConnection!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The diff between the current update and the previous one.
+  """
+  diff: JSONObject
+  """
+  The diff between the current update and the previous one, formatted as markdown.
+  """
+  diffMarkdown: String
+  """
+  The time the update was edited.
+  """
+  editedAt: DateTime
+  """
+  The health at the time of the update.
+  """
+  health: InitiativeUpdateHealthType!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  [Internal] Serialized JSON representing current state of the initiative properties when posting the initiative update.
+  """
+  infoSnapshot: JSONObject
+  """
+  The initiative that the update is associated with.
+  """
+  initiative: Initiative!
+  """
+  Whether initiative update diff should be hidden.
+  """
+  isDiffHidden: Boolean!
+  """
+  Whether the initiative update is stale.
+  """
+  isStale: Boolean!
+  """
+  Emoji reaction summary, grouped by emoji type.
+  """
+  reactionData: JSONObject!
+  """
+  Reactions associated with the initiative update.
+  """
+  reactions: [Reaction!]!
+  """
+  The update's unique URL slug.
+  """
+  slugId: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The URL to the initiative update.
+  """
+  url: String!
+  """
+  The user who wrote the update.
+  """
+  user: User!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type InitiativeUpdateArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: InitiativeUpdate
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Certain properties of an initiative update.
+"""
+
+"""
+Certain properties of an initiative update.
+"""
+type InitiativeUpdateChildWebhookPayload {
+  """
+  The body of the initiative update.
+  """
+  bodyData: String!
+  """
+  The edited at timestamp of the initiative update.
+  """
+  editedAt: String!
+  """
+  The health of the initiative update.
+  """
+  health: String!
+  """
+  The ID of the initiative update.
+  """
+  id: String!
+}
+
+type InitiativeUpdateConnection {
+  edges: [InitiativeUpdateEdge!]!
+  nodes: [InitiativeUpdate!]!
+  pageInfo: PageInfo!
+}
+
+input InitiativeUpdateCreateInput {
+  """
+  The content of the update in markdown format.
+  """
+  body: String
+  """
+  [Internal] The content of the update as a Prosemirror document.
+  """
+  bodyData: JSON
+  """
+  The health of the initiative at the time of the update.
+  """
+  health: InitiativeUpdateHealthType
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The initiative to associate the update with.
+  """
+  initiativeId: String!
+  """
+  Whether the diff between the current update and the previous one should be hidden.
+  """
+  isDiffHidden: Boolean
+}
+
+type InitiativeUpdateEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: InitiativeUpdate!
+}
+
+"""
+Options for filtering initiative updates.
+"""
+
+"""
+The health type when the update is created.
+"""
+enum InitiativeUpdateHealthType {
+  atRisk
+  offTrack
+  onTrack
+}
+
+"""
+The properties of the initiative to update.
+"""
+
+"""
+The properties of the initiative to update.
+"""
+input InitiativeUpdateInput {
+  """
+  The initiative's color.
+  """
+  color: String
+  """
+  The initiative's content in markdown format.
+  """
+  content: String
+  """
+  The description of the initiative.
+  """
+  description: String
+  """
+  The frequency resolution.
+  """
+  frequencyResolution: FrequencyResolutionType
+  """
+  The initiative's icon.
+  """
+  icon: String
+  """
+  The name of the initiative.
+  """
+  name: String
+  """
+  The owner of the initiative.
+  """
+  ownerId: String
+  """
+  The sort order of the initiative within the organization.
+  """
+  sortOrder: Float
+  """
+  The initiative's status.
+  """
+  status: InitiativeStatus
+  """
+  The estimated completion date of the initiative.
+  """
+  targetDate: TimelessDate
+  """
+  The resolution of the initiative's estimated completion date.
+  """
+  targetDateResolution: DateResolutionType
+  """
+  Whether the initiative has been trashed.
+  """
+  trashed: Boolean
+  """
+  The frequency at which to prompt for updates. When not set, reminders are inherited from workspace.
+  """
+  updateReminderFrequency: Float
+  """
+  The n-weekly frequency at which to prompt for updates. When not set, reminders are inherited from workspace.
+  """
+  updateReminderFrequencyInWeeks: Float
+  """
+  The day at which to prompt for updates.
+  """
+  updateRemindersDay: Day
+  """
+  The hour at which to prompt for updates.
+  """
+  updateRemindersHour: Int
+}
+
+type InitiativeUpdatePayload {
+  """
+  The initiative update that was created.
+  """
+  initiativeUpdate: InitiativeUpdate!
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+type InitiativeUpdateReminderPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input InitiativeUpdateUpdateInput {
+  """
+  The content of the update in markdown format.
+  """
+  body: String
+  """
+  The content of the update as a Prosemirror document.
+  """
+  bodyData: JSON
+  """
+  The health of the initiative at the time of the update.
+  """
+  health: InitiativeUpdateHealthType
+  """
+  Whether the diff between the current update and the previous one should be hidden.
+  """
+  isDiffHidden: Boolean
+}
+
+"""
+Payload for an initiative update webhook.
+"""
+
+"""
+Payload for an initiative update webhook.
+"""
+type InitiativeUpdateWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The body of the initiative update.
+  """
+  body: String!
+  """
+  The body data of the initiative update.
+  """
+  bodyData: String!
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The diff between the current update and the previous one, formatted as markdown.
+  """
+  diffMarkdown: String
+  """
+  The edited at timestamp of the initiative update.
+  """
+  editedAt: String!
+  """
+  The health of the initiative update.
+  """
+  health: String!
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The initiative that the initiative update belongs to.
+  """
+  initiative: InitiativeChildWebhookPayload!
+  """
+  The initiative id of the initiative update.
+  """
+  initiativeId: String!
+  """
+  The reaction data for this initiative update.
+  """
+  reactionData: JSONObject!
+  """
+  The slug id of the initiative update.
+  """
+  slugId: String!
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the initiative update.
+  """
+  url: String
+  """
+  The user that created the initiative update.
+  """
+  user: UserChildWebhookPayload!
+  """
+  The user id of the initiative update.
+  """
+  userId: String!
+}
+
+"""
+Initiative update date sorting options.
+"""
+
+"""
+Payload for an initiative webhook.
+"""
+type InitiativeWebhookPayload {
+  """
+  The time at which the entity was archived.
+  """
+  archivedAt: String
+  """
+  The color of the initiative.
+  """
+  color: String
+  """
+  When the initiative was completed.
+  """
+  completedAt: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: String!
+  """
+  The user who created the initiative.
+  """
+  creator: UserChildWebhookPayload
+  """
+  The ID of the user who created the initiative.
+  """
+  creatorId: String
+  """
+  The description of the initiative.
+  """
+  description: String!
+  """
+  The resolution of the update reminder frequency.
+  """
+  frequencyResolution: String!
+  """
+  The health status of the initiative.
+  """
+  health: String
+  """
+  When the health status was last updated.
+  """
+  healthUpdatedAt: String
+  """
+  The icon of the initiative.
+  """
+  icon: String
+  """
+  The ID of the entity.
+  """
+  id: String!
+  """
+  The last update for this initiative.
+  """
+  lastUpdate: InitiativeUpdateChildWebhookPayload
+  """
+  The ID of the last update for this initiative.
+  """
+  lastUpdateId: String
+  """
+  The name of the initiative.
+  """
+  name: String!
+  """
+  The ID of the organization this initiative belongs to.
+  """
+  organizationId: String!
+  """
+  The user who owns the initiative.
+  """
+  owner: UserChildWebhookPayload
+  """
+  The ID of the user who owns the initiative.
+  """
+  ownerId: String
+  """
+  The parent initiative associated with the initiative.
+  """
+  parentInitiative: InitiativeChildWebhookPayload
+  """
+  The parent initiatives associated with the initiative.
+  """
+  parentInitiatives: [InitiativeChildWebhookPayload!]
+  """
+  The projects associated with the initiative.
+  """
+  projects: [ProjectChildWebhookPayload!]
+  """
+  The unique slug identifier of the initiative.
+  """
+  slugId: String!
+  """
+  The sort order of the initiative within the organization.
+  """
+  sortOrder: Float!
+  """
+  When the initiative was started.
+  """
+  startedAt: String
+  """
+  The current status of the initiative.
+  """
+  status: String!
+  """
+  The sub-initiatives associated with the initiative.
+  """
+  subInitiatives: [InitiativeChildWebhookPayload!]
+  """
+  The target date of the initiative.
+  """
+  targetDate: String
+  """
+  The resolution of the target date.
+  """
+  targetDateResolution: String
+  """
+  Whether the initiative is trashed.
+  """
+  trashed: Boolean
+  """
+  The frequency of update reminders.
+  """
+  updateReminderFrequency: Float
+  """
+  The frequency of update reminders in weeks.
+  """
+  updateReminderFrequencyInWeeks: Float
+  """
+  The day of the week for update reminders.
+  """
+  updateRemindersDay: Float
+  """
+  The hour of the day for update reminders.
+  """
+  updateRemindersHour: Float
+  """
+  The time at which the entity was updated.
+  """
+  updatedAt: String!
+  """
+  The URL of the initiative.
+  """
+  url: String!
+}
+
+"""
+An integration with an external service.
+"""
+
+"""
+[Deprecated] A roadmap for projects.
+"""
+type Roadmap implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The roadmap's color.
+  """
+  color: String
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The user who created the roadmap.
+  """
+  creator: User!
+  """
+  The description of the roadmap.
+  """
+  description: String
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The name of the roadmap.
+  """
+  name: String!
+  """
+  The organization of the roadmap.
+  """
+  organization: Organization!
+  """
+  The user who owns the roadmap.
+  """
+  owner: User
+  """
+  Projects associated with the roadmap.
+  """
+  projects(
+    """
+    A cursor to be used with first for forward pagination
+    """
+    after: String
+    """
+    A cursor to be used with last for backward pagination.
+    """
+    before: String
+    """
+    Filter returned projects.
+    """
+    filter: ProjectFilter
+    """
+    The number of items to forward paginate (used with after). Defaults to 50.
+    """
+    first: Int
+    """
+    Should archived resources be included (default: false)
+    """
+    includeArchived: Boolean
+    """
+    The number of items to backward paginate (used with before). Defaults to 50.
+    """
+    last: Int
+    """
+    By which field should the pagination order by. Available options are createdAt (default) and updatedAt.
+    """
+    orderBy: PaginationOrderBy
+  ): ProjectConnection!
+  """
+  The roadmap's unique URL slug.
+  """
+  slugId: String!
+  """
+  The sort order of the roadmap within the organization.
+  """
+  sortOrder: Float!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+  """
+  The canonical url for the roadmap.
+  """
+  url: String!
+}
+
+"""
+A generic payload return from entity archive mutations.
+"""
+
+"""
+A generic payload return from entity archive mutations.
+"""
+type RoadmapArchivePayload implements ArchivePayload {
+  """
+  The archived/unarchived entity. Null if entity was deleted.
+  """
+  entity: Roadmap
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+Roadmap collection filtering options.
+"""
+
+type RoadmapConnection {
+  edges: [RoadmapEdge!]!
+  nodes: [Roadmap!]!
+  pageInfo: PageInfo!
+}
+
+input RoadmapCreateInput {
+  """
+  The roadmap's color.
+  """
+  color: String
+  """
+  The description of the roadmap.
+  """
+  description: String
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The name of the roadmap.
+  """
+  name: String!
+  """
+  The owner of the roadmap.
+  """
+  ownerId: String
+  """
+  The sort order of the roadmap within the organization.
+  """
+  sortOrder: Float
+}
+
+type RoadmapEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: Roadmap!
+}
+
+"""
+Roadmap filtering options.
+"""
+
+type RoadmapPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The roadmap that was created or updated.
+  """
+  roadmap: Roadmap!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+"""
+[Deprecated] Join table between projects and roadmaps.
+"""
+
+"""
+[Deprecated] Join table between projects and roadmaps.
+"""
+type RoadmapToProject implements Node {
+  """
+  The time at which the entity was archived. Null if the entity has not been archived.
+  """
+  archivedAt: DateTime
+  """
+  The time at which the entity was created.
+  """
+  createdAt: DateTime!
+  """
+  The unique identifier of the entity.
+  """
+  id: ID!
+  """
+  The project that the roadmap is associated with.
+  """
+  project: Project!
+  """
+  The roadmap that the project is associated with.
+  """
+  roadmap: Roadmap!
+  """
+  The sort order of the project within the roadmap.
+  """
+  sortOrder: String!
+  """
+  The last time at which the entity was meaningfully updated. This is the same as the creation time if the entity hasn't
+      been updated after creation.
+  """
+  updatedAt: DateTime!
+}
+
+type RoadmapToProjectConnection {
+  edges: [RoadmapToProjectEdge!]!
+  nodes: [RoadmapToProject!]!
+  pageInfo: PageInfo!
+}
+
+input RoadmapToProjectCreateInput {
+  """
+  The identifier in UUID v4 format. If none is provided, the backend will generate one.
+  """
+  id: String
+  """
+  The identifier of the project.
+  """
+  projectId: String!
+  """
+  The identifier of the roadmap.
+  """
+  roadmapId: String!
+  """
+  The sort order for the project within its organization.
+  """
+  sortOrder: Float
+}
+
+type RoadmapToProjectEdge {
+  """
+  Used in `before` and `after` args
+  """
+  cursor: String!
+  node: RoadmapToProject!
+}
+
+type RoadmapToProjectPayload {
+  """
+  The identifier of the last sync operation.
+  """
+  lastSyncId: Float!
+  """
+  The roadmapToProject that was created or updated.
+  """
+  roadmapToProject: RoadmapToProject!
+  """
+  Whether the operation was successful.
+  """
+  success: Boolean!
+}
+
+input RoadmapToProjectUpdateInput {
+  """
+  The sort order for the project within its organization.
+  """
+  sortOrder: Float
+}
+
+input RoadmapUpdateInput {
+  """
+  The roadmap's color.
+  """
+  color: String
+  """
+  The description of the roadmap.
+  """
+  description: String
+  """
+  The name of the roadmap.
+  """
+  name: String
+  """
+  The owner of the roadmap.
+  """
+  ownerId: String
+  """
+  The sort order of the roadmap within the organization.
+  """
+  sortOrder: Float
+}
+
+"""
+Issue root-issue sorting options.
+"""
