@@ -57,7 +57,6 @@ use crate::queries::template::TemplateResponse;
 use crate::queries::template::TemplateUpdateResponse;
 use crate::queries::template::TemplateUpdateVariables;
 use crate::queries::template::TemplatesResponse;
-use crate::queries::template::TemplatesVariables;
 use crate::queries::viewer::VIEWER_QUERY;
 use crate::queries::viewer::ViewerResponse;
 use crate::types::Comment;
@@ -333,9 +332,9 @@ impl LinearClient {
         Ok(response.template)
     }
 
-    pub async fn templates(&self, first: Option<i32>) -> Result<Connection<IssueTemplate>, Error> {
+    pub async fn templates(&self) -> Result<Vec<IssueTemplate>, Error> {
         let response: TemplatesResponse = self
-            .execute(TEMPLATES_QUERY, TemplatesVariables { first, after: None })
+            .execute(TEMPLATES_QUERY, serde_json::Value::Null)
             .await?;
         Ok(response.templates)
     }

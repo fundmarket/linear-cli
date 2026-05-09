@@ -21,10 +21,8 @@ macro_rules! template_query {
 pub const TEMPLATE_QUERY: &str =
     template_query!("query Template($id: String!) { template(id: $id) {", "} }");
 
-pub const TEMPLATES_QUERY: &str = template_query!(
-    "query Templates($first: Int, $after: String) { templates(first: $first, after: $after) { nodes {",
-    "} pageInfo { hasNextPage endCursor } } }"
-);
+// `Query.templates` is a plain `[Template!]!` list — no pagination args.
+pub const TEMPLATES_QUERY: &str = template_query!("query Templates { templates {", "} }");
 
 pub const TEAM_TEMPLATES_QUERY: &str = template_query!(
     "query TeamTemplates($id: String!) { team(id: $id) { templates { nodes {",
@@ -58,7 +56,7 @@ pub struct TemplateResponse {
 
 #[derive(Debug, Deserialize)]
 pub struct TemplatesResponse {
-    pub templates: Connection<IssueTemplate>,
+    pub templates: Vec<IssueTemplate>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -101,14 +99,6 @@ pub struct DeletePayload {
 }
 
 // ── Variable types ──────────────────────────────────────────────────────
-
-#[derive(Debug, Serialize)]
-pub struct TemplatesVariables {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub after: Option<String>,
-}
 
 #[derive(Debug, Serialize)]
 pub struct TemplateCreateVariables {

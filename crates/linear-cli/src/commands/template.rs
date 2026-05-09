@@ -108,7 +108,11 @@ async fn list(client: &LinearClient, team: Option<&str>, limit: i32) -> Result<(
             let team_id = resolve_team_id(client, key).await?;
             client.team_templates(&team_id, Some(limit)).await?.nodes
         }
-        None => client.templates(Some(limit)).await?.nodes,
+        None => {
+            let mut all = client.templates().await?;
+            all.truncate(limit.max(0) as usize);
+            all
+        }
     };
     print_json(&templates)?;
     Ok(())
