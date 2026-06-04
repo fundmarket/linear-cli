@@ -15,11 +15,11 @@ name = "linear"
 path = "src/main.rs"
 
 [dependencies]
-linear-api   = { workspace = true }
-anyhow       = { workspace = true }
-clap         = { workspace = true }
-dirs         = { workspace = true }
-serde        = { workspace = true }
-serde_json   = { workspace = true }
-tokio        = { workspace = true }
-toml         = { workspace = true }
+anyhow     = { workspace = true }
+clap       = { workspace = true }
+dirs       = { workspace = true }
+linear-api = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+tokio      = { workspace = true }
+toml       = { workspace = true }
