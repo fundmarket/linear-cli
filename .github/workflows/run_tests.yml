@@ -9,7 +9,6 @@ env:
   RUST_BACKTRACE: 1
   RUSTC_WRAPPER: "sccache"
   SCCACHE_GHA_ENABLED: "true"
-  AWS_LC_SYS_PREBUILT_NASM: 1
 
 jobs:
   tests:
@@ -32,32 +31,32 @@ jobs:
 
     runs-on: ${{ matrix.runner }}
     steps:
-    - name: Fetch repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Fetch repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-    - name: Install Rust
-      uses: actions-rust-lang/setup-rust-toolchain@2b1f5e9b395427c92ee4e3331786ca3c37afe2d7 # v1.16.0
-      with:
-        target: ${{ matrix.target }}
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@2b1f5e9b395427c92ee4e3331786ca3c37afe2d7 # v1.16.0
+        with:
+          target: ${{ matrix.target }}
 
-    - name: Install system packages (musl)
-      if: contains(matrix.target, '-musl')
-      run: sudo apt-get install -y --no-install-recommends clang mold musl-tools
+      - name: Install system packages (musl)
+        if: contains(matrix.target, '-musl')
+        run: sudo apt-get install -y --no-install-recommends clang mold musl-tools
 
-    - name: Install system packages (gnu)
-      if: contains(matrix.target, '-gnu')
-      run: sudo apt-get install -y --no-install-recommends clang mold
+      - name: Install system packages (gnu)
+        if: contains(matrix.target, '-gnu')
+        run: sudo apt-get install -y --no-install-recommends clang mold
 
-    - name: Fetch cache
-      uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+      - name: Fetch cache
+        uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
 
-    - name: Set up mise
-      uses: jdx/mise-action@1648a7812b9aeae629881980618f079932869151 # v4.0.1
-      with:
-        version: "2025.10.4"
+      - name: Set up mise
+        uses: jdx/mise-action@1648a7812b9aeae629881980618f079932869151 # v4.0.1
+        with:
+          version: "2025.10.4"
 
-    - name: Build tests
-      run: cargo test --no-run --target ${{ matrix.target }}
+      - name: Build tests
+        run: cargo test --no-run --target ${{ matrix.target }}
 
-    - name: Run tests
-      run: cargo test --target ${{ matrix.target }}
+      - name: Run tests
+        run: cargo test --target ${{ matrix.target }}
