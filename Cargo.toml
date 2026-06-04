@@ -13,15 +13,15 @@ rust-version = "1.94"
 linear-api = { path = "crates/linear-api" }
 linear-cli = { path = "crates/linear-cli" }
 
-anyhow       = "1"
-clap         = { version = "4", features = ["derive", "env"] }
-dirs         = "6"
-reqwest      = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-serde        = { version = "1", features = ["derive"] }
-serde_json   = "1"
-thiserror    = "2"
-tokio        = { version = "1", features = ["rt-multi-thread", "macros"] }
-toml         = "1.1"
+anyhow       = { version = "1.0.102" }
+clap         = { version = "4.6.1", features = ["derive", "env"] }
+dirs         = { version = "6.0.0" }
+reqwest      = { version = "0.13.4", default-features = false, features = ["json", "rustls"] }
+serde        = { version = "1.0.228", features = ["derive"] }
+serde_json   = { version = "1.0.150" }
+thiserror    = { version = "2.0.18" }
+tokio        = { version = "1.52.3", features = ["rt-multi-thread", "macros"] }
+toml         = { version = "1.1.2" }
 
 [workspace.lints.rust]
 future_incompatible       = { level = "warn", priority = -1 }
