@@ -53,6 +53,7 @@ pub const ISSUE_WITH_TEAM_STATES_QUERY: &str = r#"
                         id
                         name
                         type
+                        color
                     }
                 }
             }
