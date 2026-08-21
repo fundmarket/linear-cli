@@ -98,6 +98,15 @@ pub enum IssueCommand {
         /// New due date (YYYY-MM-DD)
         #[arg(long)]
         due_date: Option<String>,
+        /// Label IDs to set, replacing existing labels (comma-separated)
+        #[arg(long, value_delimiter = ',', conflicts_with_all = ["add_labels", "remove_labels"])]
+        labels: Vec<String>,
+        /// Label IDs to add (comma-separated)
+        #[arg(long, value_delimiter = ',')]
+        add_labels: Vec<String>,
+        /// Label IDs to remove (comma-separated)
+        #[arg(long, value_delimiter = ',')]
+        remove_labels: Vec<String>,
     },
     /// Mark an issue as completed
     Close {
@@ -163,6 +172,9 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             priority,
             estimate,
             due_date,
+            labels,
+            add_labels,
+            remove_labels,
         } => {
             update(
                 client,
@@ -174,6 +186,9 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 *priority,
                 *estimate,
                 due_date.as_deref(),
+                labels,
+                add_labels,
+                remove_labels,
             )
             .await
         }
@@ -341,6 +356,9 @@ async fn update(
     priority: Option<i32>,
     estimate: Option<i32>,
     due_date: Option<&str>,
+    labels: &[String],
+    add_labels: &[String],
+    remove_labels: &[String],
 ) -> Result<()> {
     let input = IssueUpdateInput {
         title: title.map(String::from),
@@ -350,6 +368,21 @@ async fn update(
         priority,
         estimate,
         due_date: due_date.map(String::from),
+        label_ids: if labels.is_empty() {
+            None
+        } else {
+            Some(labels.to_vec())
+        },
+        added_label_ids: if add_labels.is_empty() {
+            None
+        } else {
+            Some(add_labels.to_vec())
+        },
+        removed_label_ids: if remove_labels.is_empty() {
+            None
+        } else {
+            Some(remove_labels.to_vec())
+        },
         ..IssueUpdateInput::default()
     };
 

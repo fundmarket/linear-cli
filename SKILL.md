@@ -100,7 +100,12 @@ linear issue update ENG-123 --priority 1
 linear issue update ENG-123 --state <state-id>
 linear issue update ENG-123 --due-date 2026-06-01
 linear issue update ENG-123 --estimate 5
+linear issue update ENG-123 --labels <label-id1>,<label-id2>
+linear issue update ENG-123 --add-labels <label-id>
+linear issue update ENG-123 --remove-labels <label-id>
 ```
+
+`--labels` replaces all existing labels; `--add-labels` and `--remove-labels` modify the existing set and cannot be combined with `--labels`.
 
 ### Close
 
