@@ -39,6 +39,13 @@ use crate::queries::project::PROJECTS_QUERY;
 use crate::queries::project::ProjectResponse;
 use crate::queries::project::ProjectsResponse;
 use crate::queries::project::ProjectsVariables;
+use crate::queries::relation::ISSUE_RELATION_CREATE_MUTATION;
+use crate::queries::relation::ISSUE_RELATION_DELETE_MUTATION;
+use crate::queries::relation::ISSUE_RELATIONS_QUERY;
+use crate::queries::relation::IssueRelationCreateResponse;
+use crate::queries::relation::IssueRelationCreateVariables;
+use crate::queries::relation::IssueRelationDeleteResponse;
+use crate::queries::relation::IssueRelationsResponse;
 use crate::queries::team::TEAM_QUERY;
 use crate::queries::team::TEAMS_QUERY;
 use crate::queries::team::TeamResponse;
@@ -64,6 +71,9 @@ use crate::types::Cycle;
 use crate::types::Issue;
 use crate::types::IssueCreateInput;
 use crate::types::IssueLabel;
+use crate::types::IssueRelation;
+use crate::types::IssueRelationCreateInput;
+use crate::types::IssueRelations;
 use crate::types::IssueTemplate;
 use crate::types::IssueUpdateInput;
 use crate::types::Project;
@@ -215,6 +225,41 @@ impl LinearClient {
             )
             .await?;
         Ok(response.issue.team.states.nodes)
+    }
+
+    // ── Issue relations ─────────────────────────────────────────────────
+
+    pub async fn issue_relations(&self, id: &str) -> Result<IssueRelations, Error> {
+        let response: IssueRelationsResponse = self
+            .execute(ISSUE_RELATIONS_QUERY, IdVariable { id: id.to_owned() })
+            .await?;
+        Ok(IssueRelations {
+            relations: response.issue.relations.nodes,
+            inverse_relations: response.issue.inverse_relations.nodes,
+        })
+    }
+
+    pub async fn create_issue_relation(
+        &self,
+        input: IssueRelationCreateInput,
+    ) -> Result<IssueRelation, Error> {
+        let response: IssueRelationCreateResponse = self
+            .execute(
+                ISSUE_RELATION_CREATE_MUTATION,
+                IssueRelationCreateVariables { input },
+            )
+            .await?;
+        Ok(response.issue_relation_create.issue_relation)
+    }
+
+    pub async fn delete_issue_relation(&self, id: &str) -> Result<bool, Error> {
+        let response: IssueRelationDeleteResponse = self
+            .execute(
+                ISSUE_RELATION_DELETE_MUTATION,
+                IdVariable { id: id.to_owned() },
+            )
+            .await?;
+        Ok(response.issue_relation_delete.success)
     }
 
     // ── Teams ───────────────────────────────────────────────────────────

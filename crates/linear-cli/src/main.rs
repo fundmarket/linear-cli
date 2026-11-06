@@ -8,6 +8,7 @@ use crate::cli::Cli;
 use crate::cli::Command;
 use crate::commands::comment::CommentCommand;
 use crate::commands::issue::IssueCommand;
+use crate::commands::relation::RelationCommand;
 use crate::commands::template::TemplateCommand;
 use crate::config::Config;
 use anyhow::Result;
@@ -37,6 +38,9 @@ async fn main() -> Result<()> {
                 IssueCommand::Create { .. }
                     | IssueCommand::Update { .. }
                     | IssueCommand::Close { .. }
+                    | IssueCommand::Relation {
+                        command: RelationCommand::Add { .. } | RelationCommand::Remove { .. }
+                    }
             ),
             Command::Comment { command } => matches!(command, CommentCommand::Create { .. }),
             Command::Template { command } => matches!(

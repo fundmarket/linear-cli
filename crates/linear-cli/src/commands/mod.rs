@@ -5,5 +5,6 @@ pub mod issue;
 pub mod label;
 pub mod me;
 pub mod project;
+pub mod relation;
 pub mod team;
 pub mod template;

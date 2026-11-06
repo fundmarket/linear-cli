@@ -1,8 +1,11 @@
+use crate::commands::relation::RelationCommand;
 use crate::output::print_json;
 use anyhow::Context;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::IssueCreateInput;
+use linear_api::IssueRelationCreateInput;
+use linear_api::IssueRelationType;
 use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
 
@@ -72,6 +75,9 @@ pub enum IssueCommand {
         /// Parent issue ID or identifier
         #[arg(long)]
         parent: Option<String>,
+        /// Issue IDs or identifiers that block the new issue (comma-separated)
+        #[arg(long, value_delimiter = ',')]
+        blocked_by: Vec<String>,
     },
     /// Update an existing issue
     Update {
@@ -121,6 +127,11 @@ pub enum IssueCommand {
         #[arg(long, default_value = "20")]
         limit: i32,
     },
+    /// Manage issue relations (blocks, blocked by, related, duplicates)
+    Relation {
+        #[command(subcommand)]
+        command: RelationCommand,
+    },
 }
 
 pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
@@ -146,6 +157,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             estimate,
             due_date,
             parent,
+            blocked_by,
         } => {
             create(
                 client,
@@ -160,6 +172,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 *estimate,
                 due_date.as_deref(),
                 parent.as_deref(),
+                blocked_by,
             )
             .await
         }
@@ -194,6 +207,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
         }
         IssueCommand::Close { id } => close(client, id).await,
         IssueCommand::Search { query, limit } => search(client, query, *limit).await,
+        IssueCommand::Relation { command } => crate::commands::relation::run(command, client).await,
     }
 }
 
@@ -302,6 +316,7 @@ async fn create(
     estimate: Option<i32>,
     due_date: Option<&str>,
     parent: Option<&str>,
+    blocked_by: &[String],
 ) -> Result<()> {
     let teams_response: serde_json::Value = client
         .execute(
@@ -341,6 +356,23 @@ async fn create(
     };
 
     let issue = client.create_issue(input).await?;
+
+    for blocker in blocked_by {
+        client
+            .create_issue_relation(IssueRelationCreateInput {
+                issue_id: blocker.clone(),
+                related_issue_id: issue.id.clone(),
+                relation_type: IssueRelationType::Blocks,
+            })
+            .await
+            .with_context(|| {
+                format!(
+                    "created {} but failed to mark it as blocked by {blocker}",
+                    issue.identifier
+                )
+            })?;
+    }
+
     print_json(&issue)?;
     Ok(())
 }

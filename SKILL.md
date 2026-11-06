@@ -85,8 +85,11 @@ linear issue create --title "Add dark mode" --team DESIGN \
   --project <project-id> \
   --estimate 3 \
   --due-date 2026-05-01 \
-  --parent ENG-100
+  --parent ENG-100 \
+  --blocked-by ENG-101,ENG-102
 ```
+
+`--blocked-by` adds a "blocked by" relation to each listed issue after the issue is created. To add other relation types, use `linear issue relation add` (see Relations below).
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
@@ -114,6 +117,19 @@ Marks the issue as completed using the team's completed workflow state:
 ```
 linear issue close ENG-123
 ```
+
+### Relations
+
+```
+linear issue relation list ENG-123
+linear issue relation add ENG-123 blocked-by ENG-456
+linear issue relation add ENG-123 blocks ENG-789
+linear issue relation add ENG-123 related ENG-321
+linear issue relation add ENG-123 duplicate-of ENG-100
+linear issue relation remove ENG-123 blocked-by ENG-456
+```
+
+Relation types are read from the first issue's perspective: `blocks`, `blocked-by`, `related`, `duplicate-of`, `duplicated-by`, `similar`. `list` returns relations in both directions, each as `{ id, type, issue }` where `issue` is the other issue. `remove` deletes the matching relation, so you don't need the relation ID.
 
 ---
 
@@ -227,7 +243,7 @@ Returns the authenticated user's id, name, email, etc.
 
 ## Read-only mode
 
-When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue close`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
+When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue close`, `issue relation add`, `issue relation remove`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
 
 ---
 
