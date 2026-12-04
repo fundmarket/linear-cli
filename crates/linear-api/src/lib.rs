@@ -25,3 +25,4 @@ pub use types::TemplateCreateInput;
 pub use types::TemplateUpdateInput;
 pub use types::User;
 pub use types::WorkflowState;
+pub use types::WorkflowStateDetails;

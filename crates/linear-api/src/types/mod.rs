@@ -26,3 +26,4 @@ pub use template::TemplateCreateInput;
 pub use template::TemplateUpdateInput;
 pub use user::User;
 pub use workflow_state::WorkflowState;
+pub use workflow_state::WorkflowStateDetails;

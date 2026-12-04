@@ -66,6 +66,9 @@ use crate::queries::template::TemplateUpdateVariables;
 use crate::queries::template::TemplatesResponse;
 use crate::queries::viewer::VIEWER_QUERY;
 use crate::queries::viewer::ViewerResponse;
+use crate::queries::workflow_state::WORKFLOW_STATES_QUERY;
+use crate::queries::workflow_state::WorkflowStatesResponse;
+use crate::queries::workflow_state::WorkflowStatesVariables;
 use crate::types::Comment;
 use crate::types::Cycle;
 use crate::types::Issue;
@@ -82,6 +85,7 @@ use crate::types::TemplateCreateInput;
 use crate::types::TemplateUpdateInput;
 use crate::types::User;
 use crate::types::WorkflowState;
+use crate::types::WorkflowStateDetails;
 use reqwest::header::AUTHORIZATION;
 use reqwest::header::CONTENT_TYPE;
 use reqwest::header::HeaderMap;
@@ -292,6 +296,22 @@ impl LinearClient {
             .execute(LABELS_QUERY, LabelsVariables { filter, first })
             .await?;
         Ok(response.issue_labels)
+    }
+
+    // ── Workflow states ─────────────────────────────────────────────────
+
+    pub async fn workflow_states(
+        &self,
+        filter: Option<serde_json::Value>,
+        first: Option<i32>,
+    ) -> Result<Connection<WorkflowStateDetails>, Error> {
+        let response: WorkflowStatesResponse = self
+            .execute(
+                WORKFLOW_STATES_QUERY,
+                WorkflowStatesVariables { filter, first },
+            )
+            .await?;
+        Ok(response.workflow_states)
     }
 
     // ── Projects ────────────────────────────────────────────────────────

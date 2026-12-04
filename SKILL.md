@@ -1,6 +1,6 @@
 ---
 name: linear-cli
-description: Use the `linear` CLI to read and manage Linear issues, projects, teams, cycles, comments, labels, and issue templates. Activate when the user asks you to interact with Linear — list issues, create tickets, update status, search, manage templates, etc.
+description: Use the `linear` CLI to read and manage Linear issues, projects, teams, workflow states, cycles, comments, labels, and issue templates. Activate when the user asks you to interact with Linear — list issues, create tickets, update status, search, manage templates, etc.
 user-invocable: false
 allowed-tools:
   - Bash(linear *)
@@ -93,7 +93,7 @@ linear issue create --title "Add dark mode" --team DESIGN \
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
-To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Teams, Labels, Projects sections below).
+To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Teams, Workflow states, Labels, Projects sections below).
 
 ### Update
 
@@ -151,6 +151,21 @@ linear team show <team-id>
 ```
 
 Use team output to get `id` values needed by other commands, or `key` values for `--team` filters.
+
+---
+
+## Workflow states
+
+```
+linear state list
+linear state list --team ENG
+linear state list --team ENG --name "In Review"
+linear state list --team ENG --type completed
+```
+
+Returns states ordered by team and position, each with `id`, `name`, `type`, `color`, `description`, `position` and `team`. `--name` is an exact, case-insensitive match. `--type` is one of `triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`. Default limit: 100.
+
+Use this to look up the state ID for `issue create --state` and `issue update --state`. State names are per team, so pass `--team` when looking up a single state.
 
 ---
 
@@ -267,6 +282,15 @@ linear issue show ENG-123 --field branch_name
 ```sh
 linear issue create --title "..." --team ENG | jq -r '.identifier'
 ```
+
+**Move an issue to a named state:**
+
+```sh
+state=$(linear state list --team ENG --name "In Review" | jq -r '.[0].id')
+linear issue update ENG-123 --state "$state"
+```
+
+`.[0].id` is `null` if no state matched, so check it before updating.
 
 **List active cycles for a team:**
 

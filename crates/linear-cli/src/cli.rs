@@ -4,6 +4,7 @@ use crate::commands::cycle::CycleCommand;
 use crate::commands::issue::IssueCommand;
 use crate::commands::label::LabelCommand;
 use crate::commands::project::ProjectCommand;
+use crate::commands::state::StateCommand;
 use crate::commands::team::TeamCommand;
 use crate::commands::template::TemplateCommand;
 use clap::Parser;
@@ -49,6 +50,11 @@ pub enum Command {
     Label {
         #[command(subcommand)]
         command: LabelCommand,
+    },
+    /// Manage workflow states
+    State {
+        #[command(subcommand)]
+        command: StateCommand,
     },
     /// Manage issue templates
     Template {
