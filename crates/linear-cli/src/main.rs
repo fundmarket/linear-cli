@@ -16,6 +16,15 @@ use anyhow::bail;
 use clap::Parser;
 use linear_api::LinearClient;
 
+/// Release version, set from the tag name in tag builds; `dev` otherwise.
+const VERSION: &str = match option_env!("BUILD_VERSION") {
+    Some(version) if !version.is_empty() => version,
+    _ => "dev",
+};
+
+/// Git commit hash this binary was built from, set by `build.rs`.
+const GIT_HASH: &str = env!("BUILD_GIT_HASH");
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let read_only = readonly::read_only_mode()?;
@@ -27,8 +36,7 @@ async fn main() -> Result<()> {
     }
 
     if let Command::Version = &cli.command {
-        let version = option_env!("BUILD_VERSION").filter(|v| !v.is_empty());
-        println!("{} ({})", version.unwrap_or("dev"), env!("BUILD_GIT_HASH"));
+        println!("{VERSION} ({GIT_HASH})");
         return Ok(());
     }
 
