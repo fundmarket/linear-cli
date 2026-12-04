@@ -72,7 +72,7 @@ jobs:
           cp "${{ env.BIN }}" "${{ env.DIST }}"
           tar czf "${{ env.DIST }}${{ matrix.archive }}" "${{ env.DIST }}"
         env:
-          BIN: target/${{ matrix.target }}/release/papers
+          BIN: target/${{ matrix.target }}/release/linear
           DIST: linear-cli-${{ matrix.target }}-${{ inputs.version }}
 
       - name: Build archive (windows)
@@ -83,7 +83,7 @@ jobs:
           cp "${{ env.BIN }}" "${{ env.DIST }}"
           7z a "${{ env.DIST }}${{ matrix.archive }}" "${{ env.DIST }}"
         env:
-          BIN: target/${{ matrix.target }}/release/papers
+          BIN: target/${{ matrix.target }}/release/linear.exe
           DIST: linear-cli-${{ matrix.target }}-${{ inputs.version }}
 
       - name: Upload archive
