@@ -27,7 +27,8 @@ async fn main() -> Result<()> {
     }
 
     if let Command::Version = &cli.command {
-        println!("{}", env!("BUILD_GIT_HASH"));
+        let version = option_env!("BUILD_VERSION").filter(|v| !v.is_empty());
+        println!("{} ({})", version.unwrap_or("dev"), env!("BUILD_GIT_HASH"));
         return Ok(());
     }
 

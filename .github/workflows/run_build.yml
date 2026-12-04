@@ -63,6 +63,9 @@ jobs:
 
       - name: Build executable
         run: cargo build --release --target ${{ matrix.target }}
+        env:
+          # Reported by `linear version`; unset (prints `dev`) outside tag builds.
+          BUILD_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
 
       - name: Build archive (linux/darwin)
         if: contains(matrix.target, 'linux') || contains(matrix.target, 'darwin')
