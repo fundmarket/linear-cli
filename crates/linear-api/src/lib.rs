@@ -19,6 +19,7 @@ pub use types::IssueRelationType;
 pub use types::IssueRelations;
 pub use types::IssueTemplate;
 pub use types::IssueUpdateInput;
+pub use types::Patch;
 pub use types::Project;
 pub use types::Team;
 pub use types::TemplateCreateInput;

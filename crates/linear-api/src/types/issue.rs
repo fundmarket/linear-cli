@@ -1,3 +1,4 @@
+use crate::types::patch::Patch;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
 use serde::Serialize;
@@ -115,4 +116,48 @@ pub struct IssueUpdateInput {
     pub estimate: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub due_date: Option<String>,
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub parent_id: Patch<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn update_input_sets_parent_id() {
+        let input = IssueUpdateInput {
+            parent_id: Patch::Set("ENG-100".to_owned()),
+            ..IssueUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "parentId": "ENG-100" })
+        );
+    }
+
+    #[test]
+    fn update_input_clears_parent_id_with_null() {
+        let input = IssueUpdateInput {
+            parent_id: Patch::Clear,
+            ..IssueUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "parentId": null })
+        );
+    }
+
+    #[test]
+    fn update_input_omits_unchanged_parent_id() {
+        let input = IssueUpdateInput {
+            title: Some("New title".to_owned()),
+            ..IssueUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "title": "New title" })
+        );
+    }
 }

@@ -8,6 +8,7 @@ use linear_api::IssueRelationCreateInput;
 use linear_api::IssueRelationType;
 use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
+use linear_api::Patch;
 
 #[derive(Debug, Subcommand)]
 pub enum IssueCommand {
@@ -113,6 +114,9 @@ pub enum IssueCommand {
         /// Label IDs to remove (comma-separated)
         #[arg(long, value_delimiter = ',')]
         remove_labels: Vec<String>,
+        /// New parent issue ID or identifier, or "none" to remove the parent
+        #[arg(long, value_name = "ID", value_parser = parse_parent)]
+        parent: Option<Patch<String>>,
     },
     /// Mark an issue as completed
     Close {
@@ -188,6 +192,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             labels,
             add_labels,
             remove_labels,
+            parent,
         } => {
             update(
                 client,
@@ -202,6 +207,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 labels,
                 add_labels,
                 remove_labels,
+                parent.clone().unwrap_or_default(),
             )
             .await
         }
@@ -391,6 +397,7 @@ async fn update(
     labels: &[String],
     add_labels: &[String],
     remove_labels: &[String],
+    parent: Patch<String>,
 ) -> Result<()> {
     let input = IssueUpdateInput {
         title: title.map(String::from),
@@ -415,6 +422,7 @@ async fn update(
         } else {
             Some(remove_labels.to_vec())
         },
+        parent_id: parent,
         ..IssueUpdateInput::default()
     };
 
@@ -447,6 +455,14 @@ async fn search(client: &LinearClient, query: &str, limit: i32) -> Result<()> {
     Ok(())
 }
 
+fn parse_parent(value: &str) -> Result<Patch<String>, std::convert::Infallible> {
+    Ok(if value == "none" {
+        Patch::Clear
+    } else {
+        Patch::Set(value.to_owned())
+    })
+}
+
 fn to_camel_case(s: &str) -> String {
     let mut result = String::new();
     let mut capitalize_next = false;
@@ -461,4 +477,47 @@ fn to_camel_case(s: &str) -> String {
         }
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cli::Cli;
+    use crate::cli::Command;
+    use clap::Parser;
+
+    fn parse_update_parent(args: &[&str]) -> Option<Patch<String>> {
+        let argv = ["linear", "issue", "update", "ENG-123"]
+            .into_iter()
+            .chain(args.iter().copied());
+        let cli = Cli::try_parse_from(argv).unwrap();
+        let Command::Issue { command } = cli.command else {
+            panic!("expected issue command");
+        };
+        let IssueCommand::Update { parent, .. } = *command else {
+            panic!("expected issue update command");
+        };
+        parent
+    }
+
+    #[test]
+    fn update_parent_accepts_identifier() {
+        assert_eq!(
+            parse_update_parent(&["--parent", "ENG-100"]),
+            Some(Patch::Set("ENG-100".to_owned()))
+        );
+    }
+
+    #[test]
+    fn update_parent_none_clears_parent() {
+        assert_eq!(
+            parse_update_parent(&["--parent", "none"]),
+            Some(Patch::Clear)
+        );
+    }
+
+    #[test]
+    fn update_without_parent_leaves_it_unchanged() {
+        assert_eq!(parse_update_parent(&[]), None);
+    }
 }

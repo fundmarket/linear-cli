@@ -106,9 +106,13 @@ linear issue update ENG-123 --estimate 5
 linear issue update ENG-123 --labels <label-id1>,<label-id2>
 linear issue update ENG-123 --add-labels <label-id>
 linear issue update ENG-123 --remove-labels <label-id>
+linear issue update ENG-123 --parent ENG-100
+linear issue update ENG-123 --parent none
 ```
 
 `--labels` replaces all existing labels; `--add-labels` and `--remove-labels` modify the existing set and cannot be combined with `--labels`.
+
+`--parent` takes an issue identifier (e.g. `ENG-100`) or UUID and moves the issue under that parent; `--parent none` removes the parent. Fields not passed to `issue update` are left unchanged.
 
 ### Close
 
