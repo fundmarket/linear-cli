@@ -121,8 +121,16 @@ impl LinearClient {
             HeaderValue::from_str(api_key).expect("API key contains invalid header characters"),
         );
 
+        // Bundled Mozilla roots instead of the OS verifier: on macOS the OS
+        // verifier asks trustd over XPC, which sandboxes may block. CAs that
+        // exist only in the system keychain are therefore not trusted.
+        let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS
+            .iter()
+            .map(|der| reqwest::Certificate::from_der(der).expect("bundled root is valid DER"));
+
         let http = reqwest::Client::builder()
             .default_headers(headers)
+            .tls_certs_only(roots)
             .build()
             .expect("failed to build HTTP client");
 

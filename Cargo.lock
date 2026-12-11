@@ -691,6 +691,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "webpki-root-certs",
 ]
 
 [[package]]
