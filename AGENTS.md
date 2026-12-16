@@ -9,6 +9,7 @@ The following is an overview of the contents of this workspace. Make sure to upd
 # Repository overview
 
 - `Cargo.toml` — workspace manifest; declare dependencies here and reference them in crates
+- `LICENSE` — MIT license, copyright Fundmarket A/S
 - `SKILL.md` — definition of the `linear-cli` Claude skill
 - `mise.toml` — task runner config (build/test/check/fmt/ci/release)
 - `scripts/release.nu` — Nushell script that tags HEAD of `main` as `v(N+1)` after the latest `vN` tag on origin and pushes the tag (`mise run release`)
