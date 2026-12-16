@@ -5,13 +5,11 @@ members  = ["crates/linear-api", "crates/linear-cli"]
 [workspace.package]
 edition      = "2024"
 license      = "MIT"
-publish      = false
 authors      = ["Philip Ahlberg <philipahlberg@gmail.com>"]
-rust-version = "1.94"
+rust-version = "1.100"
 
 [workspace.dependencies]
 linear-api = { path = "crates/linear-api" }
-linear-cli = { path = "crates/linear-cli" }
 
 anyhow            = { version = "1.0.102" }
 clap              = { version = "4.6.1", features = ["derive", "env"] }
