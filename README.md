@@ -19,8 +19,6 @@ Prebuilt binaries for Linux (x86_64, musl), macOS (aarch64) and Windows (x86_64)
 "github:fundmarket/linear-cli" = "2"
 ```
 
-The repository is private, so mise needs a `GITHUB_TOKEN` with read access to it.
-
 ## Releasing
 
 Run `mise run release` on an up-to-date, clean `main`. It tags `HEAD` as `v(N+1)`, where `vN` is the latest release tag on `origin`, and pushes the tag. The pushed tag triggers a workflow that builds the binaries and publishes them as a GitHub release.
