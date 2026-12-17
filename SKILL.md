@@ -120,12 +120,24 @@ linear issue update ENG-123 --parent none
 
 `--parent` takes an issue identifier (e.g. `ENG-100`) or UUID and moves the issue under that parent; `--parent none` removes the parent. Fields not passed to `issue update` are left unchanged.
 
+#### Several issues at once
+
+Pass several IDs to give every issue the same update; `-` reads whitespace-separated IDs from stdin:
+
+```
+linear issue update ENG-1 ENG-2 ENG-3 --priority 2 --add-labels <label-id>
+linear issue list --team ENG --label stale | jq -r '.[].identifier' | linear issue update - --priority 4
+```
+
+With several IDs or `-`, the output is a JSON array of the updated issues, even if stdin held a single ID. `--title` and `--description` are only allowed for a single issue, and `--state` only when all issues are in the same team (state IDs are per team). Updates are sent 50 issues per request; if a later request fails, the error lists which issues were updated and which weren't.
+
 ### Close
 
-Marks the issue as completed using the team's completed workflow state:
+Marks issues as completed using each issue's team's completed workflow state (the first by board position). Takes several IDs or `-` the same way as `issue update`; issues may span teams:
 
 ```
 linear issue close ENG-123
+linear issue close ENG-123 ENG-124 OPS-7
 ```
 
 ### Relations

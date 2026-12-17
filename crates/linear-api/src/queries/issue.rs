@@ -42,6 +42,36 @@ pub const ISSUE_UPDATE_MUTATION: &str = issue_query!(
     "} } }"
 );
 
+pub const ISSUE_BATCH_UPDATE_MUTATION: &str = issue_query!(
+    "mutation IssueBatchUpdate($ids: [UUID!]!, $input: IssueUpdateInput!) { issueBatchUpdate(ids: $ids, input: $input) { success issues {",
+    "} } }"
+);
+
+/// Maximum number of issues `issueBatchUpdate` accepts per call.
+pub const ISSUE_BATCH_UPDATE_LIMIT: usize = 50;
+
+/// Response field alias for the `index`th issue in [`resolve_issues_query`].
+pub fn resolve_issues_alias(index: usize) -> String {
+    format!("i{index}")
+}
+
+/// A query that looks up `count` issues by ID or identifier, one aliased
+/// `issue` field per variable `$i0`, `$i1`, ….
+pub fn resolve_issues_query(count: usize) -> String {
+    let params = (0..count)
+        .map(|i| format!("${}: String!", resolve_issues_alias(i)))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let fields = (0..count)
+        .map(|i| {
+            let alias = resolve_issues_alias(i);
+            format!("{alias}: issue(id: ${alias}) {{ id identifier team {{ id name key }} }}")
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    format!("query ResolveIssues({params}) {{ {fields} }}")
+}
+
 pub const ISSUE_WITH_TEAM_STATES_QUERY: &str = r#"
     query IssueWithTeamStates($id: String!) {
         issue(id: $id) {
@@ -89,6 +119,18 @@ pub struct IssueCreatePayloadResponse {
 #[serde(rename_all = "camelCase")]
 pub struct IssueUpdatePayloadResponse {
     pub issue_update: IssuePayload,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IssueBatchUpdatePayloadResponse {
+    pub issue_batch_update: IssueBatchPayload,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct IssueBatchPayload {
+    pub success: bool,
+    pub issues: Vec<Issue>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -154,4 +196,25 @@ pub struct IssueCreateVariables {
 pub struct IssueUpdateVariables {
     pub id: String,
     pub input: crate::types::issue::IssueUpdateInput,
+}
+
+#[derive(Debug, Serialize)]
+pub struct IssueBatchUpdateVariables<'a> {
+    pub ids: &'a [String],
+    pub input: &'a crate::types::issue::IssueUpdateInput,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_issues_query_aliases_each_issue() {
+        assert_eq!(
+            resolve_issues_query(2),
+            "query ResolveIssues($i0: String!, $i1: String!) { \
+             i0: issue(id: $i0) { id identifier team { id name key } } \
+             i1: issue(id: $i1) { id identifier team { id name key } } }"
+        );
+    }
 }

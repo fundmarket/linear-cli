@@ -14,6 +14,7 @@ pub use comment::Comment;
 pub use cycle::Cycle;
 pub use issue::Issue;
 pub use issue::IssueCreateInput;
+pub use issue::IssueRef;
 pub use issue::IssueUpdateInput;
 pub use label::IssueLabel;
 pub use patch::Patch;

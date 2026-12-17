@@ -14,6 +14,8 @@ use crate::queries::cycle::CYCLES_QUERY;
 use crate::queries::cycle::CycleResponse;
 use crate::queries::cycle::CyclesResponse;
 use crate::queries::cycle::CyclesVariables;
+use crate::queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
+use crate::queries::issue::ISSUE_BATCH_UPDATE_MUTATION;
 use crate::queries::issue::ISSUE_CREATE_MUTATION;
 use crate::queries::issue::ISSUE_QUERY;
 use crate::queries::issue::ISSUE_UPDATE_MUTATION;
@@ -21,6 +23,8 @@ use crate::queries::issue::ISSUE_WITH_TEAM_STATES_QUERY;
 use crate::queries::issue::ISSUES_QUERY;
 use crate::queries::issue::IdVariable;
 use crate::queries::issue::IdVariable as TemplateIdVariable;
+use crate::queries::issue::IssueBatchUpdatePayloadResponse;
+use crate::queries::issue::IssueBatchUpdateVariables;
 use crate::queries::issue::IssueCreatePayloadResponse;
 use crate::queries::issue::IssueCreateVariables;
 use crate::queries::issue::IssueResponse;
@@ -32,6 +36,8 @@ use crate::queries::issue::IssuesVariables;
 use crate::queries::issue::SEARCH_ISSUES_QUERY;
 use crate::queries::issue::SearchIssuesResponse;
 use crate::queries::issue::SearchIssuesVariables;
+use crate::queries::issue::resolve_issues_alias;
+use crate::queries::issue::resolve_issues_query;
 use crate::queries::label::LABELS_QUERY;
 use crate::queries::label::LabelsResponse;
 use crate::queries::label::LabelsVariables;
@@ -75,6 +81,7 @@ use crate::types::Cycle;
 use crate::types::Issue;
 use crate::types::IssueCreateInput;
 use crate::types::IssueLabel;
+use crate::types::IssueRef;
 use crate::types::IssueRelation;
 use crate::types::IssueRelationCreateInput;
 use crate::types::IssueRelations;
@@ -94,6 +101,7 @@ use reqwest::header::HeaderValue;
 use serde::Deserialize;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use std::collections::HashMap;
 
 const API_URL: &str = "https://api.linear.app/graphql";
 
@@ -229,6 +237,60 @@ impl LinearClient {
             )
             .await?;
         Ok(response.issue_update.issue)
+    }
+
+    /// Applies the same update to up to [`ISSUE_BATCH_UPDATE_LIMIT`] issues.
+    ///
+    /// `ids` must be UUIDs; see [`Self::resolve_issues`].
+    pub async fn batch_update_issues(
+        &self,
+        ids: &[String],
+        input: &IssueUpdateInput,
+    ) -> Result<Vec<Issue>, Error> {
+        let response: IssueBatchUpdatePayloadResponse = self
+            .execute(
+                ISSUE_BATCH_UPDATE_MUTATION,
+                IssueBatchUpdateVariables { ids, input },
+            )
+            .await?;
+        Ok(response.issue_batch_update.issues)
+    }
+
+    /// Looks up issues by ID or identifier, returned in the order given.
+    ///
+    /// Errors name the ID they concern, e.g. `ENG-999: Entity not found`.
+    pub async fn resolve_issues(&self, ids: &[String]) -> Result<Vec<IssueRef>, Error> {
+        let mut resolved = Vec::with_capacity(ids.len());
+        for chunk in ids.chunks(ISSUE_BATCH_UPDATE_LIMIT) {
+            let variables: serde_json::Map<String, serde_json::Value> = chunk
+                .iter()
+                .enumerate()
+                .map(|(i, id)| (resolve_issues_alias(i), id.clone().into()))
+                .collect();
+            let result: Result<HashMap<String, IssueRef>, Error> = self
+                .execute(&resolve_issues_query(chunk.len()), variables)
+                .await;
+            let mut by_alias = match result {
+                Ok(by_alias) => by_alias,
+                Err(Error::GraphQl(errors)) => {
+                    return Err(Error::GraphQl(
+                        errors
+                            .into_iter()
+                            .map(|e| name_resolved_issue(e, chunk))
+                            .collect(),
+                    ));
+                }
+                Err(e) => return Err(e),
+            };
+            for i in 0..chunk.len() {
+                resolved.push(
+                    by_alias
+                        .remove(&resolve_issues_alias(i))
+                        .ok_or(Error::NoData)?,
+                );
+            }
+        }
+        Ok(resolved)
     }
 
     pub async fn issue_team_states(&self, id: &str) -> Result<Vec<WorkflowState>, Error> {
@@ -473,4 +535,19 @@ impl LinearClient {
             .await?;
         Ok(response.template_delete.success)
     }
+}
+
+/// Prefixes an error from [`LinearClient::resolve_issues`] with the ID whose
+/// alias appears in its path.
+fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError {
+    let id = error
+        .path
+        .first()
+        .and_then(|alias| alias.as_str())
+        .and_then(|alias| (0..ids.len()).find(|&i| resolve_issues_alias(i) == alias))
+        .map(|i| &ids[i]);
+    if let Some(id) = id {
+        error.message = format!("{id}: {}", error.message);
+    }
+    error
 }

@@ -11,7 +11,7 @@ pub struct UserSummary {
     pub display_name: String,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TeamSummary {
     pub id: String,
@@ -59,6 +59,17 @@ pub struct Issue {
     pub branch_name: String,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// An issue's UUID, identifier and team.
+///
+/// Batch mutations accept only UUIDs, so identifiers such as `ENG-123` must be
+/// resolved to this first.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct IssueRef {
+    pub id: String,
+    pub identifier: String,
+    pub team: TeamSummary,
 }
 
 #[derive(Debug, Default, Serialize)]

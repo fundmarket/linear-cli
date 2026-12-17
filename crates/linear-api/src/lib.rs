@@ -15,6 +15,7 @@ pub use types::Cycle;
 pub use types::Issue;
 pub use types::IssueCreateInput;
 pub use types::IssueLabel;
+pub use types::IssueRef;
 pub use types::IssueRelation;
 pub use types::IssueRelationCreateInput;
 pub use types::IssueRelationType;

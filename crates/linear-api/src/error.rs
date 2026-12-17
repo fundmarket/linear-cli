@@ -4,6 +4,9 @@ use serde::Deserialize;
 #[serde(rename_all = "camelCase")]
 pub struct GraphQlError {
     pub message: String,
+    /// Response fields the error applies to, outermost first.
+    #[serde(default)]
+    pub path: Vec<serde_json::Value>,
 }
 
 impl std::fmt::Display for GraphQlError {
@@ -17,7 +20,7 @@ pub enum Error {
     #[error("HTTP error: {0}")]
     Http(#[from] reqwest::Error),
 
-    #[error("GraphQL error: {}", .0.first().map_or("unknown error", |e| e.message.as_str()))]
+    #[error("GraphQL error: {}", join_messages(.0))]
     GraphQl(Vec<GraphQlError>),
 
     #[error("JSON deserialization error: {0}")]
@@ -25,4 +28,15 @@ pub enum Error {
 
     #[error("API returned no data")]
     NoData,
+}
+
+fn join_messages(errors: &[GraphQlError]) -> String {
+    if errors.is_empty() {
+        return "unknown error".to_owned();
+    }
+    errors
+        .iter()
+        .map(|e| e.message.as_str())
+        .collect::<Vec<_>>()
+        .join("; ")
 }
