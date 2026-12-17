@@ -19,6 +19,21 @@ Prebuilt binaries for Linux (x86_64, musl), macOS (aarch64) and Windows (x86_64)
 "github:fundmarket/linear-cli" = "2"
 ```
 
+## Authentication
+
+Run `linear auth login` to store a personal API key in the config file, or set `LINEAR_API_KEY`.
+
+To act as an OAuth app, for example from CI, set `LINEAR_ACCESS_TOKEN` to an OAuth access token instead. Changes made with it show up as the app, not as a person. Get an app-actor token with the `client_credentials` grant ([Linear docs](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)) once and reuse it across commands:
+
+```sh
+export LINEAR_ACCESS_TOKEN=$(curl -s https://api.linear.app/oauth/token \
+  -d grant_type=client_credentials \
+  -d client_id="$CLIENT_ID" -d client_secret="$CLIENT_SECRET" \
+  -d scope=read,write | jq -r .access_token)
+```
+
+Setting both `LINEAR_ACCESS_TOKEN` and `LINEAR_API_KEY` is an error.
+
 ## Releasing
 
 Run `mise run release` on an up-to-date, clean `main`. It tags `HEAD` as `v(N+1)`, where `vN` is the latest release tag on `origin`, and pushes the tag. The pushed tag triggers a workflow that builds the binaries and publishes them as a GitHub release.

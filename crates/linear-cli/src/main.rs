@@ -66,8 +66,8 @@ async fn main() -> Result<()> {
     }
 
     let config = Config::load()?;
-    let api_key = config.resolve_api_key()?;
-    let client = LinearClient::new(&api_key);
+    let credential = config.resolve_credential()?;
+    let client = LinearClient::new(&credential);
 
     match &cli.command {
         Command::Me => commands::me::run(&client).await,

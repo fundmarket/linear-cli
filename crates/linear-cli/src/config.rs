@@ -1,5 +1,7 @@
 use anyhow::Context;
 use anyhow::Result;
+use anyhow::bail;
+use linear_api::Credential;
 use serde::Deserialize;
 use serde::Serialize;
 use std::fs;
@@ -7,6 +9,10 @@ use std::path::PathBuf;
 
 const CONFIG_DIR: &str = "linear-cli";
 const CONFIG_FILE: &str = "config.toml";
+const ACCESS_TOKEN_VAR: &str = "LINEAR_ACCESS_TOKEN";
+const API_KEY_VAR: &str = "LINEAR_API_KEY";
+const NOT_AUTHENTICATED: &str =
+    "not authenticated — run `linear auth login`, or set LINEAR_API_KEY or LINEAR_ACCESS_TOKEN";
 
 #[derive(Debug, Default, Deserialize, Serialize)]
 pub struct Config {
@@ -45,12 +51,75 @@ impl Config {
         Ok(())
     }
 
-    pub fn resolve_api_key(&self) -> Result<String> {
-        if let Ok(key) = std::env::var("LINEAR_API_KEY") {
-            return Ok(key);
+    pub fn resolve_credential(&self) -> Result<Credential> {
+        resolve_credential(
+            std::env::var(ACCESS_TOKEN_VAR).ok(),
+            std::env::var(API_KEY_VAR).ok(),
+            self.api_key.as_deref(),
+        )
+    }
+}
+
+fn resolve_credential(
+    access_token: Option<String>,
+    api_key: Option<String>,
+    stored_api_key: Option<&str>,
+) -> Result<Credential> {
+    match (access_token, api_key) {
+        (Some(_), Some(_)) => {
+            bail!("both {ACCESS_TOKEN_VAR} and {API_KEY_VAR} are set — unset one of them")
         }
-        self.api_key
-            .clone()
-            .context("not authenticated — run `linear auth login` or set LINEAR_API_KEY")
+        (Some(token), None) => Ok(Credential::AccessToken(token)),
+        (None, Some(key)) => Ok(Credential::ApiKey(key)),
+        (None, None) => stored_api_key
+            .map(|key| Credential::ApiKey(key.to_owned()))
+            .context(NOT_AUTHENTICATED),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn resolve(
+        access_token: Option<&str>,
+        api_key: Option<&str>,
+        stored_api_key: Option<&str>,
+    ) -> Result<Credential> {
+        resolve_credential(
+            access_token.map(str::to_owned),
+            api_key.map(str::to_owned),
+            stored_api_key,
+        )
+    }
+
+    #[test]
+    fn access_token_from_env() {
+        let credential = resolve(Some("token"), None, Some("stored")).unwrap();
+        assert!(matches!(credential, Credential::AccessToken(t) if t == "token"));
+    }
+
+    #[test]
+    fn api_key_from_env_takes_precedence_over_config() {
+        let credential = resolve(None, Some("key"), Some("stored")).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "key"));
+    }
+
+    #[test]
+    fn api_key_from_config() {
+        let credential = resolve(None, None, Some("stored")).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "stored"));
+    }
+
+    #[test]
+    fn both_env_vars_set_is_an_error() {
+        let error = resolve(Some("token"), Some("key"), None).unwrap_err();
+        assert!(error.to_string().contains("both"));
+    }
+
+    #[test]
+    fn nothing_set_is_an_error() {
+        let error = resolve(None, None, None).unwrap_err();
+        assert_eq!(error.to_string(), NOT_AUTHENTICATED);
     }
 }

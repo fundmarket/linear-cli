@@ -16,7 +16,13 @@ Arguments passed: `$ARGUMENTS`
 
 ## Authentication
 
-The CLI reads the API key from the `LINEAR_API_KEY` environment variable, or from `~/.config/linear-cli/config.toml` (written by `linear auth login`).
+The CLI reads credentials from, in order:
+
+1. `LINEAR_ACCESS_TOKEN`: an OAuth access token, e.g. an app-actor token from the `client_credentials` grant. Changes made with it show up as the app.
+2. `LINEAR_API_KEY`: a personal API key.
+3. `~/.config/linear-cli/config.toml` (written by `linear auth login`).
+
+Setting both environment variables is an error.
 
 Check auth status:
 

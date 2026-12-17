@@ -2,6 +2,7 @@ use crate::config::Config;
 use anyhow::Context;
 use anyhow::Result;
 use clap::Subcommand;
+use linear_api::Credential;
 use linear_api::LinearClient;
 
 #[derive(Debug, Subcommand)]
@@ -44,7 +45,7 @@ async fn login(token: Option<&str>) -> Result<()> {
     }
 
     // Verify the key works
-    let client = LinearClient::new(&api_key);
+    let client = LinearClient::new(&Credential::ApiKey(api_key.clone()));
     let user = client.viewer().await.context("invalid API key")?;
 
     let mut config = Config::load()?;
@@ -65,22 +66,20 @@ fn logout() -> Result<()> {
 
 async fn status() -> Result<()> {
     let config = Config::load()?;
-    let api_key = config.resolve_api_key();
-
-    match api_key {
-        Ok(key) => {
-            let client = LinearClient::new(&key);
+    match config.resolve_credential() {
+        Ok(credential) => {
+            let client = LinearClient::new(&credential);
             match client.viewer().await {
                 Ok(user) => {
                     eprintln!("Authenticated as {} ({})", user.display_name, user.email);
                 }
                 Err(e) => {
-                    eprintln!("API key is set but failed to authenticate: {e}");
+                    eprintln!("Credentials are set but failed to authenticate: {e}");
                 }
             }
         }
-        Err(_) => {
-            eprintln!("Not authenticated. Run `linear auth login` or set LINEAR_API_KEY.");
+        Err(e) => {
+            eprintln!("{e}");
         }
     }
 

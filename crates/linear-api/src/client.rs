@@ -1,3 +1,4 @@
+use crate::credential::Credential;
 use crate::error::Error;
 use crate::error::GraphQlError;
 use crate::pagination::Connection;
@@ -113,13 +114,14 @@ pub struct LinearClient {
 }
 
 impl LinearClient {
-    pub fn new(api_key: &str) -> Self {
+    pub fn new(credential: &Credential) -> Self {
+        let mut authorization = HeaderValue::from_str(&credential.authorization())
+            .expect("credential contains invalid header characters");
+        authorization.set_sensitive(true);
+
         let mut headers = HeaderMap::new();
         headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
-        headers.insert(
-            AUTHORIZATION,
-            HeaderValue::from_str(api_key).expect("API key contains invalid header characters"),
-        );
+        headers.insert(AUTHORIZATION, authorization);
 
         // Bundled Mozilla roots instead of the OS verifier: on macOS the OS
         // verifier asks trustd over XPC, which sandboxes may block. CAs that

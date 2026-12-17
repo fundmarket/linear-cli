@@ -1,10 +1,12 @@
 pub mod client;
+pub mod credential;
 pub mod error;
 pub mod pagination;
 pub mod queries;
 pub mod types;
 
 pub use client::LinearClient;
+pub use credential::Credential;
 pub use error::Error;
 pub use pagination::Connection;
 pub use pagination::PageInfo;
