@@ -34,7 +34,7 @@ pub async fn run(command: &LabelCommand, client: &LinearClient) -> Result<()> {
 async fn list(client: &LinearClient, team: &Option<String>, limit: i32) -> Result<()> {
     let filter = team
         .as_ref()
-        .map(|key| serde_json::json!({ "team": { "key": { "eq": key } } }));
+        .map(|key| serde_json::json!({ "team": { "key": { "eqIgnoreCase": key } } }));
 
     let connection = client.labels(filter, Some(limit)).await?;
     print_json(&connection.nodes)?;

@@ -53,7 +53,10 @@ async fn list(
     let mut filter = serde_json::Map::new();
 
     if let Some(key) = team {
-        filter.insert("team".into(), serde_json::json!({ "key": { "eq": key } }));
+        filter.insert(
+            "team".into(),
+            serde_json::json!({ "key": { "eqIgnoreCase": key } }),
+        );
     }
     if active {
         filter.insert("isActive".into(), serde_json::json!({ "eq": true }));

@@ -1,4 +1,5 @@
 use crate::commands::relation::RelationCommand;
+use crate::commands::resolve_team_id;
 use crate::output::print_json;
 use anyhow::Context;
 use anyhow::Result;
@@ -243,7 +244,10 @@ async fn list(
     let mut filter = serde_json::Map::new();
 
     if let Some(team) = team {
-        filter.insert("team".into(), serde_json::json!({ "key": { "eq": team } }));
+        filter.insert(
+            "team".into(),
+            serde_json::json!({ "key": { "eqIgnoreCase": team } }),
+        );
     }
     if let Some(assignee) = assignee {
         if assignee == "me" {
@@ -337,23 +341,7 @@ async fn create(
     parent: Option<&str>,
     blocked_by: &[String],
 ) -> Result<()> {
-    let teams_response: serde_json::Value = client
-        .execute(
-            "query Teams { teams { nodes { id key } } }",
-            serde_json::Value::Null,
-        )
-        .await
-        .context("failed to fetch teams")?;
-
-    let team_id = teams_response["teams"]["nodes"]
-        .as_array()
-        .context("invalid teams response")?
-        .iter()
-        .find(|t| t["key"].as_str() == Some(team))
-        .context(format!("team with key '{team}' not found"))?["id"]
-        .as_str()
-        .context("invalid team ID")?
-        .to_owned();
+    let team_id = resolve_team_id(client, team).await?;
 
     let input = IssueCreateInput {
         team_id,

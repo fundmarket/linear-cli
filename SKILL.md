@@ -172,7 +172,7 @@ linear team list
 linear team show <team-id>
 ```
 
-Use team output to get `id` values needed by other commands, or `key` values for `--team` filters.
+Use team output to get `id` values needed by other commands, or `key` values for `--team` flags (matched case-insensitively, so `eng` works for `ENG`).
 
 ---
 

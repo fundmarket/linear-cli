@@ -1,3 +1,4 @@
+use crate::commands::resolve_team_id;
 use crate::output::print_json;
 use anyhow::Context;
 use anyhow::Result;
@@ -189,24 +190,4 @@ async fn delete(client: &LinearClient, id: &str) -> Result<()> {
     let success = client.delete_template(id).await?;
     print_json(&serde_json::json!({ "success": success }))?;
     Ok(())
-}
-
-async fn resolve_team_id(client: &LinearClient, key: &str) -> Result<String> {
-    let response: serde_json::Value = client
-        .execute(
-            "query Teams { teams { nodes { id key } } }",
-            serde_json::Value::Null,
-        )
-        .await
-        .context("failed to fetch teams")?;
-
-    response["teams"]["nodes"]
-        .as_array()
-        .context("invalid teams response")?
-        .iter()
-        .find(|t| t["key"].as_str() == Some(key))
-        .context(format!("team with key '{key}' not found"))?["id"]
-        .as_str()
-        .context("invalid team ID")
-        .map(String::from)
 }
