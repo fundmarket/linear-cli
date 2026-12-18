@@ -3,6 +3,7 @@ resolver = "3"
 members  = ["crates/linear-api", "crates/linear-cli"]
 
 [workspace.package]
+publish      = false
 edition      = "2024"
 license      = "MIT"
 authors      = ["Philip Ahlberg <philipahlberg@gmail.com>"]
