@@ -24,7 +24,7 @@ The CLI reads credentials from, in order:
 
 Setting both environment variables is an error. Surrounding whitespace is ignored, and an empty variable counts as unset.
 
-Check auth status and print the config file path:
+Check auth status and print the config file path. Exits non-zero when no credential is set or the credential fails to authenticate:
 
 ```
 linear auth status

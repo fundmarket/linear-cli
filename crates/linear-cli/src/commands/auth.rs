@@ -77,26 +77,12 @@ fn logout() -> Result<()> {
 
 async fn status() -> Result<()> {
     eprintln!("Config file: {}", Config::path()?.display());
-    let config = Config::load()?;
-    match config.resolve_credential() {
-        Ok(credential) => {
-            let user = match LinearClient::new(&credential) {
-                Ok(client) => client.viewer().await,
-                Err(e) => Err(e),
-            };
-            match user {
-                Ok(user) => {
-                    eprintln!("Authenticated as {} ({})", user.display_name, user.email);
-                }
-                Err(e) => {
-                    eprintln!("Credentials are set but failed to authenticate: {e}");
-                }
-            }
-        }
-        Err(e) => {
-            eprintln!("{e}");
-        }
+    let credential = Config::load()?.resolve_credential()?;
+    let user = match LinearClient::new(&credential) {
+        Ok(client) => client.viewer().await,
+        Err(e) => Err(e),
     }
-
+    .context("credentials are set but failed to authenticate")?;
+    eprintln!("Authenticated as {} ({})", user.display_name, user.email);
     Ok(())
 }
