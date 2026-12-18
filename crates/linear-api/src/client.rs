@@ -549,11 +549,13 @@ impl LinearClient {
         Ok(payload.template)
     }
 
-    pub async fn delete_template(&self, id: &str) -> Result<(), Error> {
+    pub async fn delete_template(&self, id: &str) -> Result<DeletePayload, Error> {
         let response: TemplateDeleteResponse = self
             .execute(TEMPLATE_DELETE_MUTATION, IdVariable { id: id.to_owned() })
             .await?;
-        ensure_success("templateDelete", response.template_delete.success)
+        let payload = response.template_delete;
+        ensure_success("templateDelete", payload.success)?;
+        Ok(payload)
     }
 }
 

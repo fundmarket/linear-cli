@@ -366,6 +366,8 @@ linear template update <template-id> --template-data '{"priority":1}'
 linear template delete <template-id>
 ```
 
+Prints the `templateDelete` payload: `{ entityId, lastSyncId, success }`.
+
 ---
 
 ## Current user

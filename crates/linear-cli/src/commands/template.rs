@@ -216,8 +216,8 @@ async fn update(
 }
 
 async fn delete(client: &LinearClient, id: &str) -> Result<()> {
-    client.delete_template(id).await?;
-    print_json(&serde_json::json!({ "success": true }))?;
+    let payload = client.delete_template(id).await?;
+    print_json(&payload)?;
     Ok(())
 }
 
