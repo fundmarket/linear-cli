@@ -38,7 +38,7 @@ pub async fn run(command: &AuthCommand) -> Result<()> {
 }
 
 async fn login(token: Option<&str>) -> Result<()> {
-    let api_key = match token {
+    let input = match token {
         Some(key) => key.to_owned(),
         None => {
             eprintln!("Enter your Linear API key:");
@@ -46,16 +46,17 @@ async fn login(token: Option<&str>) -> Result<()> {
             std::io::stdin()
                 .read_line(&mut input)
                 .context("failed to read from stdin")?;
-            input.trim().to_owned()
+            input
         }
     };
+    let api_key = input.trim().to_owned();
 
     if api_key.is_empty() {
         anyhow::bail!("API key cannot be empty");
     }
 
     // Verify the key works
-    let client = LinearClient::new(&Credential::ApiKey(api_key.clone()));
+    let client = LinearClient::new(&Credential::ApiKey(api_key.clone()))?;
     let user = client.viewer().await.context("invalid API key")?;
 
     let mut config = Config::load()?;
@@ -79,8 +80,11 @@ async fn status() -> Result<()> {
     let config = Config::load()?;
     match config.resolve_credential() {
         Ok(credential) => {
-            let client = LinearClient::new(&credential);
-            match client.viewer().await {
+            let user = match LinearClient::new(&credential) {
+                Ok(client) => client.viewer().await,
+                Err(e) => Err(e),
+            };
+            match user {
                 Ok(user) => {
                     eprintln!("Authenticated as {} ({})", user.display_name, user.email);
                 }

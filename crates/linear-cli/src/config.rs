@@ -87,21 +87,30 @@ fn write_private(path: &Path, content: &str) -> io::Result<()> {
     fs::write(path, content)
 }
 
+/// Picks the credential to use. Each source is trimmed, and one that is empty
+/// after trimming counts as unset.
 fn resolve_credential(
     access_token: Option<String>,
     api_key: Option<String>,
     stored_api_key: Option<&str>,
 ) -> Result<Credential> {
-    match (access_token, api_key) {
+    match (
+        non_empty(access_token.as_deref()),
+        non_empty(api_key.as_deref()),
+    ) {
         (Some(_), Some(_)) => {
             bail!("both {ACCESS_TOKEN_VAR} and {API_KEY_VAR} are set — unset one of them")
         }
-        (Some(token), None) => Ok(Credential::AccessToken(token)),
-        (None, Some(key)) => Ok(Credential::ApiKey(key)),
-        (None, None) => stored_api_key
+        (Some(token), None) => Ok(Credential::AccessToken(token.to_owned())),
+        (None, Some(key)) => Ok(Credential::ApiKey(key.to_owned())),
+        (None, None) => non_empty(stored_api_key)
             .map(|key| Credential::ApiKey(key.to_owned()))
             .context(NOT_AUTHENTICATED),
     }
+}
+
+fn non_empty(value: Option<&str>) -> Option<&str> {
+    value.map(str::trim).filter(|value| !value.is_empty())
 }
 
 #[cfg(test)]
@@ -147,6 +156,39 @@ mod tests {
     #[test]
     fn nothing_set_is_an_error() {
         let error = resolve(None, None, None).unwrap_err();
+        assert_eq!(error.to_string(), NOT_AUTHENTICATED);
+    }
+
+    #[test]
+    fn access_token_from_env_is_trimmed() {
+        let credential = resolve(Some(" token\n"), None, None).unwrap();
+        assert!(matches!(credential, Credential::AccessToken(t) if t == "token"));
+    }
+
+    #[test]
+    fn api_key_from_env_is_trimmed() {
+        let credential = resolve(None, Some("\tkey \n"), None).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "key"));
+    }
+
+    #[test]
+    fn api_key_from_config_is_trimmed() {
+        let credential = resolve(None, None, Some("stored\n")).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "stored"));
+    }
+
+    #[test]
+    fn blank_env_var_counts_as_unset() {
+        let credential = resolve(Some(" "), Some("key"), Some("stored")).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "key"));
+
+        let credential = resolve(Some(""), Some("\n"), Some("stored")).unwrap();
+        assert!(matches!(credential, Credential::ApiKey(k) if k == "stored"));
+    }
+
+    #[test]
+    fn blank_stored_key_counts_as_unset() {
+        let error = resolve(None, None, Some("  ")).unwrap_err();
         assert_eq!(error.to_string(), NOT_AUTHENTICATED);
     }
 

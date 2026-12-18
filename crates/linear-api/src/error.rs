@@ -26,6 +26,9 @@ pub enum Error {
     #[error("JSON deserialization error: {0}")]
     Deserialize(#[from] serde_json::Error),
 
+    #[error("credential contains characters that are not allowed in an HTTP header")]
+    InvalidCredential,
+
     #[error("API returned no data")]
     NoData,
 

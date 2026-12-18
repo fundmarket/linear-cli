@@ -43,7 +43,7 @@ async fn main() -> Result<()> {
 
     let config = Config::load()?;
     let credential = config.resolve_credential()?;
-    let client = LinearClient::new(&credential);
+    let client = LinearClient::new(&credential)?;
 
     match &cli.command {
         Command::Me => commands::me::run(&client).await,

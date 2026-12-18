@@ -22,7 +22,7 @@ The CLI reads credentials from, in order:
 2. `LINEAR_API_KEY`: a personal API key.
 3. The config file written by `linear auth login`. Its location depends on the platform; `linear auth status` prints it.
 
-Setting both environment variables is an error.
+Setting both environment variables is an error. Surrounding whitespace is ignored, and an empty variable counts as unset.
 
 Check auth status and print the config file path:
 

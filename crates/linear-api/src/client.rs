@@ -132,9 +132,9 @@ pub struct LinearClient {
 }
 
 impl LinearClient {
-    pub fn new(credential: &Credential) -> Self {
+    pub fn new(credential: &Credential) -> Result<Self, Error> {
         let mut authorization = HeaderValue::from_str(&credential.authorization())
-            .expect("credential contains invalid header characters");
+            .map_err(|_| Error::InvalidCredential)?;
         authorization.set_sensitive(true);
 
         let mut headers = HeaderMap::new();
@@ -153,10 +153,9 @@ impl LinearClient {
             .tls_certs_only(roots)
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
-            .build()
-            .expect("failed to build HTTP client");
+            .build()?;
 
-        Self { http }
+        Ok(Self { http })
     }
 
     pub async fn execute<V: Serialize, R: DeserializeOwned>(
@@ -597,6 +596,14 @@ mod tests {
 
     fn parse(status: u16, body: &str) -> Result<Viewer, Error> {
         parse_response(StatusCode::from_u16(status).unwrap(), body.as_bytes())
+    }
+
+    #[test]
+    fn credential_with_a_newline_is_an_error() {
+        let credential = Credential::ApiKey("lin_api_abc\nxyz".to_owned());
+        let error = LinearClient::new(&credential).err().unwrap();
+        assert!(matches!(error, Error::InvalidCredential));
+        assert!(!error.to_string().contains("lin_api_abc"));
     }
 
     #[test]
