@@ -142,6 +142,8 @@ linear issue relation add "$id" blocked-by ENG-101
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
+`--assignee` takes a user ID, or `me` for the authenticated user.
+
 To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Teams, Workflow states, Labels, Projects sections below).
 
 ### Update
@@ -150,6 +152,7 @@ To obtain IDs for assignee, state, labels, or project, query the relevant resour
 linear issue update ENG-123 --title "New title"
 linear issue update ENG-123 --priority 1
 linear issue update ENG-123 --state <state-id>
+linear issue update ENG-123 --assignee me
 linear issue update ENG-123 --due-date 2026-06-01
 linear issue update ENG-123 --estimate 5
 linear issue update ENG-123 --labels <label-id1>,<label-id2>
@@ -160,6 +163,8 @@ linear issue update ENG-123 --parent none
 ```
 
 `--labels` replaces all existing labels; `--add-labels` and `--remove-labels` modify the existing set and cannot be combined with `--labels`.
+
+`--assignee` takes a user ID, or `me` for the authenticated user.
 
 `--parent` takes an issue identifier (e.g. `ENG-100`) or UUID and moves the issue under that parent; `--parent none` removes the parent. Fields not passed to `issue update` are left unchanged.
 

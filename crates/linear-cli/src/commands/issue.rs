@@ -59,9 +59,9 @@ pub enum IssueCommand {
         /// Description (markdown)
         #[arg(long)]
         description: Option<String>,
-        /// Assignee user ID
-        #[arg(long)]
-        assignee: Option<String>,
+        /// Assignee user ID, or "me" for the authenticated user
+        #[arg(long, value_name = "ID", value_parser = parse_assignee)]
+        assignee: Option<Assignee>,
         /// Workflow state ID
         #[arg(long)]
         state: Option<String>,
@@ -98,9 +98,9 @@ pub enum IssueCommand {
         /// New description (markdown)
         #[arg(long)]
         description: Option<String>,
-        /// New assignee user ID
-        #[arg(long)]
-        assignee: Option<String>,
+        /// New assignee user ID, or "me" for the authenticated user
+        #[arg(long, value_name = "ID", value_parser = parse_assignee)]
+        assignee: Option<Assignee>,
         /// New workflow state ID
         #[arg(long)]
         state: Option<String>,
@@ -192,7 +192,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 title,
                 team,
                 description.as_deref(),
-                assignee.as_deref(),
+                assignee.as_ref(),
                 state.as_deref(),
                 *priority,
                 labels,
@@ -217,10 +217,15 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             remove_labels,
             parent,
         } => {
+            let targets = targets(ids, read_stdin)?;
+            let assignee_id = match assignee {
+                Some(assignee) => Some(assignee.resolve(client).await?),
+                None => None,
+            };
             let input = IssueUpdateInput {
                 title: title.clone(),
                 description: description.clone(),
-                assignee_id: assignee.clone(),
+                assignee_id,
                 state_id: state.clone(),
                 priority: *priority,
                 estimate: *estimate,
@@ -231,7 +236,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 parent_id: parent.clone().unwrap_or_default(),
                 ..IssueUpdateInput::default()
             };
-            update(client, targets(ids, read_stdin)?, input).await
+            update(client, targets, input).await
         }
         IssueCommand::Search { query, page } => search(client, query, page.page_args()).await,
         IssueCommand::Relation { command } => crate::commands::relation::run(command, client).await,
@@ -333,7 +338,7 @@ async fn create(
     title: &str,
     team: &str,
     description: Option<&str>,
-    assignee: Option<&str>,
+    assignee: Option<&Assignee>,
     state: Option<&str>,
     priority: Option<i32>,
     labels: &[String],
@@ -343,12 +348,16 @@ async fn create(
     parent: Option<&str>,
 ) -> Result<()> {
     let team_id = resolve_team_id(client, team).await?;
+    let assignee_id = match assignee {
+        Some(assignee) => Some(assignee.resolve(client).await?),
+        None => None,
+    };
 
     let input = IssueCreateInput {
         team_id,
         title: Some(title.to_owned()),
         description: description.map(String::from),
-        assignee_id: assignee.map(String::from),
+        assignee_id,
         state_id: state.map(String::from),
         priority,
         label_ids: if labels.is_empty() {
@@ -511,6 +520,34 @@ async fn search(client: &LinearClient, query: &str, page: PageArgs) -> Result<()
     Ok(())
 }
 
+/// The user given to `--assignee`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Assignee {
+    /// The authenticated user.
+    Me,
+    /// A user ID.
+    Id(String),
+}
+
+impl Assignee {
+    /// The user ID, looking up the authenticated user for [`Assignee::Me`].
+    async fn resolve(&self, client: &LinearClient) -> Result<String> {
+        match self {
+            Self::Me => Ok(client.viewer().await?.id),
+            Self::Id(id) => Ok(id.clone()),
+        }
+    }
+}
+
+/// Matches "me" case-sensitively, as `issue list --assignee` does.
+fn parse_assignee(value: &str) -> Result<Assignee, std::convert::Infallible> {
+    Ok(if value == "me" {
+        Assignee::Me
+    } else {
+        Assignee::Id(value.to_owned())
+    })
+}
+
 fn parse_parent(value: &str) -> Result<Patch<String>, std::convert::Infallible> {
     Ok(if value == "none" {
         Patch::Clear
@@ -561,6 +598,74 @@ mod tests {
             panic!("expected issue update command");
         };
         parent
+    }
+
+    fn parse_issue(args: &[&str]) -> IssueCommand {
+        let argv = ["linear", "issue"].into_iter().chain(args.iter().copied());
+        let cli = Cli::try_parse_from(argv).unwrap();
+        let Command::Issue { command } = cli.command else {
+            panic!("expected issue command");
+        };
+        *command
+    }
+
+    fn parse_create_assignee(args: &[&str]) -> Option<Assignee> {
+        let argv = ["create", "--title", "T", "--team", "ENG"]
+            .into_iter()
+            .chain(args.iter().copied())
+            .collect::<Vec<_>>();
+        let IssueCommand::Create { assignee, .. } = parse_issue(&argv) else {
+            panic!("expected issue create command");
+        };
+        assignee
+    }
+
+    fn parse_update_assignee(args: &[&str]) -> Option<Assignee> {
+        let argv = ["update", "ENG-123"]
+            .into_iter()
+            .chain(args.iter().copied())
+            .collect::<Vec<_>>();
+        let IssueCommand::Update { assignee, .. } = parse_issue(&argv) else {
+            panic!("expected issue update command");
+        };
+        assignee
+    }
+
+    #[test]
+    fn create_assignee_me_is_the_viewer() {
+        assert_eq!(
+            parse_create_assignee(&["--assignee", "me"]),
+            Some(Assignee::Me)
+        );
+    }
+
+    #[test]
+    fn create_assignee_accepts_a_user_id() {
+        assert_eq!(
+            parse_create_assignee(&["--assignee", "user-1"]),
+            Some(Assignee::Id("user-1".to_owned()))
+        );
+    }
+
+    #[test]
+    fn update_assignee_me_is_the_viewer() {
+        assert_eq!(
+            parse_update_assignee(&["--assignee", "me"]),
+            Some(Assignee::Me)
+        );
+    }
+
+    #[test]
+    fn update_assignee_me_is_case_sensitive() {
+        assert_eq!(
+            parse_update_assignee(&["--assignee", "Me"]),
+            Some(Assignee::Id("Me".to_owned()))
+        );
+    }
+
+    #[test]
+    fn update_without_assignee_leaves_it_unchanged() {
+        assert_eq!(parse_update_assignee(&[]), None);
     }
 
     fn ids(values: &[&str]) -> Vec<String> {
