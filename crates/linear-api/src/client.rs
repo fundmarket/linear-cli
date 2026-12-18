@@ -76,6 +76,9 @@ use crate::queries::template::TemplateResponse;
 use crate::queries::template::TemplateUpdateResponse;
 use crate::queries::template::TemplateUpdateVariables;
 use crate::queries::template::TemplatesResponse;
+use crate::queries::user::USERS_QUERY;
+use crate::queries::user::UsersResponse;
+use crate::queries::user::UsersVariables;
 use crate::queries::viewer::VIEWER_QUERY;
 use crate::queries::viewer::ViewerResponse;
 use crate::queries::workflow_state::WORKFLOW_STATES_QUERY;
@@ -182,6 +185,26 @@ impl LinearClient {
     pub async fn viewer(&self) -> Result<User, Error> {
         let response: ViewerResponse = self.execute(VIEWER_QUERY, serde_json::Value::Null).await?;
         Ok(response.viewer)
+    }
+
+    /// Lists users; deactivated users are only included when `include_disabled` is set.
+    pub async fn users(
+        &self,
+        filter: Option<serde_json::Value>,
+        include_disabled: bool,
+        page: PageArgs,
+    ) -> Result<Connection<User>, Error> {
+        let response: UsersResponse = self
+            .execute(
+                USERS_QUERY,
+                UsersVariables {
+                    filter,
+                    include_disabled,
+                    page,
+                },
+            )
+            .await?;
+        Ok(response.users)
     }
 
     pub async fn issue(&self, id: &str) -> Result<Issue, Error> {

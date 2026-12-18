@@ -9,6 +9,7 @@ pub mod relation;
 pub mod state;
 pub mod team;
 pub mod template;
+pub mod user;
 
 use anyhow::Result;
 use anyhow::anyhow;

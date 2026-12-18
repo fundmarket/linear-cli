@@ -7,5 +7,6 @@ pub mod project;
 pub mod relation;
 pub mod team;
 pub mod template;
+pub mod user;
 pub mod viewer;
 pub mod workflow_state;

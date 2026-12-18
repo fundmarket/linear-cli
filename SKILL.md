@@ -1,6 +1,6 @@
 ---
 name: linear-cli
-description: Use the `linear` CLI to read and manage Linear issues, projects, teams, workflow states, cycles, comments, labels, and issue templates. Activate when the user asks you to interact with Linear — list issues, create tickets, update status, search, manage templates, etc.
+description: Use the `linear` CLI to read and manage Linear issues, projects, teams, workflow states, cycles, comments, labels, users, and issue templates. Activate when the user asks you to interact with Linear — list issues, create tickets, update status, search, manage templates, etc.
 user-invocable: false
 allowed-tools:
   - Bash(linear *)
@@ -40,7 +40,7 @@ linear auth login
 
 ## List output and paging
 
-List commands (`issue list`, `issue search`, `project list`, `cycle list`, `label list`, `state list`, `team list`, `comment list`, `template list`) print one page of results as a connection:
+List commands (`issue list`, `issue search`, `project list`, `cycle list`, `label list`, `state list`, `team list`, `comment list`, `template list`, `user list`) print one page of results as a connection:
 
 ```json
 {
@@ -142,9 +142,9 @@ linear issue relation add ENG-101 blocks "$id"
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
-`--assignee` takes a user ID, or `me` for the authenticated user.
+`--assignee` takes a user ID (find it with `linear user list`, see Users below), or `me` for the authenticated user.
 
-To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Teams, Workflow states, Labels, Projects sections below).
+To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Users, Teams, Workflow states, Labels, Projects sections below).
 
 ### Update
 
@@ -167,7 +167,7 @@ linear issue update ENG-123 --due-date none
 
 `--labels` replaces all existing labels; `--add-labels` and `--remove-labels` modify the existing set and cannot be combined with `--labels`.
 
-`--assignee` takes a user ID, or `me` for the authenticated user.
+`--assignee` takes a user ID (find it with `linear user list`, see Users below), or `me` for the authenticated user.
 
 `--parent` takes an issue identifier (e.g. `ENG-100`) or UUID and moves the issue under that parent.
 
@@ -367,6 +367,19 @@ linear template delete <template-id>
 ```
 
 Prints the `templateDelete` payload: `{ entityId, lastSyncId, success }`.
+
+---
+
+## Users
+
+```
+linear user list
+linear user list --name "jane"
+linear user list --email jane@example.com
+linear user list --include-inactive
+```
+
+`--name` matches a case-insensitive substring of the name or display name; `--email` matches the whole email, ignoring case. Filters combine (AND). Only active users are listed unless `--include-inactive` is given. Default limit: 100.
 
 ---
 

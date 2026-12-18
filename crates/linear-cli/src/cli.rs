@@ -7,6 +7,7 @@ use crate::commands::project::ProjectCommand;
 use crate::commands::state::StateCommand;
 use crate::commands::team::TeamCommand;
 use crate::commands::template::TemplateCommand;
+use crate::commands::user::UserCommand;
 use clap::Parser;
 use clap::Subcommand;
 
@@ -61,6 +62,11 @@ pub enum Command {
         #[command(subcommand)]
         command: TemplateCommand,
     },
+    /// Manage users
+    User {
+        #[command(subcommand)]
+        command: UserCommand,
+    },
     /// Manage authentication
     Auth {
         #[command(subcommand)]
@@ -83,6 +89,7 @@ impl Command {
             Self::Label { command } => command.is_write(),
             Self::State { command } => command.is_write(),
             Self::Template { command } => command.is_write(),
+            Self::User { command } => command.is_write(),
             Self::Auth { command } => command.is_write(),
         }
     }
@@ -105,6 +112,7 @@ mod tests {
             (&["team", "list"], "100"),
             (&["comment", "list"], "50"),
             (&["template", "list"], "50"),
+            (&["user", "list"], "100"),
         ];
         let cli = Cli::command();
         for (path, expected) in cases {
@@ -167,6 +175,19 @@ mod tests {
             (&["cycle", "show", "id"], false),
             (&["label", "list"], false),
             (&["state", "list"], false),
+            (&["user", "list"], false),
+            (
+                &[
+                    "user",
+                    "list",
+                    "--name",
+                    "x",
+                    "--email",
+                    "x",
+                    "--include-inactive",
+                ],
+                false,
+            ),
             (&["auth", "login", "--token", "x"], false),
             (&["auth", "logout"], false),
             (&["auth", "status"], false),

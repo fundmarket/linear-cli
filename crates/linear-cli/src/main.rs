@@ -53,6 +53,7 @@ async fn main() -> Result<()> {
         Command::Label { command } => commands::label::run(command, &client).await,
         Command::State { command } => commands::state::run(command, &client).await,
         Command::Template { command } => commands::template::run(command, &client).await,
+        Command::User { command } => commands::user::run(command, &client).await,
         Command::Auth { .. } | Command::Version => unreachable!(),
     }
 }
