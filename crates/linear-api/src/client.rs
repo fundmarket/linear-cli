@@ -614,6 +614,9 @@ fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError 
         .map(|i| &ids[i]);
     if let Some(id) = id {
         error.message = format!("{id}: {}", error.message);
+        if let Some(message) = &mut error.user_presentable_message {
+            *message = format!("{id}: {message}");
+        }
     }
     error
 }
@@ -689,6 +692,26 @@ mod tests {
         assert!(ensure_success("templateDelete", true).is_ok());
         let error = ensure_success("templateDelete", false).unwrap_err();
         assert!(matches!(error, Error::MutationFailed("templateDelete")));
+    }
+
+    #[test]
+    fn resolved_issue_errors_name_the_issue() {
+        let error: GraphQlError = serde_json::from_str(&format!(
+            r#"{{
+                "message": "Entity not found: Issue",
+                "path": ["{}"],
+                "extensions": {{"userPresentableMessage": "Could not find referenced Issue."}}
+            }}"#,
+            resolve_issues_alias(1)
+        ))
+        .unwrap();
+        let ids = ["ENG-1".to_owned(), "ENG-999".to_owned()];
+        let error = name_resolved_issue(error, &ids);
+        assert_eq!(error.message, "ENG-999: Entity not found: Issue");
+        assert_eq!(
+            error.to_string(),
+            "ENG-999: Could not find referenced Issue."
+        );
     }
 
     #[test]
