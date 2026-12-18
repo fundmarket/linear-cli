@@ -1,17 +1,20 @@
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
 
 #[derive(Debug, Subcommand)]
 pub enum CommentCommand {
     /// List comments on an issue
+    #[command(mut_arg("limit", default_limit("50")))]
     List {
         /// Issue ID or identifier (e.g. ENG-123)
         issue: String,
-        /// Maximum number of results
-        #[arg(long, default_value = "50")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Add a comment to an issue
     Create {
@@ -35,14 +38,14 @@ impl CommentCommand {
 
 pub async fn run(command: &CommentCommand, client: &LinearClient) -> Result<()> {
     match command {
-        CommentCommand::List { issue, limit } => list(client, issue, *limit).await,
+        CommentCommand::List { issue, page } => list(client, issue, page.page_args()).await,
         CommentCommand::Create { issue, body } => create(client, issue, body).await,
     }
 }
 
-async fn list(client: &LinearClient, issue: &str, limit: i32) -> Result<()> {
-    let connection = client.issue_comments(issue, Some(limit)).await?;
-    print_json(&connection.nodes)?;
+async fn list(client: &LinearClient, issue: &str, page: PageArgs) -> Result<()> {
+    let connection = client.issue_comments(issue, page).await?;
+    print_json(&connection)?;
     Ok(())
 }
 

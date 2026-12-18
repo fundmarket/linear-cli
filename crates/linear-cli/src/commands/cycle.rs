@@ -1,11 +1,15 @@
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
 
 #[derive(Debug, Subcommand)]
 pub enum CycleCommand {
     /// List cycles
+    #[command(mut_arg("limit", default_limit("20")))]
     List {
         /// Filter by team key
         #[arg(long)]
@@ -13,9 +17,8 @@ pub enum CycleCommand {
         /// Show only active cycles
         #[arg(long)]
         active: bool,
-        /// Maximum number of results
-        #[arg(long, default_value = "20")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Show cycle details
     Show {
@@ -35,11 +38,9 @@ impl CycleCommand {
 
 pub async fn run(command: &CycleCommand, client: &LinearClient) -> Result<()> {
     match command {
-        CycleCommand::List {
-            team,
-            active,
-            limit,
-        } => list(client, team, *active, *limit).await,
+        CycleCommand::List { team, active, page } => {
+            list(client, team, *active, page.page_args()).await
+        }
         CycleCommand::Show { id } => show(client, id).await,
     }
 }
@@ -48,7 +49,7 @@ async fn list(
     client: &LinearClient,
     team: &Option<String>,
     active: bool,
-    limit: i32,
+    page: PageArgs,
 ) -> Result<()> {
     let mut filter = serde_json::Map::new();
 
@@ -68,8 +69,8 @@ async fn list(
         Some(serde_json::Value::Object(filter))
     };
 
-    let connection = client.cycles(filter_value, Some(limit)).await?;
-    print_json(&connection.nodes)?;
+    let connection = client.cycles(filter_value, page).await?;
+    print_json(&connection)?;
     Ok(())
 }
 

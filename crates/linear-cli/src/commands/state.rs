@@ -1,11 +1,15 @@
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
 
 #[derive(Debug, Subcommand)]
 pub enum StateCommand {
-    /// List workflow states, ordered by team and position
+    /// List workflow states, ordered by team and position within the page
+    #[command(mut_arg("limit", default_limit("100")))]
     List {
         /// Filter by team key
         #[arg(long)]
@@ -19,9 +23,8 @@ pub enum StateCommand {
             value_parser = ["triage", "backlog", "unstarted", "started", "completed", "canceled"],
         )]
         state_type: Option<String>,
-        /// Maximum number of results
-        #[arg(long, default_value = "100")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
 }
 
@@ -40,8 +43,8 @@ pub async fn run(command: &StateCommand, client: &LinearClient) -> Result<()> {
             team,
             name,
             state_type,
-            limit,
-        } => list(client, team, name, state_type, *limit).await,
+            page,
+        } => list(client, team, name, state_type, page.page_args()).await,
     }
 }
 
@@ -50,7 +53,7 @@ async fn list(
     team: &Option<String>,
     name: &Option<String>,
     state_type: &Option<String>,
-    limit: i32,
+    page: PageArgs,
 ) -> Result<()> {
     let mut filter = serde_json::Map::new();
 
@@ -73,16 +76,13 @@ async fn list(
         Some(serde_json::Value::Object(filter))
     };
 
-    let mut states = client
-        .workflow_states(filter_value, Some(limit))
-        .await?
-        .nodes;
-    states.sort_by(|a, b| {
+    let mut connection = client.workflow_states(filter_value, page).await?;
+    connection.nodes.sort_by(|a, b| {
         a.team
             .key
             .cmp(&b.team.key)
             .then(a.position.total_cmp(&b.position))
     });
-    print_json(&states)?;
+    print_json(&connection)?;
     Ok(())
 }

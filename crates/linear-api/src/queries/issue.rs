@@ -1,4 +1,5 @@
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::types::issue::Issue;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
@@ -172,19 +173,15 @@ pub struct IdVariable {
 pub struct IssuesVariables {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub after: Option<String>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }
 
 #[derive(Debug, Serialize)]
 pub struct SearchIssuesVariables {
     pub term: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub after: Option<String>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }
 
 #[derive(Debug, Serialize)]

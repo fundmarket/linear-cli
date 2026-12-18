@@ -1,23 +1,35 @@
 use crate::commands::resolve_team_id;
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Context;
 use anyhow::Result;
+use clap::ArgGroup;
 use clap::Subcommand;
+use linear_api::Connection;
 use linear_api::IssueTemplate;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
+use linear_api::PageInfo;
 use linear_api::TemplateCreateInput;
 use linear_api::TemplateUpdateInput;
 
 #[derive(Debug, Subcommand)]
 pub enum TemplateCommand {
     /// List issue templates
+    ///
+    /// Only templates of one team can be paged; without --team, results past
+    /// --limit are dropped.
+    #[command(
+        mut_arg("limit", default_limit("50")),
+        group = ArgGroup::new("cursor").args(["after"]).requires("team"),
+    )]
     List {
         /// Filter by team key (e.g. ENG)
         #[arg(long)]
         team: Option<String>,
-        /// Maximum number of results
-        #[arg(long, default_value = "50")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Show template details
     Show {
@@ -75,7 +87,9 @@ impl TemplateCommand {
 
 pub async fn run(command: &TemplateCommand, client: &LinearClient) -> Result<()> {
     match command {
-        TemplateCommand::List { team, limit } => list(client, team.as_deref(), *limit).await,
+        TemplateCommand::List { team, page } => {
+            list(client, team.as_deref(), page.page_args()).await
+        }
         TemplateCommand::Show { id } => show(client, id).await,
         TemplateCommand::Create {
             name,
@@ -113,20 +127,33 @@ pub async fn run(command: &TemplateCommand, client: &LinearClient) -> Result<()>
     }
 }
 
-async fn list(client: &LinearClient, team: Option<&str>, limit: i32) -> Result<()> {
-    let templates: Vec<IssueTemplate> = match team {
+async fn list(client: &LinearClient, team: Option<&str>, page: PageArgs) -> Result<()> {
+    let connection: Connection<IssueTemplate> = match team {
         Some(key) => {
             let team_id = resolve_team_id(client, key).await?;
-            client.team_templates(&team_id, Some(limit)).await?.nodes
+            client.team_templates(&team_id, page).await?
         }
         None => {
-            let mut all = client.templates().await?;
-            all.truncate(limit.max(0) as usize);
-            all
+            let limit = page.first.map_or(usize::MAX, |first| first as usize);
+            first_page(client.templates().await?, limit)
         }
     };
-    print_json(&templates)?;
+    print_json(&connection)?;
     Ok(())
+}
+
+/// The first `limit` nodes of an unpaginated list, as a connection without
+/// cursors.
+fn first_page<T>(mut nodes: Vec<T>, limit: usize) -> Connection<T> {
+    let has_next_page = nodes.len() > limit;
+    nodes.truncate(limit);
+    Connection {
+        nodes,
+        page_info: PageInfo {
+            has_next_page,
+            end_cursor: None,
+        },
+    }
 }
 
 async fn show(client: &LinearClient, id: &str) -> Result<()> {
@@ -190,4 +217,41 @@ async fn delete(client: &LinearClient, id: &str) -> Result<()> {
     let success = client.delete_template(id).await?;
     print_json(&serde_json::json!({ "success": success }))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cli::Cli;
+    use clap::Parser;
+
+    fn parse_list(args: &[&str]) -> Result<Cli, clap::Error> {
+        Cli::try_parse_from(
+            ["linear", "template", "list"]
+                .into_iter()
+                .chain(args.iter().copied()),
+        )
+    }
+
+    #[test]
+    fn first_page_reports_dropped_nodes() {
+        let page = first_page(vec![1, 2, 3], 2);
+        assert_eq!(page.nodes, [1, 2]);
+        assert!(page.page_info.has_next_page);
+        assert_eq!(page.page_info.end_cursor, None);
+    }
+
+    #[test]
+    fn first_page_without_dropped_nodes_is_the_last() {
+        let page = first_page(vec![1, 2], 2);
+        assert_eq!(page.nodes, [1, 2]);
+        assert!(!page.page_info.has_next_page);
+    }
+
+    #[test]
+    fn after_requires_team() {
+        assert!(parse_list(&["--after", "abc"]).is_err());
+        assert!(parse_list(&["--team", "ENG", "--after", "abc"]).is_ok());
+        assert!(parse_list(&["--limit", "5"]).is_ok());
+    }
 }

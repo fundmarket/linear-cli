@@ -2,6 +2,7 @@ use crate::credential::Credential;
 use crate::error::Error;
 use crate::error::GraphQlError;
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::queries::comment::COMMENT_CREATE_MUTATION;
 use crate::queries::comment::CommentCreateInput;
 use crate::queries::comment::CommentCreateResponse;
@@ -185,18 +186,10 @@ impl LinearClient {
     pub async fn issues(
         &self,
         filter: Option<serde_json::Value>,
-        first: Option<i32>,
-        after: Option<String>,
+        page: PageArgs,
     ) -> Result<Connection<Issue>, Error> {
         let response: IssuesResponse = self
-            .execute(
-                ISSUES_QUERY,
-                IssuesVariables {
-                    filter,
-                    first,
-                    after,
-                },
-            )
+            .execute(ISSUES_QUERY, IssuesVariables { filter, page })
             .await?;
         Ok(response.issues)
     }
@@ -204,15 +197,14 @@ impl LinearClient {
     pub async fn search_issues(
         &self,
         term: &str,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<Issue>, Error> {
         let response: SearchIssuesResponse = self
             .execute(
                 SEARCH_ISSUES_QUERY,
                 SearchIssuesVariables {
                     term: term.to_owned(),
-                    first,
-                    after: None,
+                    page,
                 },
             )
             .await?;
@@ -347,13 +339,8 @@ impl LinearClient {
         Ok(response.team)
     }
 
-    pub async fn teams(&self, first: Option<i32>) -> Result<Connection<Team>, Error> {
-        #[derive(Serialize)]
-        struct Vars {
-            #[serde(skip_serializing_if = "Option::is_none")]
-            first: Option<i32>,
-        }
-        let response: TeamsResponse = self.execute(TEAMS_QUERY, Vars { first }).await?;
+    pub async fn teams(&self, page: PageArgs) -> Result<Connection<Team>, Error> {
+        let response: TeamsResponse = self.execute(TEAMS_QUERY, page).await?;
         Ok(response.teams)
     }
 
@@ -362,10 +349,10 @@ impl LinearClient {
     pub async fn labels(
         &self,
         filter: Option<serde_json::Value>,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<IssueLabel>, Error> {
         let response: LabelsResponse = self
-            .execute(LABELS_QUERY, LabelsVariables { filter, first })
+            .execute(LABELS_QUERY, LabelsVariables { filter, page })
             .await?;
         Ok(response.issue_labels)
     }
@@ -375,12 +362,12 @@ impl LinearClient {
     pub async fn workflow_states(
         &self,
         filter: Option<serde_json::Value>,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<WorkflowStateDetails>, Error> {
         let response: WorkflowStatesResponse = self
             .execute(
                 WORKFLOW_STATES_QUERY,
-                WorkflowStatesVariables { filter, first },
+                WorkflowStatesVariables { filter, page },
             )
             .await?;
         Ok(response.workflow_states)
@@ -398,10 +385,10 @@ impl LinearClient {
     pub async fn projects(
         &self,
         filter: Option<serde_json::Value>,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<Project>, Error> {
         let response: ProjectsResponse = self
-            .execute(PROJECTS_QUERY, ProjectsVariables { filter, first })
+            .execute(PROJECTS_QUERY, ProjectsVariables { filter, page })
             .await?;
         Ok(response.projects)
     }
@@ -418,10 +405,10 @@ impl LinearClient {
     pub async fn cycles(
         &self,
         filter: Option<serde_json::Value>,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<Cycle>, Error> {
         let response: CyclesResponse = self
-            .execute(CYCLES_QUERY, CyclesVariables { filter, first })
+            .execute(CYCLES_QUERY, CyclesVariables { filter, page })
             .await?;
         Ok(response.cycles)
     }
@@ -431,14 +418,14 @@ impl LinearClient {
     pub async fn issue_comments(
         &self,
         issue_id: &str,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<Comment>, Error> {
         let response: IssueCommentsResponse = self
             .execute(
                 ISSUE_COMMENTS_QUERY,
                 IssueCommentsVariables {
                     id: issue_id.to_owned(),
-                    first,
+                    page,
                 },
             )
             .await?;
@@ -479,20 +466,20 @@ impl LinearClient {
     pub async fn team_templates(
         &self,
         team_id: &str,
-        first: Option<i32>,
+        page: PageArgs,
     ) -> Result<Connection<IssueTemplate>, Error> {
         #[derive(Serialize)]
         struct Vars {
             id: String,
-            #[serde(skip_serializing_if = "Option::is_none")]
-            first: Option<i32>,
+            #[serde(flatten)]
+            page: PageArgs,
         }
         let response: TeamTemplatesResponse = self
             .execute(
                 TEAM_TEMPLATES_QUERY,
                 Vars {
                     id: team_id.to_owned(),
-                    first,
+                    page,
                 },
             )
             .await?;

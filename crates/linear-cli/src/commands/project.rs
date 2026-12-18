@@ -1,15 +1,18 @@
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
 
 #[derive(Debug, Subcommand)]
 pub enum ProjectCommand {
     /// List projects
+    #[command(mut_arg("limit", default_limit("50")))]
     List {
-        /// Maximum number of results
-        #[arg(long, default_value = "50")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Show project details
     Show {
@@ -29,14 +32,14 @@ impl ProjectCommand {
 
 pub async fn run(command: &ProjectCommand, client: &LinearClient) -> Result<()> {
     match command {
-        ProjectCommand::List { limit } => list(client, *limit).await,
+        ProjectCommand::List { page } => list(client, page.page_args()).await,
         ProjectCommand::Show { id } => show(client, id).await,
     }
 }
 
-async fn list(client: &LinearClient, limit: i32) -> Result<()> {
-    let connection = client.projects(None, Some(limit)).await?;
-    print_json(&connection.nodes)?;
+async fn list(client: &LinearClient, page: PageArgs) -> Result<()> {
+    let connection = client.projects(None, page).await?;
+    print_json(&connection)?;
     Ok(())
 }
 

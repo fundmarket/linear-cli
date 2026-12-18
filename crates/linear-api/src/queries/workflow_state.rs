@@ -1,11 +1,12 @@
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::types::workflow_state::WorkflowStateDetails;
 use serde::Deserialize;
 use serde::Serialize;
 
 pub const WORKFLOW_STATES_QUERY: &str = r#"
-    query WorkflowStates($filter: WorkflowStateFilter, $first: Int) {
-        workflowStates(filter: $filter, first: $first) {
+    query WorkflowStates($filter: WorkflowStateFilter, $first: Int, $after: String) {
+        workflowStates(filter: $filter, first: $first, after: $after) {
             nodes {
                 id name type color description position team { id name key }
             }
@@ -24,6 +25,6 @@ pub struct WorkflowStatesResponse {
 pub struct WorkflowStatesVariables {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }

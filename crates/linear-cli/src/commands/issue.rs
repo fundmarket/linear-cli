@@ -1,6 +1,8 @@
 use crate::commands::relation::RelationCommand;
 use crate::commands::resolve_team_id;
 use crate::output::print_json;
+use crate::paging::Paging;
+use crate::paging::default_limit;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::bail;
@@ -12,6 +14,7 @@ use linear_api::IssueRelationCreateInput;
 use linear_api::IssueRelationType;
 use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
+use linear_api::PageArgs;
 use linear_api::Patch;
 use linear_api::queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
 use std::collections::HashSet;
@@ -19,6 +22,7 @@ use std::collections::HashSet;
 #[derive(Debug, Subcommand)]
 pub enum IssueCommand {
     /// List issues
+    #[command(mut_arg("limit", default_limit("50")))]
     List {
         /// Filter by team key (e.g. ENG)
         #[arg(long)]
@@ -35,9 +39,8 @@ pub enum IssueCommand {
         /// Filter by project name
         #[arg(long)]
         project: Option<String>,
-        /// Maximum number of results
-        #[arg(long, default_value = "50")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Show issue details
     Show {
@@ -129,12 +132,12 @@ pub enum IssueCommand {
         parent: Option<Patch<String>>,
     },
     /// Search issues by text
+    #[command(mut_arg("limit", default_limit("20")))]
     Search {
         /// Search query
         query: String,
-        /// Maximum number of results
-        #[arg(long, default_value = "20")]
-        limit: i32,
+        #[command(flatten)]
+        page: Paging,
     },
     /// Manage issue relations (blocks, blocked by, related, duplicates)
     Relation {
@@ -162,8 +165,19 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             state,
             label,
             project,
-            limit,
-        } => list(client, team, assignee, state, label, project, *limit).await,
+            page,
+        } => {
+            list(
+                client,
+                team,
+                assignee,
+                state,
+                label,
+                project,
+                page.page_args(),
+            )
+            .await
+        }
         IssueCommand::Show { id, field } => show(client, id, field).await,
         IssueCommand::Create {
             title,
@@ -226,7 +240,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             };
             update(client, targets(ids, read_stdin)?, input).await
         }
-        IssueCommand::Search { query, limit } => search(client, query, *limit).await,
+        IssueCommand::Search { query, page } => search(client, query, page.page_args()).await,
         IssueCommand::Relation { command } => crate::commands::relation::run(command, client).await,
     }
 }
@@ -239,7 +253,7 @@ async fn list(
     state: &Option<String>,
     label: &Option<String>,
     project: &Option<String>,
-    limit: i32,
+    page: PageArgs,
 ) -> Result<()> {
     let mut filter = serde_json::Map::new();
 
@@ -287,8 +301,8 @@ async fn list(
         Some(serde_json::Value::Object(filter))
     };
 
-    let connection = client.issues(filter_value, Some(limit), None).await?;
-    print_json(&connection.nodes)?;
+    let connection = client.issues(filter_value, page).await?;
+    print_json(&connection)?;
     Ok(())
 }
 
@@ -521,9 +535,9 @@ async fn update_in_batches(
     Ok(updated)
 }
 
-async fn search(client: &LinearClient, query: &str, limit: i32) -> Result<()> {
-    let connection = client.search_issues(query, Some(limit)).await?;
-    print_json(&connection.nodes)?;
+async fn search(client: &LinearClient, query: &str, page: PageArgs) -> Result<()> {
+    let connection = client.search_issues(query, page).await?;
+    print_json(&connection)?;
     Ok(())
 }
 

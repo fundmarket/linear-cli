@@ -38,6 +38,29 @@ linear auth login
 
 ---
 
+## List output and paging
+
+List commands (`issue list`, `issue search`, `project list`, `cycle list`, `label list`, `state list`, `team list`, `comment list`, `template list`) print one page of results as a connection:
+
+```json
+{
+  "nodes": [ ... ],
+  "pageInfo": { "hasNextPage": true, "endCursor": "<cursor>" }
+}
+```
+
+Read the results from `.nodes` (e.g. `jq '.nodes[]'`). `--limit` sets the page size (1–250; the default differs per command). When `hasNextPage` is `true`, fetch the next page by passing `endCursor` to `--after`:
+
+```sh
+page=$(linear issue list --team ENG --limit 100)
+cursor=$(jq -r '.pageInfo.endCursor' <<<"$page")
+linear issue list --team ENG --limit 100 --after "$cursor"
+```
+
+A cursor is only valid for the command and filters it was issued under: repeat the same filters (`--team`, `--state`, …) when passing `--after`.
+
+---
+
 ## Issues
 
 ### List
@@ -126,7 +149,7 @@ Pass several IDs to give every issue the same update; `-` reads whitespace-separ
 
 ```
 linear issue update ENG-1 ENG-2 ENG-3 --priority 2 --add-labels <label-id>
-linear issue list --team ENG --label stale | jq -r '.[].identifier' | linear issue update - --priority 4
+linear issue list --team ENG --label stale | jq -r '.nodes[].identifier' | linear issue update - --priority 4
 ```
 
 With several IDs or `-`, the output is a JSON array of the updated issues, even if stdin held a single ID. `--title` and `--description` are only allowed for a single issue, and `--state` only when all issues are in the same team (state IDs are per team). Updates are sent 50 issues per request; if a later request fails, the error lists which issues were updated and which weren't.
@@ -136,7 +159,7 @@ With several IDs or `-`, the output is a JSON array of the updated issues, even 
 Look up the team's completed state, then move the issues to it. A team can have several completed states (e.g. *Released* and *Done*); pick the one you mean by name:
 
 ```
-state=$(linear state list --team ENG --type completed --name "Done" | jq -r '.[0].id')
+state=$(linear state list --team ENG --type completed --name "Done" | jq -r '.nodes[0].id')
 linear issue update ENG-123 ENG-124 --state "$state"
 ```
 
@@ -151,7 +174,7 @@ linear issue relation add ENG-123 duplicate-of ENG-100
 linear issue relation remove ENG-123 blocked-by ENG-456
 ```
 
-Relation types are read from the first issue's perspective: `blocks`, `blocked-by`, `related`, `duplicate-of`, `duplicated-by`, `similar`. `list` returns relations in both directions, each as `{ id, type, issue }` where `issue` is the other issue. `remove` deletes the matching relation, so you don't need the relation ID.
+Relation types are read from the first issue's perspective: `blocks`, `blocked-by`, `related`, `duplicate-of`, `duplicated-by`, `similar`. `list` returns a plain array (not a connection) of relations in both directions, each as `{ id, type, issue }` where `issue` is the other issue. `remove` deletes the matching relation, so you don't need the relation ID.
 
 ---
 
@@ -163,14 +186,19 @@ linear comment list ENG-123 --limit 10
 linear comment create ENG-123 --body "Confirmed fixed on staging."
 ```
 
+`comment list` default limit: 50.
+
 ---
 
 ## Teams
 
 ```
 linear team list
+linear team list --limit 10
 linear team show <team-id>
 ```
+
+Default limit: 100.
 
 Use team output to get `id` values needed by other commands, or `key` values for `--team` flags (matched case-insensitively, so `eng` works for `ENG`).
 
@@ -185,7 +213,7 @@ linear state list --team ENG --name "In Review"
 linear state list --team ENG --type completed
 ```
 
-Returns states ordered by team and position, each with `id`, `name`, `type`, `color`, `description`, `position` and `team`. `--name` is an exact, case-insensitive match. `--type` is one of `triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`. Default limit: 100.
+Returns states ordered by team and position (within the returned page), each with `id`, `name`, `type`, `color`, `description`, `position` and `team`. `--name` is an exact, case-insensitive match. `--type` is one of `triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`. Default limit: 100.
 
 Use this to look up the state ID for `issue create --state` and `issue update --state`. State names are per team, so pass `--team` when looking up a single state.
 
@@ -199,6 +227,8 @@ linear project list --limit 20
 linear project show <project-id>
 ```
 
+Default limit: 50.
+
 ---
 
 ## Cycles
@@ -210,6 +240,8 @@ linear cycle list --active
 linear cycle show <cycle-id>
 ```
 
+Default limit: 20.
+
 ---
 
 ## Labels
@@ -218,6 +250,8 @@ linear cycle show <cycle-id>
 linear label list
 linear label list --team ENG
 ```
+
+Default limit: 100.
 
 ---
 
@@ -232,6 +266,8 @@ linear template list --limit 20
 ```
 
 Omit `--team` to list all accessible templates. Default limit: 50.
+
+Only one team's templates can be paged, so `--after` requires `--team`. Without `--team`, the output has no cursors and `hasNextPage` says whether `--limit` cut off any templates; raise `--limit` (up to 250) to see more.
 
 ### Show
 
@@ -308,11 +344,11 @@ linear issue create --title "..." --team ENG | jq -r '.identifier'
 **Move an issue to a named state:**
 
 ```sh
-state=$(linear state list --team ENG --name "In Review" | jq -r '.[0].id')
+state=$(linear state list --team ENG --name "In Review" | jq -r '.nodes[0].id')
 linear issue update ENG-123 --state "$state"
 ```
 
-`.[0].id` is `null` if no state matched, so check it before updating.
+`.nodes[0].id` is `null` if no state matched, so check it before updating.
 
 **List active cycles for a team:**
 

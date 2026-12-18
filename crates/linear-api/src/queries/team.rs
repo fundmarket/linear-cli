@@ -12,8 +12,8 @@ pub const TEAM_QUERY: &str = r#"
 "#;
 
 pub const TEAMS_QUERY: &str = r#"
-    query Teams($first: Int) {
-        teams(first: $first) {
+    query Teams($first: Int, $after: String) {
+        teams(first: $first, after: $after) {
             nodes {
                 id name key description color icon private
                 cyclesEnabled issueEstimationType createdAt updatedAt

@@ -1,11 +1,12 @@
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::types::label::IssueLabel;
 use serde::Deserialize;
 use serde::Serialize;
 
 pub const LABELS_QUERY: &str = r#"
-    query IssueLabels($filter: IssueLabelFilter, $first: Int) {
-        issueLabels(filter: $filter, first: $first) {
+    query IssueLabels($filter: IssueLabelFilter, $first: Int, $after: String) {
+        issueLabels(filter: $filter, first: $first, after: $after) {
             nodes {
                 id name color description isGroup createdAt
             }
@@ -24,6 +25,6 @@ pub struct LabelsResponse {
 pub struct LabelsVariables {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }

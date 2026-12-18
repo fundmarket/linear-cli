@@ -9,6 +9,7 @@ pub use client::LinearClient;
 pub use credential::Credential;
 pub use error::Error;
 pub use pagination::Connection;
+pub use pagination::PageArgs;
 pub use pagination::PageInfo;
 pub use types::Comment;
 pub use types::Cycle;

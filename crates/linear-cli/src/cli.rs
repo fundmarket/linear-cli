@@ -91,6 +91,35 @@ impl Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn list_commands_keep_their_default_limit() {
+        let cases: &[(&[&str], &str)] = &[
+            (&["issue", "list"], "50"),
+            (&["issue", "search"], "20"),
+            (&["project", "list"], "50"),
+            (&["cycle", "list"], "20"),
+            (&["label", "list"], "100"),
+            (&["state", "list"], "100"),
+            (&["team", "list"], "100"),
+            (&["comment", "list"], "50"),
+            (&["template", "list"], "50"),
+        ];
+        let cli = Cli::command();
+        for (path, expected) in cases {
+            let command = path.iter().fold(&cli, |command, name| {
+                command
+                    .find_subcommand(name)
+                    .unwrap_or_else(|| panic!("no subcommand {name} in {path:?}"))
+            });
+            let limit = command
+                .get_arguments()
+                .find(|arg| arg.get_id() == "limit")
+                .unwrap_or_else(|| panic!("{path:?} has no --limit"));
+            assert_eq!(limit.get_default_values(), [*expected], "{path:?}");
+        }
+    }
 
     #[test]
     fn classifies_write_commands() {
@@ -110,6 +139,10 @@ mod tests {
             (&["template", "update", "id", "--name", "x"], true),
             (&["template", "delete", "id"], true),
             (&["issue", "list"], false),
+            (
+                &["issue", "list", "--limit", "250", "--after", "abc"],
+                false,
+            ),
             (&["issue", "show", "ENG-1"], false),
             (&["issue", "search", "x"], false),
             (&["issue", "relation", "list", "ENG-1"], false),
@@ -119,6 +152,7 @@ mod tests {
             (&["project", "list"], false),
             (&["project", "show", "id"], false),
             (&["team", "list"], false),
+            (&["team", "list", "--limit", "5", "--after", "abc"], false),
             (&["team", "show", "ENG"], false),
             (&["cycle", "list"], false),
             (&["cycle", "show", "id"], false),

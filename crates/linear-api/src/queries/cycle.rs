@@ -1,4 +1,5 @@
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::types::cycle::Cycle;
 use serde::Deserialize;
 use serde::Serialize;
@@ -13,8 +14,8 @@ pub const CYCLE_QUERY: &str = r#"
 "#;
 
 pub const CYCLES_QUERY: &str = r#"
-    query Cycles($filter: CycleFilter, $first: Int) {
-        cycles(filter: $filter, first: $first) {
+    query Cycles($filter: CycleFilter, $first: Int, $after: String) {
+        cycles(filter: $filter, first: $first, after: $after) {
             nodes {
                 id name number startsAt endsAt isActive isNext isPast
                 progress team { id name key } completedAt
@@ -38,6 +39,6 @@ pub struct CyclesResponse {
 pub struct CyclesVariables {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }

@@ -1,12 +1,13 @@
 use crate::pagination::Connection;
+use crate::pagination::PageArgs;
 use crate::types::comment::Comment;
 use serde::Deserialize;
 use serde::Serialize;
 
 pub const ISSUE_COMMENTS_QUERY: &str = r#"
-    query IssueComments($id: String!, $first: Int) {
+    query IssueComments($id: String!, $first: Int, $after: String) {
         issue(id: $id) {
-            comments(first: $first) {
+            comments(first: $first, after: $after) {
                 nodes {
                     id body user { id name displayName }
                     createdAt updatedAt editedAt url
@@ -54,8 +55,8 @@ pub struct CommentPayload {
 #[derive(Debug, Serialize)]
 pub struct IssueCommentsVariables {
     pub id: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub first: Option<i32>,
+    #[serde(flatten)]
+    pub page: PageArgs,
 }
 
 #[derive(Debug, Serialize)]
