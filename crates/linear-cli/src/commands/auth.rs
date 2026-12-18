@@ -5,17 +5,42 @@ use clap::Subcommand;
 use linear_api::Credential;
 use linear_api::LinearClient;
 
+const LOGIN_HELP: &str = r##"Checks the key against Linear, then stores it in the config file. Without
+--token, prompts for the key and reads it from stdin.
+
+Examples:
+  linear auth login
+  linear auth login --token "$LINEAR_KEY"
+"##;
+
+const LOGOUT_HELP: &str = r##"Removes the API key from the config file. LINEAR_ACCESS_TOKEN and
+LINEAR_API_KEY are not affected.
+
+Examples:
+  linear auth logout
+"##;
+
+const STATUS_HELP: &str = r##"Prints the config file path and the authenticated user to stderr. Exits
+non-zero when no credential is set or the credential fails to authenticate.
+
+Examples:
+  linear auth status
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum AuthCommand {
     /// Authenticate with a Linear API key
+    #[command(after_long_help = LOGIN_HELP)]
     Login {
         /// API key (reads from stdin if not provided)
         #[arg(long)]
         token: Option<String>,
     },
     /// Remove stored credentials
+    #[command(after_long_help = LOGOUT_HELP)]
     Logout,
     /// Show current authentication status
+    #[command(after_long_help = STATUS_HELP)]
     Status,
 }
 

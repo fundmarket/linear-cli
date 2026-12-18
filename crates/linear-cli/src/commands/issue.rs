@@ -20,9 +20,88 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::path::PathBuf;
 
+const LIST_HELP: &str = r##"Filters combine (AND). --team and --state match exactly and --assignee and
+--project match a substring, all ignoring case; --assignee me matches the
+authenticated user. --label matches issues with a label of that name,
+ignoring case. Prints a connection; see `linear help` for paging.
+
+Examples:
+  linear issue list --team ENG
+  linear issue list --assignee me --state "In Progress"
+  linear issue list --assignee "Jane"
+  linear issue list --project "Q2 Launch" --label bug
+  linear issue list --team ENG --limit 100 | jq -r '.nodes[].identifier'
+"##;
+
+const SHOW_HELP: &str = r##"Prints the issue as JSON. With --field, prints only the named fields as
+plain values, each on its own line. Field names may be snake_case or
+camelCase.
+
+Examples:
+  linear issue show ENG-123
+  linear issue show ENG-123 --field title
+  # The git branch name for the issue
+  linear issue show ENG-123 --field branch_name
+"##;
+
+const CREATE_HELP: &str = r##"Prints the created issue. --assignee, --state, --labels and --project take
+IDs: look them up with `linear user list`, `linear state list`, `linear label
+list` and `linear project list`. --description-file reads multi-line
+markdown from a file, or from stdin with "-", without shell quoting.
+
+Examples:
+  linear issue create --title "Fix login redirect" --team ENG
+  linear issue create --title "Add dark mode" --team DESIGN \
+    --description "Support prefers-color-scheme" --priority 2 \
+    --assignee me --labels <label-id1>,<label-id2> \
+    --estimate 3 --due-date 2026-05-01 --parent ENG-100
+  linear issue create --title "Add dark mode" --team DESIGN --description-file description.md
+  printf '## Summary\n\nSupport dark mode.\n' | linear issue create --title "Add dark mode" --team DESIGN --description-file -
+  # Capture the new issue's identifier, e.g. to add relations with `linear issue relation add`
+  id=$(linear issue create --title "..." --team ENG | jq -r '.identifier')
+"##;
+
+const UPDATE_HELP: &str = r##"Fields not passed are left unchanged; "none" clears a field. --labels
+replaces all labels, while --add-labels and --remove-labels change the
+existing set. --state takes a state ID: look it up with `linear state list`.
+
+With one ID, prints the updated issue. With several IDs, or "-" to read
+whitespace-separated IDs from stdin, prints a JSON array of the updated
+issues, even if stdin held a single ID. Several issues can't take --title,
+--description or --description-file, and take --state only if they are all
+in the same team, since state IDs are per team. Updates are sent 50 issues
+per request; if a later request fails, the error lists which issues were
+updated and which weren't.
+
+Examples:
+  linear issue update ENG-123 --title "New title"
+  linear issue update ENG-123 --description-file description.md
+  linear issue update ENG-123 --priority 1 --assignee me
+  linear issue update ENG-123 --add-labels <label-id> --remove-labels <label-id>
+  linear issue update ENG-123 --parent ENG-100
+  linear issue update ENG-123 --parent none --assignee none --estimate none --due-date none
+  linear issue update ENG-1 ENG-2 ENG-3 --priority 2
+  linear issue list --team ENG --label stale | jq -r '.nodes[].identifier' | linear issue update - --priority 4
+  # Move issues to a named state; check that the lookup isn't null first
+  state=$(linear state list --team ENG --name "In Review" | jq -r '.nodes[0].id')
+  linear issue update ENG-123 --state "$state"
+  # Complete issues: a team can have several completed states, so pick one by name
+  state=$(linear state list --team ENG --type completed --name "Done" | jq -r '.nodes[0].id')
+  linear issue update ENG-123 ENG-124 --state "$state"
+"##;
+
+const SEARCH_HELP: &str = r##"Full-text search across all issues. Prints a connection; see `linear help`
+for paging.
+
+Examples:
+  linear issue search "auth token expiry"
+  linear issue search "payment" --limit 5
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum IssueCommand {
     /// List issues
+    #[command(after_long_help = LIST_HELP)]
     #[command(mut_arg("limit", default_limit("50")))]
     List {
         /// Filter by team key (e.g. ENG)
@@ -44,6 +123,7 @@ pub enum IssueCommand {
         page: Paging,
     },
     /// Show issue details
+    #[command(after_long_help = SHOW_HELP)]
     Show {
         /// Issue ID or identifier (e.g. ENG-123)
         id: String,
@@ -52,6 +132,7 @@ pub enum IssueCommand {
         field: Vec<String>,
     },
     /// Create a new issue
+    #[command(after_long_help = CREATE_HELP)]
     Create {
         /// Issue title
         #[arg(long)]
@@ -94,6 +175,7 @@ pub enum IssueCommand {
     ///
     /// With more than one ID, or with "-", every issue gets the same update
     /// and the output is a JSON array.
+    #[command(after_long_help = UPDATE_HELP)]
     Update {
         /// Issue IDs or identifiers (e.g. ENG-123); "-" reads whitespace-separated IDs from stdin
         #[arg(required = true, value_name = "ID")]
@@ -136,6 +218,7 @@ pub enum IssueCommand {
         parent: Option<Patch<String>>,
     },
     /// Search issues by text
+    #[command(after_long_help = SEARCH_HELP)]
     #[command(mut_arg("limit", default_limit("20")))]
     Search {
         /// Search query

@@ -6,15 +6,28 @@ use clap::Subcommand;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 
+const LIST_HELP: &str = r##"Prints a connection; see `linear help` for paging.
+
+Examples:
+  linear project list
+  linear project list --limit 20 | jq -r '.nodes[] | "\(.id) \(.name)"'
+"##;
+
+const SHOW_HELP: &str = r##"Examples:
+  linear project show <project-id>
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum ProjectCommand {
     /// List projects
     #[command(mut_arg("limit", default_limit("50")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         #[command(flatten)]
         page: Paging,
     },
     /// Show project details
+    #[command(after_long_help = SHOW_HELP)]
     Show {
         /// Project ID or slug
         id: String,

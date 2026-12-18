@@ -6,10 +6,22 @@ use clap::Subcommand;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 
+const LIST_HELP: &str = r##"Prints a connection; see `linear help` for paging.
+
+Examples:
+  linear cycle list --team ENG
+  linear cycle list --team ENG --active
+"##;
+
+const SHOW_HELP: &str = r##"Examples:
+  linear cycle show <cycle-id>
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum CycleCommand {
     /// List cycles
     #[command(mut_arg("limit", default_limit("20")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Filter by team key
         #[arg(long)]
@@ -21,6 +33,7 @@ pub enum CycleCommand {
         page: Paging,
     },
     /// Show cycle details
+    #[command(after_long_help = SHOW_HELP)]
     Show {
         /// Cycle ID
         id: String,

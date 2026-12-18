@@ -6,10 +6,19 @@ use clap::Subcommand;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 
+const LIST_HELP: &str = r##"Prints a connection; see `linear help` for paging. Use the id for
+`issue create --labels` and the `issue update` label flags.
+
+Examples:
+  linear label list
+  linear label list --team ENG | jq -r '.nodes[] | select(.name == "bug") | .id'
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum LabelCommand {
     /// List labels
     #[command(mut_arg("limit", default_limit("100")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Filter by team key
         #[arg(long)]

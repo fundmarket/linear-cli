@@ -14,6 +14,44 @@ use linear_api::PageInfo;
 use linear_api::TemplateCreateInput;
 use linear_api::TemplateUpdateInput;
 
+const LIST_HELP: &str = r##"Without --team, lists all templates you can access. --after and --before
+require --team. Without --team, the output has no cursors and hasNextPage
+says whether --limit cut off any templates: raise --limit (up to 250) to see
+more.
+
+Examples:
+  linear template list
+  linear template list --team ENG
+"##;
+
+const SHOW_HELP: &str = r##"Examples:
+  linear template show <template-id>
+"##;
+
+const CREATE_HELP: &str = r###"Prints the created template. --template-data is a JSON object of issue
+fields to pre-fill (title, description, priority, assignee, state, labels,
+estimate, etc.).
+
+Examples:
+  linear template create --name "Bug Report" --team ENG
+  linear template create --name "Feature Request" --team ENG \
+    --description "Standard template for new features" \
+    --template-data '{"priority":3,"description":"## Summary\n\n## Acceptance criteria\n"}'
+"###;
+
+const UPDATE_HELP: &str = r##"Prints the updated template. Options not passed are left unchanged.
+
+Examples:
+  linear template update <template-id> --name "Revised Bug Report"
+  linear template update <template-id> --template-data '{"priority":1}'
+"##;
+
+const DELETE_HELP: &str = r##"Prints the templateDelete payload: { entityId, lastSyncId, success }.
+
+Examples:
+  linear template delete <template-id>
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum TemplateCommand {
     /// List issue templates
@@ -24,6 +62,7 @@ pub enum TemplateCommand {
         mut_arg("limit", default_limit("50")),
         group = ArgGroup::new("cursor").args(["after", "before"]).requires("team"),
     )]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Filter by team key (e.g. ENG)
         #[arg(long)]
@@ -32,11 +71,13 @@ pub enum TemplateCommand {
         page: Paging,
     },
     /// Show template details
+    #[command(after_long_help = SHOW_HELP)]
     Show {
         /// Template ID
         id: String,
     },
     /// Create a new template
+    #[command(after_long_help = CREATE_HELP)]
     Create {
         /// Template name
         #[arg(long)]
@@ -55,6 +96,7 @@ pub enum TemplateCommand {
         template_data: String,
     },
     /// Update an existing template
+    #[command(after_long_help = UPDATE_HELP)]
     Update {
         /// Template ID
         id: String,
@@ -69,6 +111,7 @@ pub enum TemplateCommand {
         template_data: Option<String>,
     },
     /// Delete a template
+    #[command(after_long_help = DELETE_HELP)]
     Delete {
         /// Template ID
         id: String,

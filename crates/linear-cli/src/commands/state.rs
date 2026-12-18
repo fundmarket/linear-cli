@@ -6,10 +6,23 @@ use clap::Subcommand;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 
+const LIST_HELP: &str = r##"Each state has id, name, type, color, description, position and team. Use
+the id for `issue create --state` and `issue update --state`. State names
+are per team, so pass --team when looking up a single state. --name and
+--type combine with --team (AND). Prints a connection; see `linear help`
+for paging.
+
+Examples:
+  linear state list --team ENG
+  linear state list --team ENG --name "In Review" | jq -r '.nodes[0].id'
+  linear state list --team ENG --type completed
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum StateCommand {
     /// List workflow states, ordered by team and position within the page
     #[command(mut_arg("limit", default_limit("100")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Filter by team key
         #[arg(long)]

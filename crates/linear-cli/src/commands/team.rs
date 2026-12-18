@@ -6,15 +6,31 @@ use clap::Subcommand;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 
+const LIST_HELP: &str = r##"Prints a connection; see `linear help` for paging. Use `id` where a command
+takes a team ID, and `key` for --team (matched ignoring case, so eng works
+for ENG).
+
+Examples:
+  linear team list
+  linear team list | jq -r '.nodes[] | "\(.key) \(.name)"'
+"##;
+
+const SHOW_HELP: &str = r##"Examples:
+  linear team show ENG
+  linear team show <team-id>
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum TeamCommand {
     /// List teams
     #[command(mut_arg("limit", default_limit("100")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         #[command(flatten)]
         page: Paging,
     },
     /// Show team details
+    #[command(after_long_help = SHOW_HELP)]
     Show {
         /// Team ID or key
         id: String,

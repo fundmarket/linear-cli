@@ -19,6 +19,23 @@ Prebuilt binaries for Linux (x86_64, musl), macOS (aarch64) and Windows (x86_64)
 "github:fundmarket/linear-cli" = "2"
 ```
 
+## Agent skill
+
+Install the `linear-cli` skill for Claude Code or another agent with:
+
+```sh
+npx skills add fundmarket/linear-cli
+```
+
+The skill tells the agent to read `linear help` and each command's help before using it. The help is built into the binary, so it matches the version in use, e.g. the one mise pins in the current project.
+
+The skill moved from the repository root to `skills/linear-cli/`. If you installed it before the move, remove it and add it again:
+
+```sh
+npx skills remove linear-cli
+npx skills add fundmarket/linear-cli
+```
+
 ## Authentication
 
 Run `linear auth login` to store a personal API key in the config file, or set `LINEAR_API_KEY`. `linear auth status` prints where the config file lives on your platform.

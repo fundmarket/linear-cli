@@ -5,10 +5,23 @@ use anyhow::Result;
 use clap::Subcommand;
 use linear_api::LinearClient;
 
+const LIST_HELP: &str = r##"--name matches a substring of the name or display name, ignoring case;
+--email matches the whole email, ignoring case. Filters combine (AND). Only
+active users are listed unless --include-inactive is given. Use the id for
+--assignee. Prints a connection; see `linear help` for paging.
+
+Examples:
+  linear user list
+  linear user list --name "jane" | jq -r '.nodes[0].id'
+  linear user list --email jane@example.com
+  linear user list --include-inactive
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum UserCommand {
     /// List users
     #[command(mut_arg("limit", default_limit("100")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Filter by name or display name (case-insensitive substring)
         #[arg(long)]

@@ -8,6 +8,59 @@ use linear_api::IssueRelationType;
 use linear_api::IssueRelationUpdateInput;
 use linear_api::LinearClient;
 
+const LIST_HELP: &str = r##"Prints the relations as Linear returns them. Each node is
+{ id, type, issue, relatedIssue }:
+  {
+    "relations": {
+      "nodes": [{ "id": "<relation-id>", "type": "blocks",
+                  "issue": { "identifier": "ENG-123", ... },
+                  "relatedIssue": { "identifier": "ENG-789", ... } }],
+      "pageInfo": { "hasNextPage": false, ... }
+    },
+    "inverseRelations": {
+      "nodes": [{ "id": "<relation-id>", "type": "blocks",
+                  "issue": { "identifier": "ENG-456", ... },
+                  "relatedIssue": { "identifier": "ENG-123", ... } }],
+      "pageInfo": { "hasNextPage": false, ... }
+    }
+  }
+There is no flag to page past the first 250 relations of each list.
+
+Examples:
+  linear issue relation list ENG-123
+  # Issues that block ENG-123
+  linear issue relation list ENG-123 | jq -r '.inverseRelations.nodes[] | select(.type == "blocks") | .issue.identifier'
+"##;
+
+const ADD_HELP: &str = r##"Prints the created relation. There is no "blocked by" or "duplicated by"
+type: swap the issues instead.
+
+Examples:
+  # ENG-123 blocks ENG-789
+  linear issue relation add ENG-123 blocks ENG-789
+  # ENG-123 is blocked by ENG-456
+  linear issue relation add ENG-456 blocks ENG-123
+  # ENG-123 is a duplicate of ENG-100
+  linear issue relation add ENG-123 duplicate ENG-100
+  linear issue relation add ENG-123 related ENG-321
+"##;
+
+const UPDATE_HELP: &str = r##"Prints the updated relation. Options not passed are left unchanged.
+
+Examples:
+  linear issue relation update <relation-id> --type related
+  # "ENG-123 blocks ENG-456" becomes "ENG-456 blocks ENG-123"
+  linear issue relation update <relation-id> --issue ENG-456 --related-issue ENG-123
+"##;
+
+const REMOVE_HELP: &str = r##"Prints the issueRelationDelete payload: { entityId, lastSyncId, success }.
+
+Examples:
+  # Remove "ENG-123 is blocked by ENG-456"
+  rel=$(linear issue relation list ENG-123 | jq -r '.inverseRelations.nodes[] | select(.type == "blocks" and .issue.identifier == "ENG-456") | .id')
+  linear issue relation remove "$rel"
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum RelationCommand {
     /// List an issue's relations: `relations` where it is `issue`, and
@@ -15,11 +68,13 @@ pub enum RelationCommand {
     ///
     /// Each list holds at most 250 relations; `pageInfo.hasNextPage` shows
     /// whether there are more.
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Issue ID or identifier (e.g. ENG-123)
         id: String,
     },
     /// Add a relation from an issue to a related issue, e.g. `ENG-1 blocks ENG-2`
+    #[command(after_long_help = ADD_HELP)]
     Add {
         /// Issue ID or identifier (e.g. ENG-123)
         issue: String,
@@ -31,6 +86,7 @@ pub enum RelationCommand {
     },
     /// Change a relation's type or issues, keeping its ID
     #[command(group = ArgGroup::new("changes").args(["relation_type", "issue", "related_issue"]).multiple(true).required(true))]
+    #[command(after_long_help = UPDATE_HELP)]
     Update {
         /// Relation ID, as printed by `list`
         id: String,
@@ -45,6 +101,7 @@ pub enum RelationCommand {
         related_issue: Option<String>,
     },
     /// Remove a relation by its ID, as printed by `list`
+    #[command(after_long_help = REMOVE_HELP)]
     Remove {
         /// Relation ID
         id: String,

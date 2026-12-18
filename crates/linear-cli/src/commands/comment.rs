@@ -9,10 +9,27 @@ use linear_api::LinearClient;
 use linear_api::PageArgs;
 use std::path::PathBuf;
 
+const LIST_HELP: &str = r##"Prints a connection; see `linear help` for paging.
+
+Examples:
+  linear comment list ENG-123
+  linear comment list ENG-123 --limit 10
+"##;
+
+const CREATE_HELP: &str = r##"Prints the created comment. --body-file reads multi-line markdown from a
+file, or from stdin with "-", without shell quoting.
+
+Examples:
+  linear comment create ENG-123 --body "Confirmed fixed on staging."
+  linear comment create ENG-123 --body-file comment.md
+  printf 'Fixed in #42.\n\nVerified on staging.\n' | linear comment create ENG-123 --body-file -
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum CommentCommand {
     /// List comments on an issue
     #[command(mut_arg("limit", default_limit("50")))]
+    #[command(after_long_help = LIST_HELP)]
     List {
         /// Issue ID or identifier (e.g. ENG-123)
         issue: String,
@@ -21,6 +38,7 @@ pub enum CommentCommand {
     },
     /// Add a comment to an issue
     #[command(group(ArgGroup::new("body_source").args(["body", "body_file"]).required(true)))]
+    #[command(after_long_help = CREATE_HELP)]
     Create {
         /// Issue ID or identifier (e.g. ENG-123)
         issue: String,
