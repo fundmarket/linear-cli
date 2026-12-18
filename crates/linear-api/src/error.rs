@@ -28,6 +28,15 @@ pub enum Error {
 
     #[error("API returned no data")]
     NoData,
+
+    /// The response body is not a GraphQL response, e.g. an error page from a
+    /// proxy.
+    #[error("unexpected response (HTTP {status}): {body}")]
+    UnexpectedResponse {
+        status: u16,
+        /// The start of the body, decoded as lossy UTF-8.
+        body: String,
+    },
 }
 
 fn join_messages(errors: &[GraphQlError]) -> String {

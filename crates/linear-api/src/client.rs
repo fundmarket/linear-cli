@@ -95,6 +95,7 @@ use crate::types::TemplateUpdateInput;
 use crate::types::User;
 use crate::types::WorkflowState;
 use crate::types::WorkflowStateDetails;
+use reqwest::StatusCode;
 use reqwest::header::AUTHORIZATION;
 use reqwest::header::CONTENT_TYPE;
 use reqwest::header::HeaderMap;
@@ -105,6 +106,9 @@ use serde::de::DeserializeOwned;
 use std::collections::HashMap;
 
 const API_URL: &str = "https://api.linear.app/graphql";
+
+/// How many characters of an unparseable response body an error quotes.
+const BODY_EXCERPT_CHARS: usize = 200;
 
 #[derive(Debug, Serialize)]
 struct GraphQlRequest<V> {
@@ -159,16 +163,9 @@ impl LinearClient {
         };
 
         let response = self.http.post(API_URL).json(&request).send().await?;
+        let status = response.status();
         let body = response.bytes().await?;
-        let graphql: GraphQlResponse<R> = serde_json::from_slice(&body)?;
-
-        if let Some(errors) = graphql.errors
-            && !errors.is_empty()
-        {
-            return Err(Error::GraphQl(errors));
-        }
-
-        graphql.data.ok_or(Error::NoData)
+        parse_response(status, &body)
     }
 
     pub async fn viewer(&self) -> Result<User, Error> {
@@ -524,6 +521,49 @@ impl LinearClient {
     }
 }
 
+/// Interprets a response to a GraphQL request.
+///
+/// The body is parsed as GraphQL whatever the status, since Linear reports
+/// GraphQL errors with non-2xx statuses such as 400.
+fn parse_response<R: DeserializeOwned>(status: StatusCode, body: &[u8]) -> Result<R, Error> {
+    match serde_json::from_slice::<GraphQlResponse<R>>(body) {
+        Ok(GraphQlResponse {
+            errors: Some(errors),
+            ..
+        }) if !errors.is_empty() => Err(Error::GraphQl(errors)),
+        Ok(GraphQlResponse {
+            data: Some(data), ..
+        }) => Ok(data),
+        Ok(_) if status.is_success() => Err(Error::NoData),
+        // A JSON body from a successful response that doesn't match the
+        // expected shape points at the query or its types, not the transport.
+        Err(e) if status.is_success() && is_json(body) => Err(Error::Deserialize(e)),
+        Ok(_) | Err(_) => Err(unexpected_response(status, body)),
+    }
+}
+
+fn is_json(body: &[u8]) -> bool {
+    serde_json::from_slice::<serde::de::IgnoredAny>(body).is_ok()
+}
+
+fn unexpected_response(status: StatusCode, body: &[u8]) -> Error {
+    Error::UnexpectedResponse {
+        status: status.as_u16(),
+        body: excerpt(body),
+    }
+}
+
+/// The first [`BODY_EXCERPT_CHARS`] characters of `body`, decoded as lossy
+/// UTF-8, followed by `…` if anything was cut.
+fn excerpt(body: &[u8]) -> String {
+    let text = String::from_utf8_lossy(body);
+    let text = text.trim();
+    match text.char_indices().nth(BODY_EXCERPT_CHARS) {
+        Some((end, _)) => format!("{}…", &text[..end]),
+        None => text.to_owned(),
+    }
+}
+
 /// Prefixes an error from [`LinearClient::resolve_issues`] with the ID whose
 /// alias appears in its path.
 fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError {
@@ -537,4 +577,99 @@ fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError 
         error.message = format!("{id}: {}", error.message);
     }
     error
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Debug, Deserialize, PartialEq)]
+    struct Viewer {
+        id: String,
+    }
+
+    fn parse(status: u16, body: &str) -> Result<Viewer, Error> {
+        parse_response(StatusCode::from_u16(status).unwrap(), body.as_bytes())
+    }
+
+    #[test]
+    fn data_is_returned() {
+        let viewer = parse(200, r#"{"data":{"id":"u1"}}"#).unwrap();
+        assert_eq!(
+            viewer,
+            Viewer {
+                id: "u1".to_owned()
+            }
+        );
+    }
+
+    #[test]
+    fn graphql_errors_are_returned_whatever_the_status() {
+        let body = r#"{"data":null,"errors":[{"message":"Entity not found"}]}"#;
+        for status in [200, 400] {
+            let error = parse(status, body).unwrap_err();
+            assert!(matches!(error, Error::GraphQl(ref errors) if errors.len() == 1));
+        }
+    }
+
+    #[test]
+    fn missing_data_on_success_is_no_data() {
+        assert!(matches!(parse(200, "{}").unwrap_err(), Error::NoData));
+    }
+
+    #[test]
+    fn mismatched_json_on_success_is_a_deserialize_error() {
+        let error = parse(200, r#"{"data":{"name":"x"}}"#).unwrap_err();
+        assert!(matches!(error, Error::Deserialize(_)));
+    }
+
+    #[test]
+    fn non_json_body_reports_status_and_body() {
+        let error = parse(502, "<html>Bad Gateway</html>").unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "unexpected response (HTTP 502): <html>Bad Gateway</html>"
+        );
+    }
+
+    #[test]
+    fn non_json_body_on_success_is_unexpected() {
+        let error = parse(200, "<html>Sign in</html>").unwrap_err();
+        assert!(matches!(
+            error,
+            Error::UnexpectedResponse { status: 200, .. }
+        ));
+    }
+
+    #[test]
+    fn non_graphql_json_on_failure_is_unexpected() {
+        let error = parse(503, r#"{"error":"unavailable"}"#).unwrap_err();
+        assert!(matches!(
+            error,
+            Error::UnexpectedResponse { status: 503, .. }
+        ));
+    }
+
+    #[test]
+    fn short_body_is_quoted_whole() {
+        assert_eq!(excerpt(b"  short\n"), "short");
+    }
+
+    #[test]
+    fn long_body_is_cut_after_200_chars() {
+        let body = "é".repeat(BODY_EXCERPT_CHARS + 1);
+        let excerpt = excerpt(body.as_bytes());
+        assert_eq!(excerpt, format!("{}…", "é".repeat(BODY_EXCERPT_CHARS)));
+    }
+
+    #[test]
+    fn body_of_exactly_200_chars_is_not_marked_as_cut() {
+        let body = "a".repeat(BODY_EXCERPT_CHARS);
+        assert_eq!(excerpt(body.as_bytes()), body);
+    }
+
+    #[test]
+    fn invalid_utf8_is_decoded_lossily() {
+        assert_eq!(excerpt(b"ok \xff"), "ok \u{fffd}");
+    }
 }
