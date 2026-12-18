@@ -104,8 +104,13 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::collections::HashMap;
+use std::time::Duration;
 
 const API_URL: &str = "https://api.linear.app/graphql";
+
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+/// Limit on a whole request, from connecting to reading the last byte.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// How many characters of an unparseable response body an error quotes.
 const BODY_EXCERPT_CHARS: usize = 200;
@@ -146,6 +151,8 @@ impl LinearClient {
         let http = reqwest::Client::builder()
             .default_headers(headers)
             .tls_certs_only(roots)
+            .connect_timeout(CONNECT_TIMEOUT)
+            .timeout(REQUEST_TIMEOUT)
             .build()
             .expect("failed to build HTTP client");
 
