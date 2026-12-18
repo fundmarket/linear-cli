@@ -1,23 +1,9 @@
+pub use crate::types::common::TeamSummary;
+pub use crate::types::common::UserSummary;
 use crate::types::patch::Patch;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
 use serde::Serialize;
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UserSummary {
-    pub id: String,
-    pub name: String,
-    pub display_name: String,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TeamSummary {
-    pub id: String,
-    pub name: String,
-    pub key: String,
-}
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]

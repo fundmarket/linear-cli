@@ -1,4 +1,4 @@
-use crate::types::issue::TeamSummary;
+use crate::types::common::TeamSummary;
 use serde::Deserialize;
 use serde::Serialize;
 

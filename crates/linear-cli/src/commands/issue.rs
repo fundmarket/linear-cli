@@ -311,7 +311,7 @@ async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> 
         let issue: serde_json::Value = client
             .execute(
                 linear_api::queries::issue::ISSUE_QUERY,
-                linear_api::queries::issue::IdVariable { id: id.to_owned() },
+                linear_api::queries::common::IdVariable { id: id.to_owned() },
             )
             .await
             .context("failed to fetch issue")?;

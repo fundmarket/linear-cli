@@ -1,5 +1,6 @@
 use crate::pagination::Connection;
 use crate::pagination::PageArgs;
+pub use crate::queries::common::IdVariable;
 use crate::types::issue::Issue;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
@@ -163,11 +164,6 @@ pub struct StatesConnection {
 }
 
 // ── Variable types ──────────────────────────────────────────────────────
-
-#[derive(Debug, Serialize)]
-pub struct IdVariable {
-    pub id: String,
-}
 
 #[derive(Debug, Serialize)]
 pub struct IssuesVariables {

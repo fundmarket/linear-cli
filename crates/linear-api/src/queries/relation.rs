@@ -1,3 +1,4 @@
+pub use crate::queries::common::DeletePayload;
 use crate::types::relation::IssueRelation;
 use crate::types::relation::IssueRelationCreateInput;
 use serde::Deserialize;
@@ -68,11 +69,6 @@ pub struct IssueRelationPayload {
 #[serde(rename_all = "camelCase")]
 pub struct IssueRelationDeleteResponse {
     pub issue_relation_delete: DeletePayload,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct DeletePayload {
-    pub success: bool,
 }
 
 // ── Variable types ──────────────────────────────────────────────────────

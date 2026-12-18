@@ -1,21 +1,7 @@
+use crate::types::common::TeamSummary;
+use crate::types::common::UserSummary;
 use serde::Deserialize;
 use serde::Serialize;
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TeamRef {
-    pub id: String,
-    pub name: String,
-    pub key: String,
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CreatorRef {
-    pub id: String,
-    pub name: String,
-    pub display_name: String,
-}
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,8 +12,8 @@ pub struct IssueTemplate {
     pub name: String,
     pub description: Option<String>,
     pub template_data: serde_json::Value,
-    pub team: Option<TeamRef>,
-    pub creator: Option<CreatorRef>,
+    pub team: Option<TeamSummary>,
+    pub creator: Option<UserSummary>,
     pub created_at: String,
     pub updated_at: String,
 }

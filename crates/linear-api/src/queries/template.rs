@@ -1,4 +1,5 @@
 use crate::pagination::Connection;
+pub use crate::queries::common::DeletePayload;
 use crate::types::template::IssueTemplate;
 use crate::types::template::TemplateCreateInput;
 use crate::types::template::TemplateUpdateInput;
@@ -91,11 +92,6 @@ pub struct TemplatePayload {
 #[serde(rename_all = "camelCase")]
 pub struct TemplateDeleteResponse {
     pub template_delete: DeletePayload,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct DeletePayload {
-    pub success: bool,
 }
 
 // ── Variable types ──────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ use crate::queries::comment::CommentCreateVariables;
 use crate::queries::comment::ISSUE_COMMENTS_QUERY;
 use crate::queries::comment::IssueCommentsResponse;
 use crate::queries::comment::IssueCommentsVariables;
+use crate::queries::common::IdVariable;
 use crate::queries::cycle::CYCLE_QUERY;
 use crate::queries::cycle::CYCLES_QUERY;
 use crate::queries::cycle::CycleResponse;
@@ -22,8 +23,6 @@ use crate::queries::issue::ISSUE_QUERY;
 use crate::queries::issue::ISSUE_UPDATE_MUTATION;
 use crate::queries::issue::ISSUE_WITH_TEAM_STATES_QUERY;
 use crate::queries::issue::ISSUES_QUERY;
-use crate::queries::issue::IdVariable;
-use crate::queries::issue::IdVariable as TemplateIdVariable;
 use crate::queries::issue::IssueBatchUpdatePayloadResponse;
 use crate::queries::issue::IssueBatchUpdateVariables;
 use crate::queries::issue::IssueCreatePayloadResponse;
@@ -464,7 +463,7 @@ impl LinearClient {
 
     pub async fn template(&self, id: &str) -> Result<IssueTemplate, Error> {
         let response: TemplateResponse = self
-            .execute(TEMPLATE_QUERY, TemplateIdVariable { id: id.to_owned() })
+            .execute(TEMPLATE_QUERY, IdVariable { id: id.to_owned() })
             .await?;
         Ok(response.template)
     }
@@ -532,10 +531,7 @@ impl LinearClient {
 
     pub async fn delete_template(&self, id: &str) -> Result<(), Error> {
         let response: TemplateDeleteResponse = self
-            .execute(
-                TEMPLATE_DELETE_MUTATION,
-                TemplateIdVariable { id: id.to_owned() },
-            )
+            .execute(TEMPLATE_DELETE_MUTATION, IdVariable { id: id.to_owned() })
             .await?;
         ensure_success("templateDelete", response.template_delete.success)
     }

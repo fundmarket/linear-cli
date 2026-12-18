@@ -1,4 +1,5 @@
 pub mod comment;
+pub mod common;
 pub mod cycle;
 pub mod issue;
 pub mod label;
