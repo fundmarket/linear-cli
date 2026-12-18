@@ -32,7 +32,8 @@ pub struct Issue {
     pub identifier: String,
     pub title: String,
     pub description: Option<String>,
-    pub priority: f64,
+    #[serde(deserialize_with = "crate::whole_number::deserialize")]
+    pub priority: i32,
     pub priority_label: String,
     pub state: WorkflowState,
     pub assignee: Option<UserSummary>,
@@ -41,7 +42,8 @@ pub struct Issue {
     pub labels: LabelNodes,
     pub url: String,
     pub due_date: Option<String>,
-    pub estimate: Option<f64>,
+    #[serde(default, deserialize_with = "crate::whole_number::deserialize_option")]
+    pub estimate: Option<i32>,
     pub branch_name: String,
     pub created_at: String,
     pub updated_at: String,

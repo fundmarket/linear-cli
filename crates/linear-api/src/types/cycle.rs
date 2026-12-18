@@ -7,7 +7,8 @@ use serde::Serialize;
 pub struct Cycle {
     pub id: String,
     pub name: Option<String>,
-    pub number: f64,
+    #[serde(deserialize_with = "crate::whole_number::deserialize")]
+    pub number: i32,
     pub starts_at: String,
     pub ends_at: String,
     pub is_active: bool,

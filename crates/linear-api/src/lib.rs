@@ -4,6 +4,7 @@ pub mod error;
 pub mod pagination;
 pub mod queries;
 pub mod types;
+mod whole_number;
 
 pub use client::LinearClient;
 pub use credential::Credential;
