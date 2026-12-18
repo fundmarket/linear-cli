@@ -130,10 +130,7 @@ mod tests {
                 &["issue", "relation", "add", "ENG-1", "blocks", "ENG-2"],
                 true,
             ),
-            (
-                &["issue", "relation", "remove", "ENG-1", "blocks", "ENG-2"],
-                true,
-            ),
+            (&["issue", "relation", "remove", "relation-id"], true),
             (&["comment", "create", "ENG-1", "--body", "x"], true),
             (&["template", "create", "--name", "x"], true),
             (&["template", "update", "id", "--name", "x"], true),

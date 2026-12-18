@@ -1,6 +1,7 @@
 pub use crate::queries::common::DeletePayload;
 use crate::types::relation::IssueRelation;
 use crate::types::relation::IssueRelationCreateInput;
+use crate::types::relation::IssueRelations;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -16,10 +17,10 @@ pub const ISSUE_RELATIONS_QUERY: &str = concat!(
     "query IssueRelations($id: String!) { issue(id: $id) {",
     " relations(first: 250) { nodes { ",
     relation_fields!(),
-    " } }",
+    " } pageInfo { hasNextPage endCursor hasPreviousPage startCursor } }",
     " inverseRelations(first: 250) { nodes { ",
     relation_fields!(),
-    " } }",
+    " } pageInfo { hasNextPage endCursor hasPreviousPage startCursor } }",
     " } }"
 );
 
@@ -30,26 +31,13 @@ pub const ISSUE_RELATION_CREATE_MUTATION: &str = concat!(
     " } } }"
 );
 
-pub const ISSUE_RELATION_DELETE_MUTATION: &str =
-    "mutation IssueRelationDelete($id: String!) { issueRelationDelete(id: $id) { success } }";
+pub const ISSUE_RELATION_DELETE_MUTATION: &str = "mutation IssueRelationDelete($id: String!) { issueRelationDelete(id: $id) { entityId lastSyncId success } }";
 
 // ── Response types ──────────────────────────────────────────────────────
 
 #[derive(Debug, Deserialize)]
 pub struct IssueRelationsResponse {
-    pub issue: IssueWithRelations,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct IssueWithRelations {
-    pub relations: RelationNodes,
-    pub inverse_relations: RelationNodes,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct RelationNodes {
-    pub nodes: Vec<IssueRelation>,
+    pub issue: IssueRelations,
 }
 
 #[derive(Debug, Deserialize)]

@@ -43,6 +43,8 @@ pub const TEMPLATE_UPDATE_MUTATION: &str = template_query!(
 pub const TEMPLATE_DELETE_MUTATION: &str = r#"
     mutation TemplateDelete($id: String!) {
         templateDelete(id: $id) {
+            entityId
+            lastSyncId
             success
         }
     }

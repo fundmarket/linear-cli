@@ -10,6 +10,7 @@ use crate::queries::comment::CommentCreateVariables;
 use crate::queries::comment::ISSUE_COMMENTS_QUERY;
 use crate::queries::comment::IssueCommentsResponse;
 use crate::queries::comment::IssueCommentsVariables;
+use crate::queries::common::DeletePayload;
 use crate::queries::common::IdVariable;
 use crate::queries::cycle::CYCLE_QUERY;
 use crate::queries::cycle::CYCLES_QUERY;
@@ -306,10 +307,7 @@ impl LinearClient {
         let response: IssueRelationsResponse = self
             .execute(ISSUE_RELATIONS_QUERY, IdVariable { id: id.to_owned() })
             .await?;
-        Ok(IssueRelations {
-            relations: response.issue.relations.nodes,
-            inverse_relations: response.issue.inverse_relations.nodes,
-        })
+        Ok(response.issue)
     }
 
     pub async fn create_issue_relation(
@@ -327,17 +325,16 @@ impl LinearClient {
         Ok(payload.issue_relation)
     }
 
-    pub async fn delete_issue_relation(&self, id: &str) -> Result<(), Error> {
+    pub async fn delete_issue_relation(&self, id: &str) -> Result<DeletePayload, Error> {
         let response: IssueRelationDeleteResponse = self
             .execute(
                 ISSUE_RELATION_DELETE_MUTATION,
                 IdVariable { id: id.to_owned() },
             )
             .await?;
-        ensure_success(
-            "issueRelationDelete",
-            response.issue_relation_delete.success,
-        )
+        let payload = response.issue_relation_delete;
+        ensure_success("issueRelationDelete", payload.success)?;
+        Ok(payload)
     }
 
     // ── Teams ───────────────────────────────────────────────────────────

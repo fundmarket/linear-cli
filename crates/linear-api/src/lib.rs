@@ -12,6 +12,7 @@ pub use error::Error;
 pub use pagination::Connection;
 pub use pagination::PageArgs;
 pub use pagination::PageInfo;
+pub use queries::common::DeletePayload;
 pub use types::Comment;
 pub use types::Cycle;
 pub use types::Issue;

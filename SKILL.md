@@ -137,7 +137,7 @@ To add relations such as "blocked by", create the issue first, then use `linear 
 
 ```sh
 id=$(linear issue create --title "..." --team ENG | jq -r '.identifier')
-linear issue relation add "$id" blocked-by ENG-101
+linear issue relation add ENG-101 blocks "$id"
 ```
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
@@ -190,16 +190,42 @@ linear issue update ENG-123 ENG-124 --state "$state"
 
 ### Relations
 
+A relation goes from `issue` to `relatedIssue` and has one of Linear's types:
+
+- `blocks`: `issue` blocks `relatedIssue`
+- `duplicate`: `issue` is a duplicate of `relatedIssue`
+- `related`: the issues are related
+- `similar`: the issues are similar
+
+`relation add <issue> <type> <related-issue>` creates one and prints it. There is no "blocked by" or "duplicated by" type: swap the issues instead.
+
 ```
-linear issue relation list ENG-123
-linear issue relation add ENG-123 blocked-by ENG-456
-linear issue relation add ENG-123 blocks ENG-789
+linear issue relation add ENG-123 blocks ENG-789       # ENG-123 blocks ENG-789
+linear issue relation add ENG-456 blocks ENG-123       # ENG-123 is blocked by ENG-456
+linear issue relation add ENG-123 duplicate ENG-100    # ENG-123 is a duplicate of ENG-100
 linear issue relation add ENG-123 related ENG-321
-linear issue relation add ENG-123 duplicate-of ENG-100
-linear issue relation remove ENG-123 blocked-by ENG-456
 ```
 
-Relation types are read from the first issue's perspective: `blocks`, `blocked-by`, `related`, `duplicate-of`, `duplicated-by`, `similar`. `list` returns a plain array (not a connection) of relations in both directions, each as `{ id, type, issue }` where `issue` is the other issue. `remove` deletes the matching relation, so you don't need the relation ID.
+`relation list` prints the issue's relations as Linear returns them: `relations` are those where the issue is `issue`, `inverseRelations` those where it is `relatedIssue`. Each node is `{ id, type, issue, relatedIssue }`. Each list holds at most 250 relations; `pageInfo.hasNextPage` is `true` if one was cut off, and there is no flag to page further.
+
+```
+linear issue relation list ENG-123
+```
+
+```json
+{
+  "relations": { "nodes": [{ "id": "<relation-id>", "type": "blocks", "issue": { "identifier": "ENG-123", ... }, "relatedIssue": { "identifier": "ENG-789", ... } }], "pageInfo": { "hasNextPage": false, ... } },
+  "inverseRelations": { "nodes": [{ "id": "<relation-id>", "type": "blocks", "issue": { "identifier": "ENG-456", ... }, "relatedIssue": { "identifier": "ENG-123", ... } }], "pageInfo": { "hasNextPage": false, ... } }
+}
+```
+
+`relation remove` takes a relation ID, so look it up with `list` first. It prints the `issueRelationDelete` payload (`{ entityId, lastSyncId, success }`):
+
+```sh
+# Remove "ENG-123 is blocked by ENG-456"
+rel=$(linear issue relation list ENG-123 | jq -r '.inverseRelations.nodes[] | select(.type == "blocks" and .issue.identifier == "ENG-456") | .id')
+linear issue relation remove "$rel"
+```
 
 ---
 

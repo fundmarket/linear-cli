@@ -1,3 +1,4 @@
+use crate::pagination::Connection;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
 use serde::Serialize;
@@ -45,11 +46,72 @@ pub struct IssueRelationCreateInput {
     pub relation_type: IssueRelationType,
 }
 
-/// All relations of an issue, in both directions.
-#[derive(Debug)]
+/// The relations of an issue in both directions, the first 250 of each.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IssueRelations {
     /// Relations where the issue is the source (`issue`).
-    pub relations: Vec<IssueRelation>,
+    pub relations: Connection<IssueRelation>,
     /// Relations where the issue is the target (`related_issue`).
-    pub inverse_relations: Vec<IssueRelation>,
+    pub inverse_relations: Connection<IssueRelation>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn relation_json(id: &str, relation_type: &str) -> serde_json::Value {
+        let summary = |id: &str, identifier: &str| {
+            json!({
+                "id": id,
+                "identifier": identifier,
+                "title": format!("Title of {identifier}"),
+                "state": { "id": "state-1", "name": "Todo", "type": "unstarted", "color": "#000000" },
+            })
+        };
+        json!({
+            "id": id,
+            "type": relation_type,
+            "issue": summary("uuid-1", "ENG-1"),
+            "relatedIssue": summary("uuid-2", "ENG-2"),
+        })
+    }
+
+    #[test]
+    fn issue_relations_serialize_as_returned() {
+        let page_info = |has_next_page: bool| {
+            json!({
+                "hasNextPage": has_next_page,
+                "endCursor": "end",
+                "hasPreviousPage": false,
+                "startCursor": "start",
+            })
+        };
+        let returned = json!({
+            "relations": {
+                "nodes": [relation_json("rel-1", "blocks")],
+                "pageInfo": page_info(true),
+            },
+            "inverseRelations": {
+                "nodes": [relation_json("rel-2", "supersedes")],
+                "pageInfo": page_info(false),
+            },
+        });
+        let relations: IssueRelations = serde_json::from_value(returned.clone()).unwrap();
+        assert_eq!(serde_json::to_value(&relations).unwrap(), returned);
+    }
+
+    #[test]
+    fn relation_types_serialize_as_api_names() {
+        let cases = [
+            (IssueRelationType::Blocks, "blocks"),
+            (IssueRelationType::Duplicate, "duplicate"),
+            (IssueRelationType::Related, "related"),
+            (IssueRelationType::Similar, "similar"),
+        ];
+        for (relation_type, name) in cases {
+            assert_eq!(serde_json::to_value(relation_type).unwrap(), json!(name));
+        }
+    }
 }

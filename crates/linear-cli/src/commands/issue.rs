@@ -134,7 +134,7 @@ pub enum IssueCommand {
         #[command(flatten)]
         page: Paging,
     },
-    /// Manage issue relations (blocks, blocked by, related, duplicates)
+    /// Manage issue relations (blocks, duplicate, related, similar)
     Relation {
         #[command(subcommand)]
         command: RelationCommand,
