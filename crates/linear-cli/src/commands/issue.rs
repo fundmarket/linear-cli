@@ -10,8 +10,6 @@ use clap::Subcommand;
 use linear_api::Issue;
 use linear_api::IssueCreateInput;
 use linear_api::IssueRef;
-use linear_api::IssueRelationCreateInput;
-use linear_api::IssueRelationType;
 use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
@@ -85,9 +83,6 @@ pub enum IssueCommand {
         /// Parent issue ID or identifier
         #[arg(long)]
         parent: Option<String>,
-        /// Issue IDs or identifiers that block the new issue (comma-separated)
-        #[arg(long, value_delimiter = ',')]
-        blocked_by: Vec<String>,
     },
     /// Update one or more existing issues
     ///
@@ -191,7 +186,6 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             estimate,
             due_date,
             parent,
-            blocked_by,
         } => {
             create(
                 client,
@@ -206,7 +200,6 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 *estimate,
                 due_date.as_deref(),
                 parent.as_deref(),
-                blocked_by,
             )
             .await
         }
@@ -358,7 +351,6 @@ async fn create(
     estimate: Option<i32>,
     due_date: Option<&str>,
     parent: Option<&str>,
-    blocked_by: &[String],
 ) -> Result<()> {
     let team_id = resolve_team_id(client, team).await?;
 
@@ -382,23 +374,6 @@ async fn create(
     };
 
     let issue = client.create_issue(input).await?;
-
-    for blocker in blocked_by {
-        client
-            .create_issue_relation(IssueRelationCreateInput {
-                issue_id: blocker.clone(),
-                related_issue_id: issue.id.clone(),
-                relation_type: IssueRelationType::Blocks,
-            })
-            .await
-            .with_context(|| {
-                format!(
-                    "created {} but failed to mark it as blocked by {blocker}",
-                    issue.identifier
-                )
-            })?;
-    }
-
     print_json(&issue)?;
     Ok(())
 }

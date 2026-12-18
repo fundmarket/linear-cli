@@ -130,11 +130,15 @@ linear issue create --title "Add dark mode" --team DESIGN \
   --project <project-id> \
   --estimate 3 \
   --due-date 2026-05-01 \
-  --parent ENG-100 \
-  --blocked-by ENG-101,ENG-102
+  --parent ENG-100
 ```
 
-`--blocked-by` adds a "blocked by" relation to each listed issue after the issue is created. To add other relation types, use `linear issue relation add` (see Relations below).
+To add relations such as "blocked by", create the issue first, then use `linear issue relation add` (see Relations below):
+
+```sh
+id=$(linear issue create --title "..." --team ENG | jq -r '.identifier')
+linear issue relation add "$id" blocked-by ENG-101
+```
 
 Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
