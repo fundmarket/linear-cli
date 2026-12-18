@@ -43,10 +43,6 @@ jobs:
         if: contains(matrix.target, '-musl')
         run: sudo apt-get install -y --no-install-recommends clang musl-tools
 
-      - name: Install system packages (gnu)
-        if: contains(matrix.target, '-gnu')
-        run: sudo apt-get install -y --no-install-recommends clang
-
       - name: Fetch cache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 

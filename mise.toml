@@ -22,6 +22,9 @@ run = "cargo test --quiet --all-features"
 [tasks.fmt]
 run = ["cargo +nightly fmt --all --quiet", "RUST_LOG=warn taplo fmt"]
 
+[tasks.fmt-check]
+run = ["cargo +nightly fmt --all -- --check", "RUST_LOG=warn taplo fmt --check"]
+
 [tasks.clippy]
 run = "cargo clippy --quiet --all-targets --all-features -- -D warnings"
 
@@ -32,7 +35,7 @@ run = "cargo deny check advisories bans licenses sources"
 run = "cargo check"
 
 [tasks.ci]
-depends = ["check", "fmt", "clippy", "audit"]
+depends = ["check", "fmt-check", "clippy", "audit", "test"]
 
 [tasks.release]
 description = "Tag HEAD of main as the next vN release and push the tag"
@@ -40,10 +43,7 @@ run         = "nu scripts/release.nu"
 
 [tasks.fix]
 run = [
-  "cargo check --quiet",
-  "cargo clippy --quiet --all-targets --fix --allow-dirty --allow-staged --no-deps",
+  "cargo clippy --quiet --all-targets --all-features --fix --allow-dirty --allow-staged --no-deps",
   "cargo +nightly fmt --quiet --all",
-  "cargo test --quiet --no-fail-fast --all-features",
-  "cargo doc --quiet --no-deps",
   "RUST_LOG=warn taplo fmt",
 ]
