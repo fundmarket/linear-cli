@@ -5,6 +5,8 @@ use linear_api::Credential;
 use serde::Deserialize;
 use serde::Serialize;
 use std::fs;
+use std::io;
+use std::path::Path;
 use std::path::PathBuf;
 
 const CONFIG_DIR: &str = "linear-cli";
@@ -46,7 +48,7 @@ impl Config {
             })?;
         }
         let content = toml::to_string_pretty(self).context("failed to serialize config")?;
-        fs::write(&path, content)
+        write_private(&path, &content)
             .with_context(|| format!("failed to write config to {}", path.display()))?;
         Ok(())
     }
@@ -58,6 +60,31 @@ impl Config {
             self.api_key.as_deref(),
         )
     }
+}
+
+/// Writes `content` to `path`, readable and writable only by the owner.
+#[cfg(unix)]
+fn write_private(path: &Path, content: &str) -> io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::os::unix::fs::PermissionsExt;
+
+    // `mode` only applies when the file is created, so an existing file is
+    // restricted before it is truncated and the content is written.
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(path)?;
+    file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    file.set_len(0)?;
+    file.write_all(content.as_bytes())
+}
+
+#[cfg(not(unix))]
+fn write_private(path: &Path, content: &str) -> io::Result<()> {
+    fs::write(path, content)
 }
 
 fn resolve_credential(
@@ -121,5 +148,39 @@ mod tests {
     fn nothing_set_is_an_error() {
         let error = resolve(None, None, None).unwrap_err();
         assert_eq!(error.to_string(), NOT_AUTHENTICATED);
+    }
+
+    #[cfg(unix)]
+    fn mode(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn write_private_creates_owner_only_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(CONFIG_FILE);
+
+        write_private(&path, "api_key = \"key\"\n").unwrap();
+
+        assert_eq!(mode(&path), 0o600);
+        assert_eq!(fs::read_to_string(&path).unwrap(), "api_key = \"key\"\n");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn write_private_restricts_existing_file() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(CONFIG_FILE);
+        fs::write(&path, "api_key = \"a much longer previous key\"\n").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+
+        write_private(&path, "api_key = \"key\"\n").unwrap();
+
+        assert_eq!(mode(&path), 0o600);
+        assert_eq!(fs::read_to_string(&path).unwrap(), "api_key = \"key\"\n");
     }
 }
