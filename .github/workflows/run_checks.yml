@@ -6,7 +6,7 @@ on:
 env:
   CARGO_INCREMENTAL: 0
   CARGO_TERM_COLOR: always
-  MISE_DISABLE_TOOLS: "cargo:cargo-edit"
+  MISE_DISABLE_TOOLS: "cargo:cargo-edit,nushell"
   RUSTC_WRAPPER: "sccache"
   SCCACHE_GHA_ENABLED: "true"
 
