@@ -211,7 +211,8 @@ linear comment create ENG-123 --body "Confirmed fixed on staging."
 ```
 linear team list
 linear team list --limit 10
-linear team show <team-id>
+linear team show <id-or-key>
+linear team show ENG
 ```
 
 Default limit: 100.
