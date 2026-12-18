@@ -26,7 +26,7 @@ run = ["cargo +nightly fmt --all --quiet", "RUST_LOG=warn taplo fmt"]
 run = "cargo clippy --quiet -- -D warnings"
 
 [tasks.audit]
-run = "cargo deny check advisories bans licenses"
+run = "cargo deny check advisories bans licenses sources"
 
 [tasks.check]
 run = "cargo check"
