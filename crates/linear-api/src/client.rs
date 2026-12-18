@@ -28,6 +28,7 @@ use crate::queries::issue::IssueBatchUpdatePayloadResponse;
 use crate::queries::issue::IssueBatchUpdateVariables;
 use crate::queries::issue::IssueCreatePayloadResponse;
 use crate::queries::issue::IssueCreateVariables;
+use crate::queries::issue::IssuePayload;
 use crate::queries::issue::IssueResponse;
 use crate::queries::issue::IssueUpdatePayloadResponse;
 use crate::queries::issue::IssueUpdateVariables;
@@ -218,7 +219,7 @@ impl LinearClient {
         let response: IssueCreatePayloadResponse = self
             .execute(ISSUE_CREATE_MUTATION, IssueCreateVariables { input })
             .await?;
-        Ok(response.issue_create.issue)
+        issue_from_payload("issueCreate", response.issue_create)
     }
 
     pub async fn update_issue(&self, id: &str, input: IssueUpdateInput) -> Result<Issue, Error> {
@@ -231,7 +232,7 @@ impl LinearClient {
                 },
             )
             .await?;
-        Ok(response.issue_update.issue)
+        issue_from_payload("issueUpdate", response.issue_update)
     }
 
     /// Applies the same update to up to [`ISSUE_BATCH_UPDATE_LIMIT`] issues.
@@ -248,7 +249,9 @@ impl LinearClient {
                 IssueBatchUpdateVariables { ids, input },
             )
             .await?;
-        Ok(response.issue_batch_update.issues)
+        let payload = response.issue_batch_update;
+        ensure_success("issueBatchUpdate", payload.success)?;
+        Ok(payload.issues)
     }
 
     /// Looks up issues by ID or identifier, returned in the order given.
@@ -320,17 +323,22 @@ impl LinearClient {
                 IssueRelationCreateVariables { input },
             )
             .await?;
-        Ok(response.issue_relation_create.issue_relation)
+        let payload = response.issue_relation_create;
+        ensure_success("issueRelationCreate", payload.success)?;
+        Ok(payload.issue_relation)
     }
 
-    pub async fn delete_issue_relation(&self, id: &str) -> Result<bool, Error> {
+    pub async fn delete_issue_relation(&self, id: &str) -> Result<(), Error> {
         let response: IssueRelationDeleteResponse = self
             .execute(
                 ISSUE_RELATION_DELETE_MUTATION,
                 IdVariable { id: id.to_owned() },
             )
             .await?;
-        Ok(response.issue_relation_delete.success)
+        ensure_success(
+            "issueRelationDelete",
+            response.issue_relation_delete.success,
+        )
     }
 
     // ── Teams ───────────────────────────────────────────────────────────
@@ -447,7 +455,9 @@ impl LinearClient {
                 },
             )
             .await?;
-        Ok(response.comment_create.comment)
+        let payload = response.comment_create;
+        ensure_success("commentCreate", payload.success)?;
+        Ok(payload.comment)
     }
 
     // ── Templates ───────────────────────────────────────────────────────
@@ -496,7 +506,9 @@ impl LinearClient {
         let response: TemplateCreateResponse = self
             .execute(TEMPLATE_CREATE_MUTATION, TemplateCreateVariables { input })
             .await?;
-        Ok(response.template_create.template)
+        let payload = response.template_create;
+        ensure_success("templateCreate", payload.success)?;
+        Ok(payload.template)
     }
 
     pub async fn update_template(
@@ -513,17 +525,19 @@ impl LinearClient {
                 },
             )
             .await?;
-        Ok(response.template_update.template)
+        let payload = response.template_update;
+        ensure_success("templateUpdate", payload.success)?;
+        Ok(payload.template)
     }
 
-    pub async fn delete_template(&self, id: &str) -> Result<bool, Error> {
+    pub async fn delete_template(&self, id: &str) -> Result<(), Error> {
         let response: TemplateDeleteResponse = self
             .execute(
                 TEMPLATE_DELETE_MUTATION,
                 TemplateIdVariable { id: id.to_owned() },
             )
             .await?;
-        Ok(response.template_delete.success)
+        ensure_success("templateDelete", response.template_delete.success)
     }
 }
 
@@ -570,6 +584,25 @@ fn excerpt(body: &[u8]) -> String {
     }
 }
 
+/// Fails with [`Error::MutationFailed`] if `mutation`'s payload reported
+/// `success: false`.
+fn ensure_success(mutation: &'static str, success: bool) -> Result<(), Error> {
+    if success {
+        Ok(())
+    } else {
+        Err(Error::MutationFailed(mutation))
+    }
+}
+
+/// The issue in a successful `mutation`'s payload.
+fn issue_from_payload(mutation: &'static str, payload: IssuePayload) -> Result<Issue, Error> {
+    ensure_success(mutation, payload.success)?;
+    payload.issue.ok_or(Error::MissingEntity {
+        mutation,
+        entity: "issue",
+    })
+}
+
 /// Prefixes an error from [`LinearClient::resolve_issues`] with the ID whose
 /// alias appears in its path.
 fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError {
@@ -604,6 +637,58 @@ mod tests {
         let error = LinearClient::new(&credential).err().unwrap();
         assert!(matches!(error, Error::InvalidCredential));
         assert!(!error.to_string().contains("lin_api_abc"));
+    }
+
+    fn issue_payload(json: &str) -> IssuePayload {
+        serde_json::from_str(json).unwrap()
+    }
+
+    const ISSUE_JSON: &str = r#"{
+        "id": "i1",
+        "identifier": "ENG-1",
+        "title": "Title",
+        "description": null,
+        "priority": 0,
+        "priorityLabel": "No priority",
+        "state": {"id": "s1", "name": "Todo", "type": "unstarted", "color": "gray"},
+        "assignee": null,
+        "team": {"id": "t1", "name": "Engineering", "key": "ENG"},
+        "project": null,
+        "labels": {"nodes": []},
+        "url": "https://linear.app/x/issue/ENG-1",
+        "dueDate": null,
+        "estimate": null,
+        "branchName": "eng-1-title",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+    }"#;
+
+    #[test]
+    fn successful_payload_yields_its_issue() {
+        let payload = issue_payload(&format!(r#"{{"success":true,"issue":{ISSUE_JSON}}}"#));
+        let issue = issue_from_payload("issueCreate", payload).unwrap();
+        assert_eq!(issue.identifier, "ENG-1");
+    }
+
+    #[test]
+    fn unsuccessful_payload_is_an_error_even_with_an_issue() {
+        let payload = issue_payload(&format!(r#"{{"success":false,"issue":{ISSUE_JSON}}}"#));
+        let error = issue_from_payload("issueUpdate", payload).unwrap_err();
+        assert_eq!(error.to_string(), "issueUpdate reported success: false");
+    }
+
+    #[test]
+    fn successful_payload_without_an_issue_is_an_error() {
+        let payload = issue_payload(r#"{"success":true,"issue":null}"#);
+        let error = issue_from_payload("issueCreate", payload).unwrap_err();
+        assert_eq!(error.to_string(), "issueCreate returned no issue");
+    }
+
+    #[test]
+    fn ensure_success_names_the_mutation() {
+        assert!(ensure_success("templateDelete", true).is_ok());
+        let error = ensure_success("templateDelete", false).unwrap_err();
+        assert!(matches!(error, Error::MutationFailed("templateDelete")));
     }
 
     #[test]

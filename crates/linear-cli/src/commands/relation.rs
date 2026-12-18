@@ -189,11 +189,10 @@ async fn remove(client: &LinearClient, id: &str, kind: RelationKind, other: &str
         bail!("no '{}' relation from {id} to {other} found", kind.name());
     }
 
-    let mut success = true;
     for view in &matches {
-        success &= client.delete_issue_relation(&view.id).await?;
+        client.delete_issue_relation(&view.id).await?;
     }
 
-    print_json(&serde_json::json!({ "success": success, "deleted": matches }))?;
+    print_json(&serde_json::json!({ "success": true, "deleted": matches }))?;
     Ok(())
 }

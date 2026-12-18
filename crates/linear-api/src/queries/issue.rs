@@ -137,7 +137,7 @@ pub struct IssueBatchPayload {
 #[derive(Debug, Deserialize)]
 pub struct IssuePayload {
     pub success: bool,
-    pub issue: Issue,
+    pub issue: Option<Issue>,
 }
 
 #[derive(Debug, Deserialize)]

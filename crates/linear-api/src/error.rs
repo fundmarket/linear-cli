@@ -29,6 +29,17 @@ pub enum Error {
     #[error("credential contains characters that are not allowed in an HTTP header")]
     InvalidCredential,
 
+    /// A mutation's payload reported `success: false`.
+    #[error("{0} reported success: false")]
+    MutationFailed(&'static str),
+
+    /// A successful mutation's payload lacks the entity it should contain.
+    #[error("{mutation} returned no {entity}")]
+    MissingEntity {
+        mutation: &'static str,
+        entity: &'static str,
+    },
+
     #[error("API returned no data")]
     NoData,
 
