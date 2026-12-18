@@ -55,6 +55,25 @@ async fn list(
     state_type: &Option<String>,
     page: PageArgs,
 ) -> Result<()> {
+    let filter = list_filter(team, name, state_type);
+    let mut connection = client.workflow_states(filter, page).await?;
+    connection.nodes.sort_by(|a, b| {
+        a.team
+            .key
+            .cmp(&b.team.key)
+            .then(a.position.total_cmp(&b.position))
+    });
+    print_json(&connection)?;
+    Ok(())
+}
+
+/// The `WorkflowStateFilter` for `state list`, or `None` when no filter flag
+/// is given.
+fn list_filter(
+    team: &Option<String>,
+    name: &Option<String>,
+    state_type: &Option<String>,
+) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(key) = team {
@@ -70,19 +89,60 @@ async fn list(
         filter.insert("type".into(), serde_json::json!({ "eq": state_type }));
     }
 
-    let filter_value = if filter.is_empty() {
+    if filter.is_empty() {
         None
     } else {
         Some(serde_json::Value::Object(filter))
-    };
+    }
+}
 
-    let mut connection = client.workflow_states(filter_value, page).await?;
-    connection.nodes.sort_by(|a, b| {
-        a.team
-            .key
-            .cmp(&b.team.key)
-            .then(a.position.total_cmp(&b.position))
-    });
-    print_json(&connection)?;
-    Ok(())
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn some(value: &str) -> Option<String> {
+        Some(value.to_owned())
+    }
+
+    #[test]
+    fn no_flags_give_no_filter() {
+        assert_eq!(list_filter(&None, &None, &None), None);
+    }
+
+    #[test]
+    fn team_matches_key_ignoring_case() {
+        assert_eq!(
+            list_filter(&some("eng"), &None, &None),
+            Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
+        );
+    }
+
+    #[test]
+    fn name_matches_ignoring_case() {
+        assert_eq!(
+            list_filter(&None, &some("in progress"), &None),
+            Some(json!({ "name": { "eqIgnoreCase": "in progress" } }))
+        );
+    }
+
+    #[test]
+    fn type_matches_exactly() {
+        assert_eq!(
+            list_filter(&None, &None, &some("started")),
+            Some(json!({ "type": { "eq": "started" } }))
+        );
+    }
+
+    #[test]
+    fn all_flags_combine() {
+        assert_eq!(
+            list_filter(&some("ENG"), &some("Done"), &some("completed")),
+            Some(json!({
+                "team": { "key": { "eqIgnoreCase": "ENG" } },
+                "name": { "eqIgnoreCase": "Done" },
+                "type": { "eq": "completed" },
+            }))
+        );
+    }
 }

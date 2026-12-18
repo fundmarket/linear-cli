@@ -255,6 +255,20 @@ async fn list(
     project: &Option<String>,
     page: PageArgs,
 ) -> Result<()> {
+    let filter = list_filter(team, assignee, state, label, project);
+    let connection = client.issues(filter, page).await?;
+    print_json(&connection)?;
+    Ok(())
+}
+
+/// The `IssueFilter` for `issue list`, or `None` when no filter flag is given.
+fn list_filter(
+    team: &Option<String>,
+    assignee: &Option<String>,
+    state: &Option<String>,
+    label: &Option<String>,
+    project: &Option<String>,
+) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(team) = team {
@@ -295,15 +309,11 @@ async fn list(
         );
     }
 
-    let filter_value = if filter.is_empty() {
+    if filter.is_empty() {
         None
     } else {
         Some(serde_json::Value::Object(filter))
-    };
-
-    let connection = client.issues(filter_value, page).await?;
-    print_json(&connection)?;
-    Ok(())
+    }
 }
 
 async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> {
@@ -319,12 +329,7 @@ async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> 
         let issue_obj = issue.get("issue").context("missing issue in response")?;
 
         for field in fields {
-            let value = issue_obj.get(field).or_else(|| {
-                let camel = to_camel_case(field);
-                issue_obj.get(&camel)
-            });
-
-            match value {
+            match lookup_field(issue_obj, field) {
                 Some(serde_json::Value::String(s)) => println!("{s}"),
                 Some(serde_json::Value::Null) => {}
                 Some(v) => println!("{v}"),
@@ -549,6 +554,12 @@ fn parse_parent(value: &str) -> Result<Patch<String>, std::convert::Infallible> 
     })
 }
 
+/// The field of `issue` named `name`, or failing that, named `name` converted
+/// from `snake_case` to `camelCase`.
+fn lookup_field<'a>(issue: &'a serde_json::Value, name: &str) -> Option<&'a serde_json::Value> {
+    issue.get(name).or_else(|| issue.get(to_camel_case(name)))
+}
+
 fn to_camel_case(s: &str) -> String {
     let mut result = String::new();
     let mut capitalize_next = false;
@@ -571,6 +582,7 @@ mod tests {
     use crate::cli::Cli;
     use crate::cli::Command;
     use clap::Parser;
+    use serde_json::json;
 
     fn parse_update_parent(args: &[&str]) -> Option<Patch<String>> {
         let argv = ["linear", "issue", "update", "ENG-123"]
@@ -663,5 +675,151 @@ mod tests {
     #[test]
     fn update_without_parent_leaves_it_unchanged() {
         assert_eq!(parse_update_parent(&[]), None);
+    }
+
+    fn some(value: &str) -> Option<String> {
+        Some(value.to_owned())
+    }
+
+    #[test]
+    fn list_without_flags_has_no_filter() {
+        assert_eq!(list_filter(&None, &None, &None, &None, &None), None);
+    }
+
+    #[test]
+    fn list_team_matches_key_ignoring_case() {
+        assert_eq!(
+            list_filter(&some("eng"), &None, &None, &None, &None),
+            Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
+        );
+    }
+
+    #[test]
+    fn list_assignee_me_matches_the_viewer() {
+        assert_eq!(
+            list_filter(&None, &some("me"), &None, &None, &None),
+            Some(json!({ "assignee": { "isMe": { "eq": true } } }))
+        );
+    }
+
+    #[test]
+    fn list_assignee_me_is_case_sensitive() {
+        assert_eq!(
+            list_filter(&None, &some("Me"), &None, &None, &None),
+            Some(json!({ "assignee": { "displayName": { "containsIgnoreCase": "Me" } } }))
+        );
+    }
+
+    #[test]
+    fn list_assignee_matches_part_of_display_name() {
+        assert_eq!(
+            list_filter(&None, &some("ada"), &None, &None, &None),
+            Some(json!({ "assignee": { "displayName": { "containsIgnoreCase": "ada" } } }))
+        );
+    }
+
+    #[test]
+    fn list_state_matches_name_ignoring_case() {
+        assert_eq!(
+            list_filter(&None, &None, &some("in progress"), &None, &None),
+            Some(json!({ "state": { "name": { "eqIgnoreCase": "in progress" } } }))
+        );
+    }
+
+    #[test]
+    fn list_label_matches_any_label_by_name() {
+        assert_eq!(
+            list_filter(&None, &None, &None, &some("bug"), &None),
+            Some(json!({ "labels": { "some": { "name": { "eqIgnoreCase": "bug" } } } }))
+        );
+    }
+
+    #[test]
+    fn list_project_matches_part_of_name() {
+        assert_eq!(
+            list_filter(&None, &None, &None, &None, &some("roadmap")),
+            Some(json!({ "project": { "name": { "containsIgnoreCase": "roadmap" } } }))
+        );
+    }
+
+    #[test]
+    fn list_flags_combine() {
+        assert_eq!(
+            list_filter(
+                &some("ENG"),
+                &some("me"),
+                &some("Todo"),
+                &some("bug"),
+                &some("Q3"),
+            ),
+            Some(json!({
+                "team": { "key": { "eqIgnoreCase": "ENG" } },
+                "assignee": { "isMe": { "eq": true } },
+                "state": { "name": { "eqIgnoreCase": "Todo" } },
+                "labels": { "some": { "name": { "eqIgnoreCase": "bug" } } },
+                "project": { "name": { "containsIgnoreCase": "Q3" } },
+            }))
+        );
+    }
+
+    fn issue_json() -> serde_json::Value {
+        json!({
+            "identifier": "ENG-1",
+            "dueDate": "2026-01-31",
+            "due_date": "snake",
+            "createdAt": "2026-01-01T00:00:00.000Z",
+            "estimate": null,
+        })
+    }
+
+    #[test]
+    fn lookup_field_prefers_the_exact_key() {
+        let issue = issue_json();
+        assert_eq!(lookup_field(&issue, "identifier"), Some(&json!("ENG-1")));
+        assert_eq!(lookup_field(&issue, "dueDate"), Some(&json!("2026-01-31")));
+        assert_eq!(lookup_field(&issue, "due_date"), Some(&json!("snake")));
+    }
+
+    #[test]
+    fn lookup_field_falls_back_to_camel_case() {
+        let issue = issue_json();
+        assert_eq!(
+            lookup_field(&issue, "created_at"),
+            Some(&json!("2026-01-01T00:00:00.000Z"))
+        );
+    }
+
+    #[test]
+    fn lookup_field_finds_null_values() {
+        assert_eq!(lookup_field(&issue_json(), "estimate"), Some(&json!(null)));
+    }
+
+    #[test]
+    fn lookup_field_misses_unknown_fields() {
+        let issue = issue_json();
+        assert_eq!(lookup_field(&issue, "assignee"), None);
+        assert_eq!(lookup_field(&issue, "Identifier"), None);
+    }
+
+    #[test]
+    fn camel_case_converts_snake_case() {
+        assert_eq!(to_camel_case("due_date"), "dueDate");
+        assert_eq!(to_camel_case("branch_name_for_git"), "branchNameForGit");
+    }
+
+    #[test]
+    fn camel_case_keeps_camel_case_and_single_words() {
+        assert_eq!(to_camel_case("dueDate"), "dueDate");
+        assert_eq!(to_camel_case("title"), "title");
+        assert_eq!(to_camel_case(""), "");
+    }
+
+    #[test]
+    fn camel_case_edge_cases() {
+        assert_eq!(to_camel_case("_due_date"), "DueDate");
+        assert_eq!(to_camel_case("due_date_"), "dueDate");
+        assert_eq!(to_camel_case("due__date"), "dueDate");
+        assert_eq!(to_camel_case("Due_Date"), "DueDate");
+        assert_eq!(to_camel_case("due_2"), "due2");
     }
 }

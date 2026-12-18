@@ -51,6 +51,13 @@ async fn list(
     active: bool,
     page: PageArgs,
 ) -> Result<()> {
+    let connection = client.cycles(list_filter(team, active), page).await?;
+    print_json(&connection)?;
+    Ok(())
+}
+
+/// The `CycleFilter` for `cycle list`, or `None` when no filter flag is given.
+fn list_filter(team: &Option<String>, active: bool) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(key) = team {
@@ -63,19 +70,57 @@ async fn list(
         filter.insert("isActive".into(), serde_json::json!({ "eq": true }));
     }
 
-    let filter_value = if filter.is_empty() {
+    if filter.is_empty() {
         None
     } else {
         Some(serde_json::Value::Object(filter))
-    };
-
-    let connection = client.cycles(filter_value, page).await?;
-    print_json(&connection)?;
-    Ok(())
+    }
 }
 
 async fn show(client: &LinearClient, id: &str) -> Result<()> {
     let cycle = client.cycle(id).await?;
     print_json(&cycle)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn team(key: &str) -> Option<String> {
+        Some(key.to_owned())
+    }
+
+    #[test]
+    fn no_flags_give_no_filter() {
+        assert_eq!(list_filter(&None, false), None);
+    }
+
+    #[test]
+    fn team_matches_key_ignoring_case() {
+        assert_eq!(
+            list_filter(&team("eng"), false),
+            Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
+        );
+    }
+
+    #[test]
+    fn active_matches_active_cycles() {
+        assert_eq!(
+            list_filter(&None, true),
+            Some(json!({ "isActive": { "eq": true } }))
+        );
+    }
+
+    #[test]
+    fn all_flags_combine() {
+        assert_eq!(
+            list_filter(&team("ENG"), true),
+            Some(json!({
+                "team": { "key": { "eqIgnoreCase": "ENG" } },
+                "isActive": { "eq": true },
+            }))
+        );
+    }
 }

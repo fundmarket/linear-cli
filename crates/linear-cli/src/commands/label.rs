@@ -35,11 +35,32 @@ pub async fn run(command: &LabelCommand, client: &LinearClient) -> Result<()> {
 }
 
 async fn list(client: &LinearClient, team: &Option<String>, page: PageArgs) -> Result<()> {
-    let filter = team
-        .as_ref()
-        .map(|key| serde_json::json!({ "team": { "key": { "eqIgnoreCase": key } } }));
-
-    let connection = client.labels(filter, page).await?;
+    let connection = client.labels(list_filter(team), page).await?;
     print_json(&connection)?;
     Ok(())
+}
+
+/// The `IssueLabelFilter` for `label list`, or `None` when no filter flag is given.
+fn list_filter(team: &Option<String>) -> Option<serde_json::Value> {
+    team.as_ref()
+        .map(|key| serde_json::json!({ "team": { "key": { "eqIgnoreCase": key } } }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn no_flags_give_no_filter() {
+        assert_eq!(list_filter(&None), None);
+    }
+
+    #[test]
+    fn team_matches_key_ignoring_case() {
+        assert_eq!(
+            list_filter(&Some("eng".to_owned())),
+            Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
+        );
+    }
 }
