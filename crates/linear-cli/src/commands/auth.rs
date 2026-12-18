@@ -19,6 +19,16 @@ pub enum AuthCommand {
     Status,
 }
 
+impl AuthCommand {
+    /// Whether the command modifies the Linear workspace, which read-only mode forbids.
+    pub fn is_write(&self) -> bool {
+        match self {
+            // These only touch the local config file, not the Linear workspace.
+            Self::Login { .. } | Self::Logout | Self::Status => false,
+        }
+    }
+}
+
 pub async fn run(command: &AuthCommand) -> Result<()> {
     match command {
         AuthCommand::Login { token } => login(token.as_deref()).await,

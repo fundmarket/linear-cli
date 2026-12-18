@@ -25,6 +25,15 @@ pub enum StateCommand {
     },
 }
 
+impl StateCommand {
+    /// Whether the command modifies the Linear workspace, which read-only mode forbids.
+    pub fn is_write(&self) -> bool {
+        match self {
+            Self::List { .. } => false,
+        }
+    }
+}
+
 pub async fn run(command: &StateCommand, client: &LinearClient) -> Result<()> {
     match command {
         StateCommand::List {

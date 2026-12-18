@@ -18,6 +18,15 @@ pub enum ProjectCommand {
     },
 }
 
+impl ProjectCommand {
+    /// Whether the command modifies the Linear workspace, which read-only mode forbids.
+    pub fn is_write(&self) -> bool {
+        match self {
+            Self::List { .. } | Self::Show { .. } => false,
+        }
+    }
+}
+
 pub async fn run(command: &ProjectCommand, client: &LinearClient) -> Result<()> {
     match command {
         ProjectCommand::List { limit } => list(client, *limit).await,

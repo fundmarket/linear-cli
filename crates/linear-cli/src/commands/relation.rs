@@ -124,6 +124,16 @@ impl RelationView {
     }
 }
 
+impl RelationCommand {
+    /// Whether the command modifies the Linear workspace, which read-only mode forbids.
+    pub fn is_write(&self) -> bool {
+        match self {
+            Self::List { .. } => false,
+            Self::Add { .. } | Self::Remove { .. } => true,
+        }
+    }
+}
+
 pub async fn run(command: &RelationCommand, client: &LinearClient) -> Result<()> {
     match command {
         RelationCommand::List { id } => list(client, id).await,

@@ -62,6 +62,16 @@ pub enum TemplateCommand {
     },
 }
 
+impl TemplateCommand {
+    /// Whether the command modifies the Linear workspace, which read-only mode forbids.
+    pub fn is_write(&self) -> bool {
+        match self {
+            Self::List { .. } | Self::Show { .. } => false,
+            Self::Create { .. } | Self::Update { .. } | Self::Delete { .. } => true,
+        }
+    }
+}
+
 pub async fn run(command: &TemplateCommand, client: &LinearClient) -> Result<()> {
     match command {
         TemplateCommand::List { team, limit } => list(client, team.as_deref(), *limit).await,

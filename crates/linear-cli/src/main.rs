@@ -6,10 +6,6 @@ mod readonly;
 
 use crate::cli::Cli;
 use crate::cli::Command;
-use crate::commands::comment::CommentCommand;
-use crate::commands::issue::IssueCommand;
-use crate::commands::relation::RelationCommand;
-use crate::commands::template::TemplateCommand;
 use crate::config::Config;
 use anyhow::Result;
 use anyhow::bail;
@@ -40,28 +36,8 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
-    if read_only {
-        let is_write = match &cli.command {
-            Command::Issue { command } => matches!(
-                command.as_ref(),
-                IssueCommand::Create { .. }
-                    | IssueCommand::Update { .. }
-                    | IssueCommand::Relation {
-                        command: RelationCommand::Add { .. } | RelationCommand::Remove { .. }
-                    }
-            ),
-            Command::Comment { command } => matches!(command, CommentCommand::Create { .. }),
-            Command::Template { command } => matches!(
-                command,
-                TemplateCommand::Create { .. }
-                    | TemplateCommand::Update { .. }
-                    | TemplateCommand::Delete { .. }
-            ),
-            _ => false,
-        };
-        if is_write {
-            bail!("this command is not available in read-only mode (LINEAR_READONLY=1)");
-        }
+    if read_only && cli.command.is_write() {
+        bail!("this command is not available in read-only mode (LINEAR_READONLY=1)");
     }
 
     let config = Config::load()?;
