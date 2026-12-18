@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -8,7 +8,7 @@ The following is an overview of the contents of this workspace. Make sure to upd
 
 # Repository overview
 
-- `AGENTS.md` — this file; `CLAUDE.md` is a symlink to it
+- `AGENTS.md` — this file
 - `Cargo.toml` — workspace manifest; declare dependencies here and reference them in crates
 - `Cargo.lock` — committed dependency lockfile
 - `LICENSE` — MIT license, copyright Fundmarket A/S
