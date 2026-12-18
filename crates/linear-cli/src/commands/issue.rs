@@ -1,3 +1,4 @@
+use crate::commands::read_text_file;
 use crate::commands::relation::RelationCommand;
 use crate::commands::resolve_team_id;
 use crate::output::print_json;
@@ -16,6 +17,8 @@ use linear_api::PageArgs;
 use linear_api::Patch;
 use linear_api::queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
 use std::collections::HashSet;
+use std::path::Path;
+use std::path::PathBuf;
 
 #[derive(Debug, Subcommand)]
 pub enum IssueCommand {
@@ -59,6 +62,9 @@ pub enum IssueCommand {
         /// Description (markdown)
         #[arg(long)]
         description: Option<String>,
+        /// Read the description from a file; "-" reads stdin
+        #[arg(long, value_name = "PATH", conflicts_with = "description")]
+        description_file: Option<PathBuf>,
         /// Assignee user ID, or "me" for the authenticated user
         #[arg(long, value_name = "ID", value_parser = parse_assignee)]
         assignee: Option<Assignee>,
@@ -98,6 +104,9 @@ pub enum IssueCommand {
         /// New description (markdown)
         #[arg(long)]
         description: Option<String>,
+        /// Read the new description from a file; "-" reads stdin
+        #[arg(long, value_name = "PATH", conflicts_with = "description")]
+        description_file: Option<PathBuf>,
         /// New assignee user ID, "me" for the authenticated user, or "none" to unassign
         #[arg(long, value_name = "ID", value_parser = parse_assignee_patch)]
         assignee: Option<Patch<Assignee>>,
@@ -178,6 +187,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             title,
             team,
             description,
+            description_file,
             assignee,
             state,
             priority,
@@ -187,6 +197,10 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             due_date,
             parent,
         } => {
+            let description = match description_file {
+                Some(path) => Some(read_text_file(path)?),
+                None => description.clone(),
+            };
             create(
                 client,
                 title,
@@ -207,6 +221,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             ids,
             title,
             description,
+            description_file,
             assignee,
             state,
             priority,
@@ -217,7 +232,19 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             remove_labels,
             parent,
         } => {
+            check_stdin_read_once(ids, description_file.as_deref())?;
             let targets = targets(ids, read_stdin)?;
+            if matches!(targets, Targets::Batch(_))
+                && (title.is_some() || description.is_some() || description_file.is_some())
+            {
+                bail!(
+                    "--title, --description and --description-file can only be used with a single issue"
+                );
+            }
+            let description = match description_file {
+                Some(path) => Some(read_text_file(path)?),
+                None => description.clone(),
+            };
             let assignee_id = match assignee {
                 Some(Patch::Set(assignee)) => Patch::Set(assignee.resolve(client).await?),
                 Some(Patch::Clear) => Patch::Clear,
@@ -225,7 +252,7 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             };
             let input = IssueUpdateInput {
                 title: title.clone(),
-                description: description.clone(),
+                description,
                 assignee_id,
                 state_id: state.clone(),
                 priority: *priority,
@@ -419,6 +446,17 @@ fn targets(ids: &[String], read_stdin: impl FnOnce() -> Result<String>) -> Resul
     Ok(Targets::Batch(expanded))
 }
 
+/// Rejects "-" among the issue IDs together with `--description-file -`,
+/// since both would read stdin.
+fn check_stdin_read_once(ids: &[String], description_file: Option<&Path>) -> Result<()> {
+    if ids.iter().any(|id| id == "-") && description_file == Some(Path::new("-")) {
+        bail!(
+            "\"-\" can't be given both as an issue ID and to --description-file: both read stdin"
+        );
+    }
+    Ok(())
+}
+
 fn read_stdin() -> Result<String> {
     std::io::read_to_string(std::io::stdin()).context("failed to read issue IDs from stdin")
 }
@@ -435,10 +473,6 @@ async fn update(client: &LinearClient, targets: Targets, input: IssueUpdateInput
         }
         Targets::Batch(ids) => ids,
     };
-
-    if input.title.is_some() || input.description.is_some() {
-        bail!("--title and --description can only be used with a single issue");
-    }
 
     let issues = resolve_unique(client, &ids).await?;
     if input.state_id.is_some() {
@@ -810,6 +844,80 @@ mod tests {
     #[test]
     fn dash_twice_is_an_error() {
         assert!(targets(&ids(&["-", "-"]), || Ok(String::new())).is_err());
+    }
+
+    #[test]
+    fn stdin_for_ids_and_description_is_an_error() {
+        let error = check_stdin_read_once(&ids(&["-"]), Some(Path::new("-"))).unwrap_err();
+        assert!(error.to_string().contains("both read stdin"));
+    }
+
+    #[test]
+    fn stdin_for_ids_or_description_alone_is_allowed() {
+        assert!(check_stdin_read_once(&ids(&["-"]), Some(Path::new("body.md"))).is_ok());
+        assert!(check_stdin_read_once(&ids(&["-"]), None).is_ok());
+        assert!(check_stdin_read_once(&ids(&["ENG-1"]), Some(Path::new("-"))).is_ok());
+    }
+
+    #[test]
+    fn update_takes_description_from_a_file() {
+        let IssueCommand::Update {
+            description,
+            description_file,
+            ..
+        } = parse_update(&["--description-file", "-"])
+        else {
+            panic!("expected issue update command");
+        };
+        assert_eq!(description, None);
+        assert_eq!(description_file.as_deref(), Some(Path::new("-")));
+    }
+
+    #[test]
+    fn update_keeps_a_dash_description_literal() {
+        let IssueCommand::Update {
+            description,
+            description_file,
+            ..
+        } = parse_update(&["--description", "-"])
+        else {
+            panic!("expected issue update command");
+        };
+        assert_eq!(description.as_deref(), Some("-"));
+        assert_eq!(description_file, None);
+    }
+
+    #[test]
+    fn update_rejects_description_and_description_file_together() {
+        let argv = [
+            "linear",
+            "issue",
+            "update",
+            "ENG-123",
+            "--description",
+            "text",
+            "--description-file",
+            "body.md",
+        ];
+        assert!(Cli::try_parse_from(argv).is_err());
+    }
+
+    #[test]
+    fn create_rejects_description_and_description_file_together() {
+        let argv = [
+            "linear",
+            "issue",
+            "create",
+            "--title",
+            "T",
+            "--team",
+            "ENG",
+            "--description",
+            "text",
+            "--description-file",
+            "body.md",
+        ];
+        assert!(Cli::try_parse_from(argv).is_err());
     }
 
     #[test]

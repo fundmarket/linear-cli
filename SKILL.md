@@ -144,12 +144,20 @@ Priority values: `0` = none, `1` = urgent, `2` = high, `3` = medium, `4` = low.
 
 `--assignee` takes a user ID (find it with `linear user list`, see Users below), or `me` for the authenticated user.
 
+`--description-file <path>` reads the description from a file, or from stdin with `-`, instead of `--description`. Use it for multi-line markdown to avoid shell quoting:
+
+```
+linear issue create --title "Add dark mode" --team DESIGN --description-file description.md
+printf '## Summary\n\nSupport dark mode.\n' | linear issue create --title "Add dark mode" --team DESIGN --description-file -
+```
+
 To obtain IDs for assignee, state, labels, or project, query the relevant resource first (see Users, Teams, Workflow states, Labels, Projects sections below).
 
 ### Update
 
 ```
 linear issue update ENG-123 --title "New title"
+linear issue update ENG-123 --description-file description.md
 linear issue update ENG-123 --priority 1
 linear issue update ENG-123 --state <state-id>
 linear issue update ENG-123 --assignee me
@@ -182,7 +190,7 @@ linear issue update ENG-1 ENG-2 ENG-3 --priority 2 --add-labels <label-id>
 linear issue list --team ENG --label stale | jq -r '.nodes[].identifier' | linear issue update - --priority 4
 ```
 
-With several IDs or `-`, the output is a JSON array of the updated issues, even if stdin held a single ID. `--title` and `--description` are only allowed for a single issue, and `--state` only when all issues are in the same team (state IDs are per team). Updates are sent 50 issues per request; if a later request fails, the error lists which issues were updated and which weren't.
+With several IDs or `-`, the output is a JSON array of the updated issues, even if stdin held a single ID. `--title`, `--description` and `--description-file` are only allowed for a single issue (so `-` for IDs can't be combined with `--description-file -`, which would read stdin twice), and `--state` only when all issues are in the same team (state IDs are per team). Updates are sent 50 issues per request; if a later request fails, the error lists which issues were updated and which weren't.
 
 #### Completing issues
 
@@ -247,9 +255,10 @@ linear issue relation remove "$rel"
 linear comment list ENG-123
 linear comment list ENG-123 --limit 10
 linear comment create ENG-123 --body "Confirmed fixed on staging."
+linear comment create ENG-123 --body-file comment.md
 ```
 
-`comment list` default limit: 50.
+`comment list` default limit: 50. `comment create` takes the body inline with `--body`, or with `--body-file <path>` from a file, or from stdin with `-`.
 
 ---
 

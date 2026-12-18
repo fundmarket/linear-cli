@@ -11,9 +11,11 @@ pub mod team;
 pub mod template;
 pub mod user;
 
+use anyhow::Context;
 use anyhow::Result;
 use anyhow::anyhow;
 use linear_api::LinearClient;
+use std::path::Path;
 
 /// Resolves a team key (matched case-insensitively by Linear) to the team's ID.
 pub async fn resolve_team_id(client: &LinearClient, key: &str) -> Result<String> {
@@ -27,5 +29,34 @@ pub async fn resolve_team_id(client: &LinearClient, key: &str) -> Result<String>
             Err(anyhow!("team `{key}` not found"))
         }
         Err(err) => Err(anyhow::Error::new(err).context(format!("failed to fetch team `{key}`"))),
+    }
+}
+
+/// Reads the file at `path`, or stdin if `path` is "-".
+pub fn read_text_file(path: &Path) -> Result<String> {
+    if path == Path::new("-") {
+        std::io::read_to_string(std::io::stdin()).context("failed to read stdin")
+    } else {
+        std::fs::read_to_string(path).with_context(|| format!("failed to read {}", path.display()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn read_text_file_reads_a_file() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        assert_eq!(
+            read_text_file(&path).unwrap(),
+            std::fs::read_to_string(&path).unwrap()
+        );
+    }
+
+    #[test]
+    fn read_text_file_names_a_missing_file() {
+        let error = read_text_file(Path::new("does/not/exist.md")).unwrap_err();
+        assert_eq!(error.to_string(), "failed to read does/not/exist.md");
     }
 }
