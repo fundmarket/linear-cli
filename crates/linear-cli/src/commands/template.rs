@@ -22,7 +22,7 @@ pub enum TemplateCommand {
     /// --limit are dropped.
     #[command(
         mut_arg("limit", default_limit("50")),
-        group = ArgGroup::new("cursor").args(["after"]).requires("team"),
+        group = ArgGroup::new("cursor").args(["after", "before"]).requires("team"),
     )]
     List {
         /// Filter by team key (e.g. ENG)
@@ -152,6 +152,8 @@ fn first_page<T>(mut nodes: Vec<T>, limit: usize) -> Connection<T> {
         page_info: PageInfo {
             has_next_page,
             end_cursor: None,
+            has_previous_page: false,
+            start_cursor: None,
         },
     }
 }
@@ -239,6 +241,8 @@ mod tests {
         assert_eq!(page.nodes, [1, 2]);
         assert!(page.page_info.has_next_page);
         assert_eq!(page.page_info.end_cursor, None);
+        assert!(!page.page_info.has_previous_page);
+        assert_eq!(page.page_info.start_cursor, None);
     }
 
     #[test]
@@ -249,9 +253,11 @@ mod tests {
     }
 
     #[test]
-    fn after_requires_team() {
+    fn cursors_require_team() {
         assert!(parse_list(&["--after", "abc"]).is_err());
+        assert!(parse_list(&["--before", "abc"]).is_err());
         assert!(parse_list(&["--team", "ENG", "--after", "abc"]).is_ok());
+        assert!(parse_list(&["--team", "ENG", "--before", "abc"]).is_ok());
         assert!(parse_list(&["--limit", "5"]).is_ok());
     }
 }

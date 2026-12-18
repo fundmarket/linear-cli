@@ -24,13 +24,13 @@ macro_rules! issue_query {
 pub const ISSUE_QUERY: &str = issue_query!("query Issue($id: String!) { issue(id: $id) {", "} }");
 
 pub const ISSUES_QUERY: &str = issue_query!(
-    "query Issues($filter: IssueFilter, $first: Int, $after: String) { issues(filter: $filter, first: $first, after: $after) { nodes {",
-    "} pageInfo { hasNextPage endCursor } } }"
+    "query Issues($filter: IssueFilter, $first: Int, $after: String, $last: Int, $before: String) { issues(filter: $filter, first: $first, after: $after, last: $last, before: $before) { nodes {",
+    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } }"
 );
 
 pub const SEARCH_ISSUES_QUERY: &str = issue_query!(
-    "query SearchIssues($term: String!, $first: Int, $after: String) { searchIssues(term: $term, first: $first, after: $after) { nodes {",
-    "} pageInfo { hasNextPage endCursor } } }"
+    "query SearchIssues($term: String!, $first: Int, $after: String, $last: Int, $before: String) { searchIssues(term: $term, first: $first, after: $after, last: $last, before: $before) { nodes {",
+    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } }"
 );
 
 pub const ISSUE_CREATE_MUTATION: &str = issue_query!(

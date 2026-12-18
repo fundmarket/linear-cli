@@ -25,8 +25,8 @@ pub const TEMPLATE_QUERY: &str =
 pub const TEMPLATES_QUERY: &str = template_query!("query Templates { templates {", "} }");
 
 pub const TEAM_TEMPLATES_QUERY: &str = template_query!(
-    "query TeamTemplates($id: String!, $first: Int, $after: String) { team(id: $id) { templates(first: $first, after: $after) { nodes {",
-    "} pageInfo { hasNextPage endCursor } } } }"
+    "query TeamTemplates($id: String!, $first: Int, $after: String, $last: Int, $before: String) { team(id: $id) { templates(first: $first, after: $after, last: $last, before: $before) { nodes {",
+    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } } }"
 );
 
 pub const TEMPLATE_CREATE_MUTATION: &str = template_query!(

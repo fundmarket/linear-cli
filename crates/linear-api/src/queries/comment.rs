@@ -5,14 +5,14 @@ use serde::Deserialize;
 use serde::Serialize;
 
 pub const ISSUE_COMMENTS_QUERY: &str = r#"
-    query IssueComments($id: String!, $first: Int, $after: String) {
+    query IssueComments($id: String!, $first: Int, $after: String, $last: Int, $before: String) {
         issue(id: $id) {
-            comments(first: $first, after: $after) {
+            comments(first: $first, after: $after, last: $last, before: $before) {
                 nodes {
                     id body user { id name displayName }
                     createdAt updatedAt editedAt url
                 }
-                pageInfo { hasNextPage endCursor }
+                pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
             }
         }
     }

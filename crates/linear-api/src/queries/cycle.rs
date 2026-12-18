@@ -14,13 +14,13 @@ pub const CYCLE_QUERY: &str = r#"
 "#;
 
 pub const CYCLES_QUERY: &str = r#"
-    query Cycles($filter: CycleFilter, $first: Int, $after: String) {
-        cycles(filter: $filter, first: $first, after: $after) {
+    query Cycles($filter: CycleFilter, $first: Int, $after: String, $last: Int, $before: String) {
+        cycles(filter: $filter, first: $first, after: $after, last: $last, before: $before) {
             nodes {
                 id name number startsAt endsAt isActive isNext isPast
                 progress team { id name key } completedAt
             }
-            pageInfo { hasNextPage endCursor }
+            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
         }
     }
 "#;

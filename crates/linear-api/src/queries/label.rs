@@ -5,12 +5,12 @@ use serde::Deserialize;
 use serde::Serialize;
 
 pub const LABELS_QUERY: &str = r#"
-    query IssueLabels($filter: IssueLabelFilter, $first: Int, $after: String) {
-        issueLabels(filter: $filter, first: $first, after: $after) {
+    query IssueLabels($filter: IssueLabelFilter, $first: Int, $after: String, $last: Int, $before: String) {
+        issueLabels(filter: $filter, first: $first, after: $after, last: $last, before: $before) {
             nodes {
                 id name color description isGroup createdAt
             }
-            pageInfo { hasNextPage endCursor }
+            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
         }
     }
 "#;

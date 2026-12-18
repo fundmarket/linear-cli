@@ -5,12 +5,12 @@ use serde::Deserialize;
 use serde::Serialize;
 
 pub const WORKFLOW_STATES_QUERY: &str = r#"
-    query WorkflowStates($filter: WorkflowStateFilter, $first: Int, $after: String) {
-        workflowStates(filter: $filter, first: $first, after: $after) {
+    query WorkflowStates($filter: WorkflowStateFilter, $first: Int, $after: String, $last: Int, $before: String) {
+        workflowStates(filter: $filter, first: $first, after: $after, last: $last, before: $before) {
             nodes {
                 id name type color description position team { id name key }
             }
-            pageInfo { hasNextPage endCursor }
+            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
         }
     }
 "#;

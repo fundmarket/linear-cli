@@ -22,13 +22,27 @@ pub struct Paging {
     /// Return the page after this cursor (`pageInfo.endCursor` of the previous page)
     #[arg(long, value_name = "CURSOR")]
     pub after: Option<String>,
+    /// Return the page before this cursor, nearest first (`pageInfo.startCursor` of a page read
+    /// forward, `pageInfo.endCursor` of one read backward)
+    #[arg(long, value_name = "CURSOR", conflicts_with = "after")]
+    pub before: Option<String>,
 }
 
 impl Paging {
+    /// `--limit` counts forward from `--after` (or the start), or backward
+    /// from `--before`.
     pub fn page_args(&self) -> PageArgs {
-        PageArgs {
-            first: Some(self.limit),
-            after: self.after.clone(),
+        match &self.before {
+            Some(before) => PageArgs {
+                last: Some(self.limit),
+                before: Some(before.clone()),
+                ..PageArgs::default()
+            },
+            None => PageArgs {
+                first: Some(self.limit),
+                after: self.after.clone(),
+                ..PageArgs::default()
+            },
         }
     }
 }
@@ -60,7 +74,7 @@ mod tests {
             parse(&[]).unwrap().page_args(),
             PageArgs {
                 first: Some(20),
-                after: None,
+                ..PageArgs::default()
             }
         );
     }
@@ -74,8 +88,36 @@ mod tests {
             PageArgs {
                 first: Some(5),
                 after: Some("abc".to_owned()),
+                ..PageArgs::default()
             }
         );
+    }
+
+    #[test]
+    fn before_pages_backward() {
+        assert_eq!(
+            parse(&["--limit", "5", "--before", "abc"])
+                .unwrap()
+                .page_args(),
+            PageArgs {
+                last: Some(5),
+                before: Some("abc".to_owned()),
+                ..PageArgs::default()
+            }
+        );
+        assert_eq!(
+            parse(&["--before", "abc"]).unwrap().page_args(),
+            PageArgs {
+                last: Some(20),
+                before: Some("abc".to_owned()),
+                ..PageArgs::default()
+            }
+        );
+    }
+
+    #[test]
+    fn after_conflicts_with_before() {
+        assert!(parse(&["--after", "a", "--before", "b"]).is_err());
     }
 
     #[test]

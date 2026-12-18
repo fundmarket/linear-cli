@@ -45,7 +45,12 @@ List commands (`issue list`, `issue search`, `project list`, `cycle list`, `labe
 ```json
 {
   "nodes": [ ... ],
-  "pageInfo": { "hasNextPage": true, "endCursor": "<cursor>" }
+  "pageInfo": {
+    "hasNextPage": true,
+    "endCursor": "<cursor>",
+    "hasPreviousPage": false,
+    "startCursor": "<cursor>"
+  }
 }
 ```
 
@@ -57,7 +62,18 @@ cursor=$(jq -r '.pageInfo.endCursor' <<<"$page")
 linear issue list --team ENG --limit 100 --after "$cursor"
 ```
 
-A cursor is only valid for the command and filters it was issued under: repeat the same filters (`--team`, `--state`, …) when passing `--after`.
+To page backward, pass a cursor to `--before`; `--limit` then counts back from it. `--before` and `--after` can't be combined. Linear returns a backward page in reverse order, nearest the cursor first, so `startCursor` is the node next to the cursor and `endCursor` the one furthest back:
+
+```sh
+# The page before one you read forward: pass its startCursor.
+linear issue list --team ENG --limit 100 --before "$start_cursor"
+# Keep going back while hasPreviousPage is true: pass the backward page's endCursor.
+linear issue list --team ENG --limit 100 --before "$end_cursor"
+```
+
+Linear only reports `hasNextPage` when paging forward and `hasPreviousPage` when paging backward; the other is always `false`.
+
+A cursor is only valid for the command and filters it was issued under: repeat the same filters (`--team`, `--state`, …) when passing `--after` or `--before`.
 
 ---
 
@@ -267,7 +283,7 @@ linear template list --limit 20
 
 Omit `--team` to list all accessible templates. Default limit: 50.
 
-Only one team's templates can be paged, so `--after` requires `--team`. Without `--team`, the output has no cursors and `hasNextPage` says whether `--limit` cut off any templates; raise `--limit` (up to 250) to see more.
+Only one team's templates can be paged, so `--after` and `--before` require `--team`. Without `--team`, the output has no cursors and `hasNextPage` says whether `--limit` cut off any templates; raise `--limit` (up to 250) to see more.
 
 ### Show
 

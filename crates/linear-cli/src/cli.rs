@@ -153,6 +153,7 @@ mod tests {
             (&["project", "show", "id"], false),
             (&["team", "list"], false),
             (&["team", "list", "--limit", "5", "--after", "abc"], false),
+            (&["team", "list", "--limit", "5", "--before", "abc"], false),
             (&["team", "show", "ENG"], false),
             (&["cycle", "list"], false),
             (&["cycle", "show", "id"], false),

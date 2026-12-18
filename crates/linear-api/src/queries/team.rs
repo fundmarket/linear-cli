@@ -12,13 +12,13 @@ pub const TEAM_QUERY: &str = r#"
 "#;
 
 pub const TEAMS_QUERY: &str = r#"
-    query Teams($first: Int, $after: String) {
-        teams(first: $first, after: $after) {
+    query Teams($first: Int, $after: String, $last: Int, $before: String) {
+        teams(first: $first, after: $after, last: $last, before: $before) {
             nodes {
                 id name key description color icon private
                 cyclesEnabled issueEstimationType createdAt updatedAt
             }
-            pageInfo { hasNextPage endCursor }
+            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
         }
     }
 "#;
