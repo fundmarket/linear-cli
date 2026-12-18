@@ -46,6 +46,20 @@ pub struct IssueRelationCreateInput {
     pub relation_type: IssueRelationType,
 }
 
+/// Changes to a relation; fields left as `None` are unchanged.
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IssueRelationUpdateInput {
+    /// Issue ID or identifier (e.g. ENG-123).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub issue_id: Option<String>,
+    /// Related issue ID or identifier (e.g. ENG-456).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub related_issue_id: Option<String>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub relation_type: Option<IssueRelationType>,
+}
+
 /// The relations of an issue in both directions, the first 250 of each.
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -100,6 +114,31 @@ mod tests {
         });
         let relations: IssueRelations = serde_json::from_value(returned.clone()).unwrap();
         assert_eq!(serde_json::to_value(&relations).unwrap(), returned);
+    }
+
+    #[test]
+    fn update_input_sends_only_changed_fields() {
+        assert_eq!(
+            serde_json::to_value(IssueRelationUpdateInput::default()).unwrap(),
+            json!({})
+        );
+        let input = IssueRelationUpdateInput {
+            relation_type: Some(IssueRelationType::Duplicate),
+            ..IssueRelationUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "type": "duplicate" })
+        );
+        let input = IssueRelationUpdateInput {
+            issue_id: Some("ENG-1".to_owned()),
+            related_issue_id: Some("ENG-2".to_owned()),
+            relation_type: Some(IssueRelationType::Blocks),
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "issueId": "ENG-1", "relatedIssueId": "ENG-2", "type": "blocks" })
+        );
     }
 
     #[test]

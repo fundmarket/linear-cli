@@ -224,6 +224,13 @@ linear issue relation list ENG-123
 }
 ```
 
+`relation update <relation-id>` changes a relation in place, keeping its ID, and prints it. Pass at least one of `--type`, `--issue` and `--related-issue`; the others stay unchanged:
+
+```
+linear issue relation update <relation-id> --type related
+linear issue relation update <relation-id> --issue ENG-456 --related-issue ENG-123   # "ENG-123 blocks ENG-456" becomes "ENG-456 blocks ENG-123"
+```
+
 `relation remove` takes a relation ID, so look it up with `list` first. It prints the `issueRelationDelete` payload (`{ entityId, lastSyncId, success }`):
 
 ```sh
@@ -373,7 +380,7 @@ Returns the authenticated user's id, name, email, etc.
 
 ## Read-only mode
 
-When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue relation add`, `issue relation remove`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
+When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue relation add`, `issue relation update`, `issue relation remove`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
 
 ---
 

@@ -23,6 +23,7 @@ pub use project::Project;
 pub use relation::IssueRelation;
 pub use relation::IssueRelationCreateInput;
 pub use relation::IssueRelationType;
+pub use relation::IssueRelationUpdateInput;
 pub use relation::IssueRelations;
 pub use team::Team;
 pub use template::IssueTemplate;

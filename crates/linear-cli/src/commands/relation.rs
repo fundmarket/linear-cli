@@ -1,9 +1,11 @@
 use crate::output::print_json;
 use anyhow::Result;
+use clap::ArgGroup;
 use clap::Subcommand;
 use clap::ValueEnum;
 use linear_api::IssueRelationCreateInput;
 use linear_api::IssueRelationType;
+use linear_api::IssueRelationUpdateInput;
 use linear_api::LinearClient;
 
 #[derive(Debug, Subcommand)]
@@ -26,6 +28,21 @@ pub enum RelationCommand {
         relation_type: RelationType,
         /// Related issue ID or identifier (e.g. ENG-456)
         related_issue: String,
+    },
+    /// Change a relation's type or issues, keeping its ID
+    #[command(group = ArgGroup::new("changes").args(["relation_type", "issue", "related_issue"]).multiple(true).required(true))]
+    Update {
+        /// Relation ID, as printed by `list`
+        id: String,
+        /// New type of the relation from the issue to the related issue
+        #[arg(long = "type", value_name = "TYPE")]
+        relation_type: Option<RelationType>,
+        /// New issue ID or identifier (e.g. ENG-123)
+        #[arg(long)]
+        issue: Option<String>,
+        /// New related issue ID or identifier (e.g. ENG-456)
+        #[arg(long)]
+        related_issue: Option<String>,
     },
     /// Remove a relation by its ID, as printed by `list`
     Remove {
@@ -63,7 +80,7 @@ impl RelationCommand {
     pub fn is_write(&self) -> bool {
         match self {
             Self::List { .. } => false,
-            Self::Add { .. } | Self::Remove { .. } => true,
+            Self::Add { .. } | Self::Update { .. } | Self::Remove { .. } => true,
         }
     }
 }
@@ -76,6 +93,19 @@ pub async fn run(command: &RelationCommand, client: &LinearClient) -> Result<()>
             relation_type,
             related_issue,
         } => add(client, issue, *relation_type, related_issue).await,
+        RelationCommand::Update {
+            id,
+            relation_type,
+            issue,
+            related_issue,
+        } => {
+            let input = IssueRelationUpdateInput {
+                issue_id: issue.clone(),
+                related_issue_id: related_issue.clone(),
+                relation_type: relation_type.map(Into::into),
+            };
+            update(client, id, input).await
+        }
         RelationCommand::Remove { id } => remove(client, id).await,
     }
 }
@@ -103,6 +133,12 @@ async fn add(
     Ok(())
 }
 
+async fn update(client: &LinearClient, id: &str, input: IssueRelationUpdateInput) -> Result<()> {
+    let relation = client.update_issue_relation(id, input).await?;
+    print_json(&relation)?;
+    Ok(())
+}
+
 async fn remove(client: &LinearClient, id: &str) -> Result<()> {
     let payload = client.delete_issue_relation(id).await?;
     print_json(&payload)?;
@@ -112,6 +148,40 @@ async fn remove(client: &LinearClient, id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cli::Cli;
+    use clap::Parser;
+
+    fn parse_update(args: &[&str]) -> Result<Cli, clap::Error> {
+        Cli::try_parse_from(
+            ["linear", "issue", "relation", "update", "relation-id"]
+                .into_iter()
+                .chain(args.iter().copied()),
+        )
+    }
+
+    #[test]
+    fn update_requires_a_change() {
+        assert!(parse_update(&[]).is_err());
+        assert!(parse_update(&["--type", "blocks"]).is_ok());
+        assert!(parse_update(&["--issue", "ENG-1"]).is_ok());
+        assert!(parse_update(&["--related-issue", "ENG-2"]).is_ok());
+        assert!(
+            parse_update(&[
+                "--type",
+                "related",
+                "--issue",
+                "ENG-1",
+                "--related-issue",
+                "ENG-2"
+            ])
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn update_rejects_types_outside_the_api() {
+        assert!(parse_update(&["--type", "blocked-by"]).is_err());
+    }
 
     #[test]
     fn relation_types_are_named_as_in_the_api() {

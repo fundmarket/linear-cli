@@ -50,10 +50,13 @@ use crate::queries::project::ProjectsResponse;
 use crate::queries::project::ProjectsVariables;
 use crate::queries::relation::ISSUE_RELATION_CREATE_MUTATION;
 use crate::queries::relation::ISSUE_RELATION_DELETE_MUTATION;
+use crate::queries::relation::ISSUE_RELATION_UPDATE_MUTATION;
 use crate::queries::relation::ISSUE_RELATIONS_QUERY;
 use crate::queries::relation::IssueRelationCreateResponse;
 use crate::queries::relation::IssueRelationCreateVariables;
 use crate::queries::relation::IssueRelationDeleteResponse;
+use crate::queries::relation::IssueRelationUpdateResponse;
+use crate::queries::relation::IssueRelationUpdateVariables;
 use crate::queries::relation::IssueRelationsResponse;
 use crate::queries::team::TEAM_QUERY;
 use crate::queries::team::TEAMS_QUERY;
@@ -86,6 +89,7 @@ use crate::types::IssueLabel;
 use crate::types::IssueRef;
 use crate::types::IssueRelation;
 use crate::types::IssueRelationCreateInput;
+use crate::types::IssueRelationUpdateInput;
 use crate::types::IssueRelations;
 use crate::types::IssueTemplate;
 use crate::types::IssueUpdateInput;
@@ -322,6 +326,25 @@ impl LinearClient {
             .await?;
         let payload = response.issue_relation_create;
         ensure_success("issueRelationCreate", payload.success)?;
+        Ok(payload.issue_relation)
+    }
+
+    pub async fn update_issue_relation(
+        &self,
+        id: &str,
+        input: IssueRelationUpdateInput,
+    ) -> Result<IssueRelation, Error> {
+        let response: IssueRelationUpdateResponse = self
+            .execute(
+                ISSUE_RELATION_UPDATE_MUTATION,
+                IssueRelationUpdateVariables {
+                    id: id.to_owned(),
+                    input,
+                },
+            )
+            .await?;
+        let payload = response.issue_relation_update;
+        ensure_success("issueRelationUpdate", payload.success)?;
         Ok(payload.issue_relation)
     }
 

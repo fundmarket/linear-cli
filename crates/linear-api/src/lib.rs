@@ -22,6 +22,7 @@ pub use types::IssueRef;
 pub use types::IssueRelation;
 pub use types::IssueRelationCreateInput;
 pub use types::IssueRelationType;
+pub use types::IssueRelationUpdateInput;
 pub use types::IssueRelations;
 pub use types::IssueTemplate;
 pub use types::IssueUpdateInput;
