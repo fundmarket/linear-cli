@@ -13,8 +13,6 @@ use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
 use linear_api::Patch;
 use linear_api::queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
-use linear_api::types::issue::TeamSummary;
-use std::collections::HashMap;
 use std::collections::HashSet;
 
 #[derive(Debug, Subcommand)]
@@ -129,14 +127,6 @@ pub enum IssueCommand {
         #[arg(long, value_name = "ID", value_parser = parse_parent)]
         parent: Option<Patch<String>>,
     },
-    /// Mark one or more issues as completed
-    ///
-    /// With more than one ID, or with "-", the output is a JSON array.
-    Close {
-        /// Issue IDs or identifiers (e.g. ENG-123); "-" reads whitespace-separated IDs from stdin
-        #[arg(required = true, value_name = "ID")]
-        ids: Vec<String>,
-    },
     /// Search issues by text
     Search {
         /// Search query
@@ -224,7 +214,6 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
             };
             update(client, targets(ids, read_stdin)?, input).await
         }
-        IssueCommand::Close { ids } => close(client, targets(ids, read_stdin)?).await,
         IssueCommand::Search { query, limit } => search(client, query, *limit).await,
         IssueCommand::Relation { command } => crate::commands::relation::run(command, client).await,
     }
@@ -460,9 +449,8 @@ async fn update(client: &LinearClient, targets: Targets, input: IssueUpdateInput
 
     let issues = resolve_unique(client, &ids).await?;
     if input.state_id.is_some() {
-        let teams = teams_of(&issues);
-        if teams.len() > 1 {
-            let keys: Vec<&str> = teams.iter().map(|(team, _)| team.key.as_str()).collect();
+        let keys = team_keys(&issues);
+        if keys.len() > 1 {
             bail!(
                 "--state takes a state from one team, but the issues are in {}",
                 keys.join(", ")
@@ -470,48 +458,8 @@ async fn update(client: &LinearClient, targets: Targets, input: IssueUpdateInput
         }
     }
 
-    let updated = update_in_batches(client, vec![(issues, input)]).await?;
+    let updated = update_in_batches(client, &issues, &input).await?;
     print_json(&updated)
-}
-
-async fn close(client: &LinearClient, targets: Targets) -> Result<()> {
-    let (ids, single) = match targets {
-        Targets::Single(id) => (vec![id], true),
-        Targets::Batch(ids) => (ids, false),
-    };
-
-    let issues = resolve_unique(client, &ids).await?;
-    let teams = teams_of(&issues);
-    let completed = completed_states(client, &teams).await?;
-
-    let batches = teams
-        .into_iter()
-        .map(|(team, issues)| {
-            let input = IssueUpdateInput {
-                state_id: Some(completed[&team.id].clone()),
-                ..IssueUpdateInput::default()
-            };
-            (issues, input)
-        })
-        .collect();
-    let mut updated = update_in_batches(client, batches).await?;
-
-    let order: HashMap<&str, usize> = issues
-        .iter()
-        .enumerate()
-        .map(|(i, issue)| (issue.id.as_str(), i))
-        .collect();
-    updated.sort_by_key(|issue| order.get(issue.id.as_str()).copied());
-
-    if single {
-        print_json(
-            updated
-                .first()
-                .context("Linear returned no updated issue")?,
-        )
-    } else {
-        print_json(&updated)
-    }
 }
 
 /// Resolves IDs to UUIDs, dropping repeats of the same issue.
@@ -525,84 +473,49 @@ async fn resolve_unique(client: &LinearClient, ids: &[String]) -> Result<Vec<Iss
         .collect())
 }
 
-/// Groups issues by team, in order of first appearance.
-fn teams_of(issues: &[IssueRef]) -> Vec<(TeamSummary, Vec<IssueRef>)> {
-    let mut teams: Vec<(TeamSummary, Vec<IssueRef>)> = Vec::new();
+/// The keys of the issues' teams, in order of first appearance.
+fn team_keys(issues: &[IssueRef]) -> Vec<&str> {
+    let mut keys: Vec<&str> = Vec::new();
     for issue in issues {
-        match teams.iter_mut().find(|(team, _)| team.id == issue.team.id) {
-            Some((_, members)) => members.push(issue.clone()),
-            None => teams.push((issue.team.clone(), vec![issue.clone()])),
+        if !keys.contains(&issue.team.key.as_str()) {
+            keys.push(&issue.team.key);
         }
     }
-    teams
+    keys
 }
 
-/// Maps each team's ID to its first completed state, by board position.
-async fn completed_states(
-    client: &LinearClient,
-    teams: &[(TeamSummary, Vec<IssueRef>)],
-) -> Result<HashMap<String, String>> {
-    let team_ids: Vec<&str> = teams.iter().map(|(team, _)| team.id.as_str()).collect();
-    let filter = serde_json::json!({
-        "team": { "id": { "in": team_ids } },
-        "type": { "eq": "completed" },
-    });
-    let states = client.workflow_states(Some(filter), Some(250)).await?;
-
-    let mut completed: HashMap<String, (f64, String)> = HashMap::new();
-    for state in states.nodes {
-        let entry = completed
-            .entry(state.team.id)
-            .or_insert((state.position, state.id.clone()));
-        if state.position < entry.0 {
-            *entry = (state.position, state.id);
-        }
-    }
-
-    for (team, _) in teams {
-        if !completed.contains_key(&team.id) {
-            bail!("no completed state found for team {}", team.key);
-        }
-    }
-    Ok(completed
-        .into_iter()
-        .map(|(team, (_, state))| (team, state))
-        .collect())
-}
-
-/// Applies each update to its issues, at most [`ISSUE_BATCH_UPDATE_LIMIT`]
+/// Applies the update to the issues, at most [`ISSUE_BATCH_UPDATE_LIMIT`]
 /// per request.
 ///
 /// Requests are separate, so a failure leaves earlier issues updated; the
 /// error lists which were and which weren't.
 async fn update_in_batches(
     client: &LinearClient,
-    batches: Vec<(Vec<IssueRef>, IssueUpdateInput)>,
+    issues: &[IssueRef],
+    input: &IssueUpdateInput,
 ) -> Result<Vec<Issue>> {
-    let all: Vec<&str> = batches
+    let all: Vec<&str> = issues
         .iter()
-        .flat_map(|(issues, _)| issues.iter().map(|issue| issue.identifier.as_str()))
+        .map(|issue| issue.identifier.as_str())
         .collect();
 
     let mut updated = Vec::new();
     let mut sent = 0;
-    for (issues, input) in &batches {
-        for chunk in issues.chunks(ISSUE_BATCH_UPDATE_LIMIT) {
-            let ids: Vec<String> = chunk.iter().map(|issue| issue.id.clone()).collect();
-            match client.batch_update_issues(&ids, input).await {
-                Ok(issues) => {
-                    updated.extend(issues);
-                    sent += chunk.len();
-                }
-                Err(error) if sent == 0 => return Err(error.into()),
-                Err(error) => {
-                    let (done, rest) = all.split_at(sent);
-                    return Err(anyhow::Error::new(error).context(format!(
-                        "updated {} but not {}",
-                        done.join(", "),
-                        rest.join(", ")
-                    )));
-                }
+    for chunk in issues.chunks(ISSUE_BATCH_UPDATE_LIMIT) {
+        let ids: Vec<String> = chunk.iter().map(|issue| issue.id.clone()).collect();
+        match client.batch_update_issues(&ids, input).await {
+            Ok(issues) => {
+                updated.extend(issues);
+                sent += chunk.len();
+            }
+            Err(error) if sent == 0 => return Err(error.into()),
+            Err(error) => {
+                let (done, rest) = all.split_at(sent);
+                return Err(anyhow::Error::new(error).context(format!(
+                    "updated {} but not {}",
+                    done.join(", "),
+                    rest.join(", ")
+                )));
             }
         }
     }

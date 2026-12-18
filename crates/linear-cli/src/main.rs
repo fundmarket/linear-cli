@@ -46,7 +46,6 @@ async fn main() -> Result<()> {
                 command.as_ref(),
                 IssueCommand::Create { .. }
                     | IssueCommand::Update { .. }
-                    | IssueCommand::Close { .. }
                     | IssueCommand::Relation {
                         command: RelationCommand::Add { .. } | RelationCommand::Remove { .. }
                     }

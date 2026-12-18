@@ -131,13 +131,13 @@ linear issue list --team ENG --label stale | jq -r '.[].identifier' | linear iss
 
 With several IDs or `-`, the output is a JSON array of the updated issues, even if stdin held a single ID. `--title` and `--description` are only allowed for a single issue, and `--state` only when all issues are in the same team (state IDs are per team). Updates are sent 50 issues per request; if a later request fails, the error lists which issues were updated and which weren't.
 
-### Close
+#### Completing issues
 
-Marks issues as completed using each issue's team's completed workflow state (the first by board position). Takes several IDs or `-` the same way as `issue update`; issues may span teams:
+Look up the team's completed state, then move the issues to it. A team can have several completed states (e.g. *Released* and *Done*); pick the one you mean by name:
 
 ```
-linear issue close ENG-123
-linear issue close ENG-123 ENG-124 OPS-7
+state=$(linear state list --team ENG --type completed --name "Done" | jq -r '.[0].id')
+linear issue update ENG-123 ENG-124 --state "$state"
 ```
 
 ### Relations
@@ -280,7 +280,7 @@ Returns the authenticated user's id, name, email, etc.
 
 ## Read-only mode
 
-When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue close`, `issue relation add`, `issue relation remove`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
+When `LINEAR_READONLY=1` is set, write commands (`issue create`, `issue update`, `issue relation add`, `issue relation remove`, `comment create`, `template create`, `template update`, `template delete`) are blocked. Use this in environments where mutations should not be allowed.
 
 ---
 
