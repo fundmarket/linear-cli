@@ -310,30 +310,20 @@ fn list_filter(
 }
 
 async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> {
-    if !fields.is_empty() {
-        let issue: serde_json::Value = client
-            .execute(
-                linear_api::queries::issue::ISSUE_QUERY,
-                linear_api::queries::common::IdVariable { id: id.to_owned() },
-            )
-            .await
-            .context("failed to fetch issue")?;
-
-        let issue_obj = issue.get("issue").context("missing issue in response")?;
-
-        for field in fields {
-            match lookup_field(issue_obj, field) {
-                Some(serde_json::Value::String(s)) => println!("{s}"),
-                Some(serde_json::Value::Null) => {}
-                Some(v) => println!("{v}"),
-                None => anyhow::bail!("unknown field: {field}"),
-            }
-        }
-        return Ok(());
+    let issue = client.issue(id).await?;
+    if fields.is_empty() {
+        return print_json(&issue);
     }
 
-    let issue = client.issue(id).await?;
-    print_json(&issue)?;
+    let issue = serde_json::to_value(&issue).context("failed to serialize issue")?;
+    for field in fields {
+        match lookup_field(&issue, field) {
+            Some(serde_json::Value::String(s)) => println!("{s}"),
+            Some(serde_json::Value::Null) => {}
+            Some(v) => println!("{v}"),
+            None => bail!("unknown field: {field}"),
+        }
+    }
     Ok(())
 }
 
