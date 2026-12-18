@@ -21,7 +21,7 @@ Prebuilt binaries for Linux (x86_64, musl), macOS (aarch64) and Windows (x86_64)
 
 ## Authentication
 
-Run `linear auth login` to store a personal API key in the config file, or set `LINEAR_API_KEY`.
+Run `linear auth login` to store a personal API key in the config file, or set `LINEAR_API_KEY`. `linear auth status` prints where the config file lives on your platform.
 
 To act as an OAuth app, for example from CI, set `LINEAR_ACCESS_TOKEN` to an OAuth access token instead. Changes made with it show up as the app, not as a person. Get an app-actor token with the `client_credentials` grant ([Linear docs](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)) once and reuse it across commands:
 

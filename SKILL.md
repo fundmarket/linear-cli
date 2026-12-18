@@ -20,11 +20,11 @@ The CLI reads credentials from, in order:
 
 1. `LINEAR_ACCESS_TOKEN`: an OAuth access token, e.g. an app-actor token from the `client_credentials` grant. Changes made with it show up as the app.
 2. `LINEAR_API_KEY`: a personal API key.
-3. `~/.config/linear-cli/config.toml` (written by `linear auth login`).
+3. The config file written by `linear auth login`. Its location depends on the platform; `linear auth status` prints it.
 
 Setting both environment variables is an error.
 
-Check auth status:
+Check auth status and print the config file path:
 
 ```
 linear auth status

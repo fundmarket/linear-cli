@@ -65,6 +65,7 @@ fn logout() -> Result<()> {
 }
 
 async fn status() -> Result<()> {
+    eprintln!("Config file: {}", Config::path()?.display());
     let config = Config::load()?;
     match config.resolve_credential() {
         Ok(credential) => {

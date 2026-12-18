@@ -20,7 +20,7 @@ pub struct Config {
 }
 
 impl Config {
-    fn path() -> Result<PathBuf> {
+    pub fn path() -> Result<PathBuf> {
         let dir = dirs::config_dir()
             .context("could not determine config directory")?
             .join(CONFIG_DIR);
