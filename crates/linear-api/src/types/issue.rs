@@ -95,8 +95,8 @@ pub struct IssueUpdateInput {
     pub title: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub assignee_id: Option<String>,
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub assignee_id: Patch<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -111,10 +111,10 @@ pub struct IssueUpdateInput {
     pub project_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cycle_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub estimate: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub due_date: Option<String>,
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub estimate: Patch<i32>,
+    #[serde(skip_serializing_if = "Patch::is_keep")]
+    pub due_date: Patch<String>,
     #[serde(skip_serializing_if = "Patch::is_keep")]
     pub parent_id: Patch<String>,
 }
@@ -145,6 +145,34 @@ mod tests {
         assert_eq!(
             serde_json::to_value(&input).unwrap(),
             json!({ "parentId": null })
+        );
+    }
+
+    #[test]
+    fn update_input_sets_assignee_estimate_and_due_date() {
+        let input = IssueUpdateInput {
+            assignee_id: Patch::Set("user-1".to_owned()),
+            estimate: Patch::Set(3),
+            due_date: Patch::Set("2026-06-01".to_owned()),
+            ..IssueUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "assigneeId": "user-1", "estimate": 3, "dueDate": "2026-06-01" })
+        );
+    }
+
+    #[test]
+    fn update_input_clears_assignee_estimate_and_due_date_with_null() {
+        let input = IssueUpdateInput {
+            assignee_id: Patch::Clear,
+            estimate: Patch::Clear,
+            due_date: Patch::Clear,
+            ..IssueUpdateInput::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&input).unwrap(),
+            json!({ "assigneeId": null, "estimate": null, "dueDate": null })
         );
     }
 

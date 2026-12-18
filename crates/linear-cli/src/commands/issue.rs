@@ -98,21 +98,21 @@ pub enum IssueCommand {
         /// New description (markdown)
         #[arg(long)]
         description: Option<String>,
-        /// New assignee user ID, or "me" for the authenticated user
-        #[arg(long, value_name = "ID", value_parser = parse_assignee)]
-        assignee: Option<Assignee>,
+        /// New assignee user ID, "me" for the authenticated user, or "none" to unassign
+        #[arg(long, value_name = "ID", value_parser = parse_assignee_patch)]
+        assignee: Option<Patch<Assignee>>,
         /// New workflow state ID
         #[arg(long)]
         state: Option<String>,
         /// New priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
         #[arg(long)]
         priority: Option<i32>,
-        /// New estimate (story points)
-        #[arg(long)]
-        estimate: Option<i32>,
-        /// New due date (YYYY-MM-DD)
-        #[arg(long)]
-        due_date: Option<String>,
+        /// New estimate (story points), or "none" to remove the estimate
+        #[arg(long, value_parser = parse_estimate)]
+        estimate: Option<Patch<i32>>,
+        /// New due date (YYYY-MM-DD), or "none" to remove the due date
+        #[arg(long, value_name = "DATE", value_parser = parse_string_patch)]
+        due_date: Option<Patch<String>>,
         /// Label IDs to set, replacing existing labels (comma-separated)
         #[arg(long, value_delimiter = ',', conflicts_with_all = ["add_labels", "remove_labels"])]
         labels: Vec<String>,
@@ -123,7 +123,7 @@ pub enum IssueCommand {
         #[arg(long, value_delimiter = ',')]
         remove_labels: Vec<String>,
         /// New parent issue ID or identifier, or "none" to remove the parent
-        #[arg(long, value_name = "ID", value_parser = parse_parent)]
+        #[arg(long, value_name = "ID", value_parser = parse_string_patch)]
         parent: Option<Patch<String>>,
     },
     /// Search issues by text
@@ -219,8 +219,9 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
         } => {
             let targets = targets(ids, read_stdin)?;
             let assignee_id = match assignee {
-                Some(assignee) => Some(assignee.resolve(client).await?),
-                None => None,
+                Some(Patch::Set(assignee)) => Patch::Set(assignee.resolve(client).await?),
+                Some(Patch::Clear) => Patch::Clear,
+                Some(Patch::Keep) | None => Patch::Keep,
             };
             let input = IssueUpdateInput {
                 title: title.clone(),
@@ -228,8 +229,8 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 assignee_id,
                 state_id: state.clone(),
                 priority: *priority,
-                estimate: *estimate,
-                due_date: due_date.clone(),
+                estimate: estimate.clone().unwrap_or_default(),
+                due_date: due_date.clone().unwrap_or_default(),
                 label_ids: non_empty(labels),
                 added_label_ids: non_empty(add_labels),
                 removed_label_ids: non_empty(remove_labels),
@@ -548,11 +549,30 @@ fn parse_assignee(value: &str) -> Result<Assignee, std::convert::Infallible> {
     })
 }
 
-fn parse_parent(value: &str) -> Result<Patch<String>, std::convert::Infallible> {
-    Ok(if value == "none" {
-        Patch::Clear
+/// Parses "none" as [`Patch::Clear`], and any other value with `parse`.
+///
+/// `issue update` flags for nullable fields take "none" to clear the field.
+fn none_or<T, E>(value: &str, parse: impl FnOnce(&str) -> Result<T, E>) -> Result<Patch<T>, E> {
+    if value == "none" {
+        Ok(Patch::Clear)
     } else {
-        Patch::Set(value.to_owned())
+        parse(value).map(Patch::Set)
+    }
+}
+
+fn parse_string_patch(value: &str) -> Result<Patch<String>, std::convert::Infallible> {
+    none_or(value, |value| Ok(value.to_owned()))
+}
+
+fn parse_assignee_patch(value: &str) -> Result<Patch<Assignee>, std::convert::Infallible> {
+    none_or(value, parse_assignee)
+}
+
+fn parse_estimate(value: &str) -> Result<Patch<i32>, String> {
+    none_or(value, |value| {
+        value
+            .parse()
+            .map_err(|_| "expected a whole number or \"none\"".to_owned())
     })
 }
 
@@ -620,15 +640,86 @@ mod tests {
         assignee
     }
 
-    fn parse_update_assignee(args: &[&str]) -> Option<Assignee> {
+    fn parse_update(args: &[&str]) -> IssueCommand {
         let argv = ["update", "ENG-123"]
             .into_iter()
             .chain(args.iter().copied())
             .collect::<Vec<_>>();
-        let IssueCommand::Update { assignee, .. } = parse_issue(&argv) else {
+        parse_issue(&argv)
+    }
+
+    fn parse_update_assignee(args: &[&str]) -> Option<Patch<Assignee>> {
+        let IssueCommand::Update { assignee, .. } = parse_update(args) else {
             panic!("expected issue update command");
         };
         assignee
+    }
+
+    fn parse_update_estimate(args: &[&str]) -> Option<Patch<i32>> {
+        let IssueCommand::Update { estimate, .. } = parse_update(args) else {
+            panic!("expected issue update command");
+        };
+        estimate
+    }
+
+    fn parse_update_due_date(args: &[&str]) -> Option<Patch<String>> {
+        let IssueCommand::Update { due_date, .. } = parse_update(args) else {
+            panic!("expected issue update command");
+        };
+        due_date
+    }
+
+    #[test]
+    fn update_assignee_none_unassigns() {
+        assert_eq!(
+            parse_update_assignee(&["--assignee", "none"]),
+            Some(Patch::Clear)
+        );
+    }
+
+    #[test]
+    fn update_estimate_accepts_a_whole_number() {
+        assert_eq!(
+            parse_update_estimate(&["--estimate", "5"]),
+            Some(Patch::Set(5))
+        );
+    }
+
+    #[test]
+    fn update_estimate_none_clears_estimate() {
+        assert_eq!(
+            parse_update_estimate(&["--estimate", "none"]),
+            Some(Patch::Clear)
+        );
+    }
+
+    #[test]
+    fn update_estimate_rejects_other_values() {
+        let argv = ["linear", "issue", "update", "ENG-123", "--estimate"];
+        for value in ["1.5", "None", "x"] {
+            assert!(Cli::try_parse_from(argv.into_iter().chain([value])).is_err());
+        }
+    }
+
+    #[test]
+    fn update_without_estimate_leaves_it_unchanged() {
+        assert_eq!(parse_update_estimate(&[]), None);
+    }
+
+    #[test]
+    fn update_due_date_accepts_a_date() {
+        assert_eq!(
+            parse_update_due_date(&["--due-date", "2026-06-01"]),
+            Some(Patch::Set("2026-06-01".to_owned()))
+        );
+    }
+
+    #[test]
+    fn update_due_date_none_clears_due_date() {
+        assert_eq!(
+            parse_update_due_date(&["--due-date", "none"]),
+            Some(Patch::Clear)
+        );
     }
 
     #[test]
@@ -651,7 +742,7 @@ mod tests {
     fn update_assignee_me_is_the_viewer() {
         assert_eq!(
             parse_update_assignee(&["--assignee", "me"]),
-            Some(Assignee::Me)
+            Some(Patch::Set(Assignee::Me))
         );
     }
 
@@ -659,7 +750,7 @@ mod tests {
     fn update_assignee_me_is_case_sensitive() {
         assert_eq!(
             parse_update_assignee(&["--assignee", "Me"]),
-            Some(Assignee::Id("Me".to_owned()))
+            Some(Patch::Set(Assignee::Id("Me".to_owned())))
         );
     }
 
