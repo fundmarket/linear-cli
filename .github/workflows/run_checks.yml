@@ -40,7 +40,7 @@ jobs:
         run: mise run fmt-check
 
       - name: Run cargo deny check
-        run: cargo deny check bans licenses sources
+        run: cargo deny --locked check bans licenses sources
 
       - name: Run cargo clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings

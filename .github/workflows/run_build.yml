@@ -63,7 +63,7 @@ jobs:
           version: "2026.9.15"
 
       - name: Build executable
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --locked --release --target ${{ matrix.target }}
         env:
           # Reported by `linear version`; unset (prints `dev`) outside tag builds.
           BUILD_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}

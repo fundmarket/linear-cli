@@ -53,7 +53,7 @@ jobs:
           version: "2026.9.15"
 
       - name: Build tests
-        run: cargo test --no-run --target ${{ matrix.target }}
+        run: cargo test --locked --no-run --target ${{ matrix.target }}
 
       - name: Run tests
-        run: cargo test --target ${{ matrix.target }}
+        run: cargo test --locked --target ${{ matrix.target }}
