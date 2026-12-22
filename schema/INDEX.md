@@ -4,6 +4,8 @@ Schema source: https://github.com/linear/linear/blob/master/packages/sdk/src/sch
 
 Each file must parse on its own, and all files together must form a valid schema. When moving definitions from the source schema into these files, take the description directly above each definition along with it, and not the description of the definition that follows it in the source. A description with no definition directly after it is a syntax error, and one left above a definition that has none in the source documents the wrong definition.
 
+`mise run test` checks that each file parses, that the files form a valid schema, and that every operation in `crates/linear-api/src/queries/` is valid against it.
+
 API endpoint: https://api.linear.app/graphql
 
 Authentication: Bearer token via `Authorization` header

@@ -13,3 +13,6 @@ pub mod template;
 pub mod user;
 pub mod viewer;
 pub mod workflow_state;
+
+#[cfg(test)]
+mod schema_tests;
