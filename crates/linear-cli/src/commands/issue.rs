@@ -153,7 +153,7 @@ pub enum IssueCommand {
         #[arg(long)]
         state: Option<String>,
         /// Priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
-        #[arg(long)]
+        #[arg(long, value_parser = clap::value_parser!(i32).range(0..=4))]
         priority: Option<i32>,
         /// Label IDs (comma-separated)
         #[arg(long, value_delimiter = ',')]
@@ -196,7 +196,7 @@ pub enum IssueCommand {
         #[arg(long)]
         state: Option<String>,
         /// New priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
-        #[arg(long)]
+        #[arg(long, value_parser = clap::value_parser!(i32).range(0..=4))]
         priority: Option<i32>,
         /// New estimate (story points), or "none" to remove the estimate
         #[arg(long, value_parser = parse_estimate)]
@@ -815,6 +815,26 @@ mod tests {
         let argv = ["linear", "issue", "update", "ENG-123", "--estimate"];
         for value in ["1.5", "None", "x"] {
             assert!(Cli::try_parse_from(argv.into_iter().chain([value])).is_err());
+        }
+    }
+
+    #[test]
+    fn priority_must_be_between_0_and_4() {
+        let commands: [&[&str]; 2] = [
+            &["linear", "issue", "create", "--title", "T", "--team", "ENG"],
+            &["linear", "issue", "update", "ENG-123"],
+        ];
+        for command in commands {
+            let parse = |value: &str| {
+                let priority = format!("--priority={value}");
+                Cli::try_parse_from(command.iter().copied().chain([priority.as_str()])).map(|_| ())
+            };
+            for value in ["0", "1", "2", "3", "4"] {
+                assert!(parse(value).is_ok(), "{command:?} {value}");
+            }
+            for value in ["-1", "5", "none"] {
+                assert!(parse(value).is_err(), "{command:?} {value}");
+            }
         }
     }
 
