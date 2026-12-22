@@ -33,7 +33,9 @@ pub enum StateCommand {
         /// Filter by state type
         #[arg(
             long = "type",
-            value_parser = ["triage", "backlog", "unstarted", "started", "completed", "canceled"],
+            value_parser = [
+                "triage", "backlog", "unstarted", "started", "completed", "canceled", "duplicate",
+            ],
         )]
         state_type: Option<String>,
         #[command(flatten)]
@@ -112,10 +114,31 @@ fn list_filter(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cli::Cli;
+    use clap::Parser;
     use serde_json::json;
 
     fn some(value: &str) -> Option<String> {
         Some(value.to_owned())
+    }
+
+    #[test]
+    fn type_accepts_every_workflow_state_type() {
+        let parse = |state_type| {
+            Cli::try_parse_from(["linear", "state", "list", "--type", state_type]).map(|_| ())
+        };
+        for state_type in [
+            "triage",
+            "backlog",
+            "unstarted",
+            "started",
+            "completed",
+            "canceled",
+            "duplicate",
+        ] {
+            assert!(parse(state_type).is_ok(), "{state_type}");
+        }
+        assert!(parse("done").is_err());
     }
 
     #[test]
