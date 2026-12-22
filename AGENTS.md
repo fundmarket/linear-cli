@@ -24,5 +24,6 @@ The following is an overview of the contents of this workspace. Make sure to upd
 - `.vscode/settings.json` — editor settings
 - **`crates/linear-api/`** — typed wrapper around Linear's GraphQL API
 - **`crates/linear-cli/`** — the `linear` binary (Clap-derived)
+  - `tests/` — integration tests that run the binary, without the real config file or network access
   - `build.rs` — embeds the git commit hash as `BUILD_GIT_HASH` for `linear version`, rerunning when git's `HEAD`, `packed-refs` or current branch ref changes
 - **`schema/`** — vendored Linear GraphQL SDL split by domain (`issues`, `projects`, `teams`, `cycles`, `comments`, `labels`, `templates`, `users`, `workflow`, `mutation`, `query`, etc.) with an `INDEX.md`.

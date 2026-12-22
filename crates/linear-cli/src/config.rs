@@ -19,7 +19,7 @@ const NOT_AUTHENTICATED: &str =
     "not authenticated — run `linear auth login`, or set LINEAR_API_KEY or LINEAR_ACCESS_TOKEN";
 
 /// A string that is left out of `Debug` output.
-#[derive(Clone, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 #[serde(transparent)]
 pub struct Secret(String);
 
@@ -55,14 +55,27 @@ impl Config {
     }
 
     pub fn load() -> Result<Self> {
-        let path = Self::path()?;
-        if !path.exists() {
-            return Ok(Self::default());
+        Self::load_from(&Self::path()?)
+    }
+
+    /// Loads the config to change and save it again. A file that can't be
+    /// parsed counts as empty, so that saving replaces it; one that can't be
+    /// read is still an error.
+    pub fn load_for_update() -> Result<Self> {
+        Self::load_for_update_from(&Self::path()?)
+    }
+
+    fn load_from(path: &Path) -> Result<Self> {
+        match read(path)? {
+            Some(content) => Self::parse(&content)
+                .with_context(|| format!("failed to parse config at {}", path.display())),
+            None => Ok(Self::default()),
         }
-        let content = fs::read(&path)
-            .with_context(|| format!("failed to read config at {}", path.display()))?;
-        Self::parse(&content)
-            .with_context(|| format!("failed to parse config at {}", path.display()))
+    }
+
+    fn load_for_update_from(path: &Path) -> Result<Self> {
+        let content = read(path)?.unwrap_or_default();
+        Ok(Self::parse(&content).unwrap_or_default())
     }
 
     /// Parses the content of a config file. Errors give the position and the
@@ -108,13 +121,24 @@ impl Config {
             .with_context(|| format!("failed to write config to {}", path.display()))?;
         Ok(())
     }
+}
 
-    pub fn resolve_credential(&self) -> Result<Credential> {
-        resolve_credential(
-            std::env::var(ACCESS_TOKEN_VAR).ok(),
-            std::env::var(API_KEY_VAR).ok(),
-            self.api_key.as_ref().map(Secret::expose),
-        )
+/// The credential from the environment, or else from the config file, which is
+/// only read when it is needed.
+pub fn load_credential() -> Result<Credential> {
+    resolve_credential(
+        std::env::var(ACCESS_TOKEN_VAR).ok(),
+        std::env::var(API_KEY_VAR).ok(),
+        Config::load,
+    )
+}
+
+/// The content of the file at `path`, or `None` if there is no such file.
+fn read(path: &Path) -> Result<Option<Vec<u8>>> {
+    match fs::read(path) {
+        Ok(content) => Ok(Some(content)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e).with_context(|| format!("failed to read config at {}", path.display())),
     }
 }
 
@@ -160,11 +184,12 @@ fn write_private(path: &Path, content: &str) -> io::Result<()> {
 }
 
 /// Picks the credential to use. Each source is trimmed, and one that is empty
-/// after trimming counts as unset.
+/// after trimming counts as unset. `load_config` is only called when neither
+/// `access_token` nor `api_key` is set.
 fn resolve_credential(
     access_token: Option<String>,
     api_key: Option<String>,
-    stored_api_key: Option<&str>,
+    load_config: impl FnOnce() -> Result<Config>,
 ) -> Result<Credential> {
     match (
         non_empty(access_token.as_deref()),
@@ -175,7 +200,7 @@ fn resolve_credential(
         }
         (Some(token), None) => Ok(Credential::AccessToken(token.to_owned())),
         (None, Some(key)) => Ok(Credential::ApiKey(key.to_owned())),
-        (None, None) => non_empty(stored_api_key)
+        (None, None) => non_empty(load_config()?.api_key.as_ref().map(Secret::expose))
             .map(|key| Credential::ApiKey(key.to_owned()))
             .context(NOT_AUTHENTICATED),
     }
@@ -197,8 +222,30 @@ mod tests {
         resolve_credential(
             access_token.map(str::to_owned),
             api_key.map(str::to_owned),
-            stored_api_key,
+            || {
+                Ok(Config {
+                    api_key: stored_api_key.map(|key| Secret::from(key.to_owned())),
+                })
+            },
         )
+    }
+
+    #[test]
+    fn config_is_not_loaded_when_the_environment_has_a_credential() {
+        let load = || -> Result<Config> { panic!("loaded the config") };
+        let set = || Some("value".to_owned());
+        let blank = || Some(" ".to_owned());
+
+        assert!(resolve_credential(set(), None, load).is_ok());
+        assert!(resolve_credential(blank(), set(), load).is_ok());
+        assert!(resolve_credential(set(), set(), load).is_err());
+    }
+
+    #[test]
+    fn config_errors_are_reported_without_a_credential_in_the_environment() {
+        let error =
+            resolve_credential(Some(" ".to_owned()), None, || bail!("broken config")).unwrap_err();
+        assert_eq!(error.to_string(), "broken config");
     }
 
     #[test]
@@ -344,6 +391,54 @@ mod tests {
         for case in ["424242", "-424242", "424242.5", "[424242]"] {
             let error = parse_error(format!("api_key = {case}").as_bytes());
             assert!(!error.contains("424242"), "{error}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn missing_file_is_an_empty_config() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("missing").join(CONFIG_FILE);
+
+        assert_eq!(Config::load_from(&path).unwrap(), Config::default());
+        assert_eq!(
+            Config::load_for_update_from(&path).unwrap(),
+            Config::default()
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn malformed_file_can_only_be_loaded_for_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(CONFIG_FILE);
+
+        for content in [&b"api_key = SECRET"[..], b"api_key = 1", b"\xff"] {
+            fs::write(&path, content).unwrap();
+            let error = Config::load_from(&path).unwrap_err();
+            assert!(
+                error.to_string().contains(&path.display().to_string()),
+                "{error}"
+            );
+            assert_eq!(
+                Config::load_for_update_from(&path).unwrap(),
+                Config::default()
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unreadable_file_is_an_error() {
+        // Reading a directory fails for every user, unlike a file without
+        // read permission, which root can read.
+        let dir = tempfile::tempdir().unwrap();
+
+        for error in [
+            Config::load_from(dir.path()).unwrap_err(),
+            Config::load_for_update_from(dir.path()).unwrap_err(),
+        ] {
+            assert!(error.to_string().contains("failed to read"), "{error}");
         }
     }
 

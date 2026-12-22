@@ -7,7 +7,6 @@ mod readonly;
 
 use crate::cli::Cli;
 use crate::cli::Command;
-use crate::config::Config;
 use anyhow::Result;
 use anyhow::bail;
 use clap::Parser;
@@ -39,8 +38,7 @@ async fn main() -> Result<()> {
         bail!("this command is not available in read-only mode (LINEAR_READONLY=1)");
     }
 
-    let config = Config::load()?;
-    let credential = config.resolve_credential()?;
+    let credential = config::load_credential()?;
     let client = LinearClient::new(&credential)?;
 
     match &cli.command {

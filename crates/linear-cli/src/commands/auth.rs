@@ -1,5 +1,6 @@
 use crate::config::Config;
 use crate::config::Secret;
+use crate::config::load_credential;
 use crate::output;
 use anyhow::Context;
 use anyhow::Result;
@@ -9,7 +10,8 @@ use linear_api::LinearClient;
 use linear_api::oauth;
 
 const LOGIN_HELP: &str = r##"Checks the key against Linear, then stores it in the config file. Without
---token, prompts for the key and reads it from stdin.
+--token, prompts for the key and reads it from stdin. A config file that can't
+be parsed is replaced.
 
 Examples:
   linear auth login
@@ -17,7 +19,8 @@ Examples:
 "##;
 
 const LOGOUT_HELP: &str = r##"Removes the API key from the config file. LINEAR_ACCESS_TOKEN and
-LINEAR_API_KEY are not affected.
+LINEAR_API_KEY are not affected. A config file that can't be parsed is
+replaced.
 
 Examples:
   linear auth logout
@@ -147,7 +150,7 @@ async fn login(token: Option<&str>) -> Result<()> {
     let client = LinearClient::new(&Credential::ApiKey(api_key.clone()))?;
     let user = client.viewer().await.context("invalid API key")?;
 
-    let mut config = Config::load()?;
+    let mut config = Config::load_for_update()?;
     config.api_key = Some(Secret::from(api_key));
     config.save()?;
 
@@ -156,7 +159,7 @@ async fn login(token: Option<&str>) -> Result<()> {
 }
 
 fn logout() -> Result<()> {
-    let mut config = Config::load()?;
+    let mut config = Config::load_for_update()?;
     config.api_key = None;
     config.save()?;
     eprintln!("Logged out.");
@@ -165,7 +168,7 @@ fn logout() -> Result<()> {
 
 async fn status() -> Result<()> {
     eprintln!("Config file: {}", Config::path()?.display());
-    let credential = Config::load()?.resolve_credential()?;
+    let credential = load_credential()?;
     let user = match LinearClient::new(&credential) {
         Ok(client) => client.viewer().await,
         Err(e) => Err(e),
