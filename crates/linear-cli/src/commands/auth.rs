@@ -148,7 +148,10 @@ async fn login(token: Option<&str>) -> Result<()> {
 
     // Verify the key works
     let client = LinearClient::new(&Credential::ApiKey(api_key.clone()))?;
-    let user = client.viewer().await.context("invalid API key")?;
+    let user = client.viewer().await.map_err(|e| {
+        let context = verification_failure(&e);
+        anyhow::Error::new(e).context(context)
+    })?;
 
     let mut config = Config::load_for_update()?;
     config.api_key = Some(Secret::from(api_key));
@@ -156,6 +159,17 @@ async fn login(token: Option<&str>) -> Result<()> {
 
     eprintln!("Authenticated as {} ({})", user.display_name, user.email);
     Ok(())
+}
+
+/// What a failure to fetch the user says about the API key: it is only invalid
+/// if Linear rejected it, not if e.g. the connection failed.
+fn verification_failure(error: &linear_api::Error) -> &'static str {
+    match error {
+        linear_api::Error::GraphQl(errors) if errors.iter().any(|e| e.is_authentication_error) => {
+            "invalid API key"
+        }
+        _ => "failed to verify the API key",
+    }
 }
 
 fn logout() -> Result<()> {
@@ -180,8 +194,39 @@ async fn status() -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use super::verification_failure;
     use crate::cli::Cli;
     use clap::Parser;
+    use linear_api::Error;
+
+    fn graphql_error(extensions: &str) -> Error {
+        let error = format!(r#"[{{"message": "Boom", "extensions": {extensions}}}]"#);
+        Error::GraphQl(serde_json::from_str(&error).unwrap())
+    }
+
+    #[test]
+    fn key_rejected_by_linear_is_invalid() {
+        let error = graphql_error(r#"{"code": "AUTHENTICATION_ERROR"}"#);
+        assert_eq!(verification_failure(&error), "invalid API key");
+    }
+
+    #[test]
+    fn other_failures_do_not_blame_the_key() {
+        for error in [
+            graphql_error(r#"{"code": "RATELIMITED"}"#),
+            Error::NoData,
+            Error::UnexpectedResponse {
+                status: 401,
+                body: "<html>".to_owned(),
+            },
+        ] {
+            assert_eq!(
+                verification_failure(&error),
+                "failed to verify the API key",
+                "{error}"
+            );
+        }
+    }
 
     #[test]
     fn debug_hides_secrets() {

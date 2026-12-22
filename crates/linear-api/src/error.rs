@@ -1,22 +1,50 @@
 use serde::Deserialize;
-use serde::Deserializer;
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(from = "RawGraphQlError")]
 pub struct GraphQlError {
     /// The raw message, e.g. `Entity not found: Team`.
     pub message: String,
     /// Response fields the error applies to, outermost first.
-    #[serde(default)]
     pub path: Vec<serde_json::Value>,
     /// Linear's explanation of the error for end users, from
     /// `extensions.userPresentableMessage`.
-    #[serde(
-        rename = "extensions",
-        default,
-        deserialize_with = "user_presentable_message"
-    )]
     pub user_presentable_message: Option<String>,
+    /// Whether Linear rejected the credential, from `extensions.code` or
+    /// `extensions.type`.
+    pub is_authentication_error: bool,
+}
+
+/// An error as it appears in a response.
+#[derive(Deserialize)]
+struct RawGraphQlError {
+    message: String,
+    #[serde(default)]
+    path: Vec<serde_json::Value>,
+    extensions: Option<Extensions>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Extensions {
+    user_presentable_message: Option<String>,
+    #[serde(default)]
+    code: serde_json::Value,
+    #[serde(default)]
+    r#type: serde_json::Value,
+}
+
+impl From<RawGraphQlError> for GraphQlError {
+    fn from(raw: RawGraphQlError) -> Self {
+        let extensions = raw.extensions.unwrap_or_default();
+        Self {
+            message: raw.message,
+            path: raw.path,
+            user_presentable_message: extensions.user_presentable_message,
+            is_authentication_error: extensions.code == "AUTHENTICATION_ERROR"
+                || extensions.r#type == "authentication error",
+        }
+    }
 }
 
 impl std::fmt::Display for GraphQlError {
@@ -27,18 +55,6 @@ impl std::fmt::Display for GraphQlError {
                 .unwrap_or(&self.message),
         )
     }
-}
-
-fn user_presentable_message<'de, D: Deserializer<'de>>(
-    deserializer: D,
-) -> Result<Option<String>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct Extensions {
-        user_presentable_message: Option<String>,
-    }
-    let extensions = Option::<Extensions>::deserialize(deserializer)?;
-    Ok(extensions.and_then(|e| e.user_presentable_message))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -136,6 +152,28 @@ mod tests {
             parse(r#"{"message": "Boom", "extensions": null}"#).to_string(),
             "Boom"
         );
+    }
+
+    #[test]
+    fn authentication_errors_are_recognized_by_code_or_type() {
+        for (extensions, expected) in [
+            (
+                r#"{"type": "authentication error", "code": "AUTHENTICATION_ERROR"}"#,
+                true,
+            ),
+            (r#"{"code": "AUTHENTICATION_ERROR"}"#, true),
+            (r#"{"type": "authentication error"}"#, true),
+            (r#"{"type": "ratelimited", "code": "RATELIMITED"}"#, false),
+            (r#"{"type": "forbidden", "code": "FORBIDDEN"}"#, false),
+            (r#"{"type": null, "code": 1}"#, false),
+            ("{}", false),
+            ("null", false),
+        ] {
+            let error = parse(&format!(
+                r#"{{"message": "Authentication", "extensions": {extensions}}}"#
+            ));
+            assert_eq!(error.is_authentication_error, expected, "{extensions}");
+        }
     }
 
     #[test]
