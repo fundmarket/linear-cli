@@ -7,6 +7,7 @@ use crate::paging::default_limit;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::bail;
+use clap::ArgGroup;
 use clap::Subcommand;
 use linear_api::Issue;
 use linear_api::IssueCreateInput;
@@ -61,9 +62,10 @@ Examples:
   id=$(linear issue create --title "..." --team ENG | jq -r '.identifier')
 "##;
 
-const UPDATE_HELP: &str = r##"Fields not passed are left unchanged; "none" clears a field. --labels
-replaces all labels, while --add-labels and --remove-labels change the
-existing set. --state takes a state ID: look it up with `linear state list`.
+const UPDATE_HELP: &str = r##"At least one option is required. Fields not passed are left unchanged;
+"none" clears a field. --labels replaces all labels, while --add-labels and
+--remove-labels change the existing set. --state takes a state ID: look it
+up with `linear state list`.
 
 With one ID, prints the updated issue. With several IDs, or "-" to read
 whitespace-separated IDs from stdin, prints a JSON array of the updated
@@ -175,6 +177,20 @@ pub enum IssueCommand {
     ///
     /// With more than one ID, or with "-", every issue gets the same update
     /// and the output is a JSON array.
+    #[command(group = ArgGroup::new("changes").args([
+        "title",
+        "description",
+        "description_file",
+        "assignee",
+        "state",
+        "priority",
+        "estimate",
+        "due_date",
+        "labels",
+        "add_labels",
+        "remove_labels",
+        "parent",
+    ]).multiple(true).required(true))]
     #[command(after_long_help = UPDATE_HELP)]
     Update {
         /// Issue IDs or identifiers (e.g. ENG-123); "-" reads whitespace-separated IDs from stdin
@@ -720,6 +736,7 @@ mod tests {
     use super::*;
     use crate::cli::Cli;
     use crate::cli::Command;
+    use clap::CommandFactory;
     use clap::Parser;
     use serde_json::json;
 
@@ -840,7 +857,7 @@ mod tests {
 
     #[test]
     fn update_without_estimate_leaves_it_unchanged() {
-        assert_eq!(parse_update_estimate(&[]), None);
+        assert_eq!(parse_update_estimate(&["--title", "T"]), None);
     }
 
     #[test]
@@ -893,7 +910,7 @@ mod tests {
 
     #[test]
     fn update_without_assignee_leaves_it_unchanged() {
-        assert_eq!(parse_update_assignee(&[]), None);
+        assert_eq!(parse_update_assignee(&["--title", "T"]), None);
     }
 
     fn ids(values: &[&str]) -> Vec<String> {
@@ -1029,6 +1046,35 @@ mod tests {
     }
 
     #[test]
+    fn update_requires_a_change() {
+        let update = |args: &[&str]| {
+            let argv = ["linear", "issue", "update", "ENG-123"];
+            Cli::try_parse_from(argv.into_iter().chain(args.iter().copied())).map(|_| ())
+        };
+        assert!(update(&[]).is_err());
+
+        // Every option of the command is a change, so a new one must be in
+        // the group too.
+        let cli = Cli::command();
+        let command = cli
+            .find_subcommand("issue")
+            .and_then(|issue| issue.find_subcommand("update"))
+            .unwrap();
+        for arg in command.get_opts() {
+            let flag = format!("--{}", arg.get_long().unwrap());
+            assert!(update(&[&flag, "1"]).is_ok(), "{flag}");
+        }
+
+        for flag in ["--assignee", "--estimate", "--due-date", "--parent"] {
+            assert!(update(&[flag, "none"]).is_ok(), "{flag} none");
+        }
+        assert!(update(&["--title", "T", "--priority", "1", "--add-labels", "a"]).is_ok());
+        assert!(update(&["--add-labels", "a", "--remove-labels", "b"]).is_ok());
+        assert!(update(&["--labels", "a", "--add-labels", "b"]).is_err());
+        assert!(update(&["--labels", "a", "--remove-labels", "b"]).is_err());
+    }
+
+    #[test]
     fn update_parent_accepts_identifier() {
         assert_eq!(
             parse_update_parent(&["--parent", "ENG-100"]),
@@ -1046,7 +1092,7 @@ mod tests {
 
     #[test]
     fn update_without_parent_leaves_it_unchanged() {
-        assert_eq!(parse_update_parent(&[]), None);
+        assert_eq!(parse_update_parent(&["--title", "T"]), None);
     }
 
     fn some(value: &str) -> Option<String> {

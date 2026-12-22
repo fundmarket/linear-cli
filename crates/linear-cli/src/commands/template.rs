@@ -39,7 +39,8 @@ Examples:
     --template-data '{"priority":3,"description":"## Summary\n\n## Acceptance criteria\n"}'
 "###;
 
-const UPDATE_HELP: &str = r##"Prints the updated template. Options not passed are left unchanged.
+const UPDATE_HELP: &str = r##"Prints the updated template. At least one option is required; options not
+passed are left unchanged.
 
 Examples:
   linear template update <template-id> --name "Revised Bug Report"
@@ -96,6 +97,7 @@ pub enum TemplateCommand {
         template_data: String,
     },
     /// Update an existing template
+    #[command(group = ArgGroup::new("changes").args(["name", "description", "template_data"]).multiple(true).required(true))]
     #[command(after_long_help = UPDATE_HELP)]
     Update {
         /// Template ID
@@ -276,6 +278,19 @@ mod tests {
                 .into_iter()
                 .chain(args.iter().copied()),
         )
+    }
+
+    #[test]
+    fn update_requires_a_change() {
+        let update = |args: &[&str]| {
+            let argv = ["linear", "template", "update", "template-id"];
+            Cli::try_parse_from(argv.into_iter().chain(args.iter().copied())).map(|_| ())
+        };
+        assert!(update(&[]).is_err());
+        assert!(update(&["--name", "N"]).is_ok());
+        assert!(update(&["--description", "D"]).is_ok());
+        assert!(update(&["--template-data", "{}"]).is_ok());
+        assert!(update(&["--name", "N", "--description", "D", "--template-data", "{}"]).is_ok());
     }
 
     #[test]
