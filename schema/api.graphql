@@ -47,10 +47,6 @@ interface ArchivePayload {
 """
 Contains requested archived model objects.
 """
-
-"""
-Contains requested archived model objects.
-"""
 type ArchiveResponse {
   """
   A JSON serialized collection of model objects loaded from the archive
@@ -136,10 +132,6 @@ type CodingAgentSandboxPayload {
   workerConversationId: String
 }
 
-"""
-A comment associated with an entity.
-"""
-
 input ContactCreateInput {
   """
   User's browser information.
@@ -181,10 +173,6 @@ type ContactPayload {
 """
 [INTERNAL] Input for sending a message to the Linear Sales team.
 """
-
-"""
-[INTERNAL] Input for sending a message to the Linear Sales team.
-"""
 input ContactSalesCreateInput {
   """
   Size of the company.
@@ -216,10 +204,6 @@ input ContactSalesCreateInput {
   url: String
 }
 
-"""
-[Internal] Comparator for content.
-"""
-
 type CreateCsvExportReportPayload {
   """
   Whether the operation was successful.
@@ -242,10 +226,6 @@ input DeleteOrganizationInput {
 """
 A generic payload return from entity deletion mutations.
 """
-
-"""
-A generic payload return from entity deletion mutations.
-"""
 type DeletePayload implements ArchivePayload {
   """
   The identifier of the deleted entity.
@@ -260,10 +240,6 @@ type DeletePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-A document that can be attached to different entities.
-"""
 
 input EventTrackingInput {
   """
@@ -286,10 +262,6 @@ type EventTrackingPayload {
   """
   success: Boolean!
 }
-
-"""
-Information about an external entity.
-"""
 
 type FetchDataPayload {
   """
@@ -316,10 +288,6 @@ type FileUploadDeletePayload {
   """
   success: Boolean!
 }
-
-"""
-By which resolution is frequency defined.
-"""
 
 type ImageUploadFromUrlPayload {
   """
@@ -384,10 +352,6 @@ type RateLimitResultPayload {
 }
 
 """
-A reaction associated with a comment or a project update.
-"""
-
-"""
 Filters for semantic search results.
 """
 input SemanticSearchFilters {
@@ -412,10 +376,6 @@ input SemanticSearchFilters {
 """
 Payload returned by semantic search.
 """
-
-"""
-Payload returned by semantic search.
-"""
 type SemanticSearchPayload {
   """
   Whether the semantic search is enabled.
@@ -423,10 +383,6 @@ type SemanticSearchPayload {
   enabled: Boolean! @deprecated(reason: "Always true.")
   results: [SemanticSearchResult!]!
 }
-
-"""
-A semantic search result reference.
-"""
 
 """
 A semantic search result reference.
@@ -461,10 +417,6 @@ type SemanticSearchResult implements Node {
 """
 The type of the semantic search result.
 """
-
-"""
-The type of the semantic search result.
-"""
 enum SemanticSearchResultType {
   document
   initiative
@@ -482,10 +434,6 @@ type SuccessPayload {
   """
   success: Boolean!
 }
-
-"""
-An AI-generated summary.
-"""
 
 """
 Object representing Google Cloud upload policy, plus additional data.
@@ -542,10 +490,6 @@ type UploadPayload {
 }
 
 """
-A user that has access to the the resources of an organization.
-"""
-
-"""
 A welcome message for new users joining the workspace.
 """
 type WelcomeMessage implements Node {
@@ -579,10 +523,6 @@ type WelcomeMessage implements Node {
   """
   updatedBy: User
 }
-
-"""
-A welcome message related notification.
-"""
 
 """
 A welcome message related notification.

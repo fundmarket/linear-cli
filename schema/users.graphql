@@ -426,10 +426,6 @@ type User implements Node {
 """
 User actor payload for webhooks.
 """
-
-"""
-User actor payload for webhooks.
-"""
 type UserActorWebhookPayload {
   """
   The avatar URL of the user.
@@ -467,10 +463,6 @@ type UserAdminPayload {
 """
 Certain properties of a user.
 """
-
-"""
-Certain properties of a user.
-"""
 type UserChildWebhookPayload {
   """
   The avatar URL of the user.
@@ -494,10 +486,6 @@ type UserChildWebhookPayload {
   url: String!
 }
 
-"""
-User filtering options.
-"""
-
 type UserConnection {
   edges: [UserEdge!]!
   nodes: [User!]!
@@ -508,10 +496,6 @@ enum UserContextViewType {
   assigned
 }
 
-"""
-User display name sorting options.
-"""
-
 type UserEdge {
   """
   Used in `before` and `after` args
@@ -519,10 +503,6 @@ type UserEdge {
   cursor: String!
   node: User!
 }
-
-"""
-User filtering options.
-"""
 
 """
 The types of flags that the user can have.
@@ -585,20 +565,12 @@ enum UserFlagType {
 """
 Operations that can be applied to UserFlagType.
 """
-
-"""
-Operations that can be applied to UserFlagType.
-"""
 enum UserFlagUpdateOperation {
   clear
   decr
   incr
   lock
 }
-
-"""
-User name sorting options.
-"""
 
 """
 A user notification subscription.
@@ -693,10 +665,6 @@ type UserPayload {
 """
 The different permission roles available to users on an organization.
 """
-
-"""
-The different permission roles available to users on an organization.
-"""
 enum UserRoleType {
   admin
   app
@@ -704,10 +672,6 @@ enum UserRoleType {
   owner
   user
 }
-
-"""
-The settings of a user as a JSON object.
-"""
 
 """
 The settings of a user as a JSON object.
@@ -895,10 +859,6 @@ type UserSettingsTheme {
 """
 Device type for theme
 """
-
-"""
-Device type for theme
-"""
 enum UserSettingsThemeDeviceType {
   desktop
   mobileWeb
@@ -907,18 +867,10 @@ enum UserSettingsThemeDeviceType {
 """
 Theme color mode
 """
-
-"""
-Theme color mode
-"""
 enum UserSettingsThemeMode {
   dark
   light
 }
-
-"""
-Theme preset options
-"""
 
 """
 Theme preset options
@@ -987,10 +939,6 @@ input UserSettingsUpdateInput {
 """
 User sorting options.
 """
-
-"""
-User sorting options.
-"""
 input UserSortInput {
   """
   Sort by user display name
@@ -1040,10 +988,6 @@ input UserUpdateInput {
   """
   title: String
 }
-
-"""
-Payload for a user webhook.
-"""
 
 """
 Payload for a user webhook.
@@ -1118,7 +1062,3 @@ type UserWebhookPayload {
   """
   url: String!
 }
-
-"""
-View preferences.
-"""

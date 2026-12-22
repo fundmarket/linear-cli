@@ -817,10 +817,6 @@ type Project implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ProjectArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -835,10 +831,6 @@ type ProjectArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Project attachment
-"""
 
 """
 Project attachment
@@ -908,10 +900,6 @@ type ProjectAttachmentEdge {
 """
 Certain properties of a project.
 """
-
-"""
-Certain properties of a project.
-"""
 type ProjectChildWebhookPayload {
   """
   The ID of the project.
@@ -926,10 +914,6 @@ type ProjectChildWebhookPayload {
   """
   url: String!
 }
-
-"""
-Project filtering options.
-"""
 
 type ProjectConnection {
   edges: [ProjectEdge!]!
@@ -1028,10 +1012,6 @@ input ProjectCreateInput {
   useDefaultTemplate: Boolean
 }
 
-"""
-Project creation date sorting options.
-"""
-
 type ProjectEdge {
   """
   Used in `before` and `after` args
@@ -1039,10 +1019,6 @@ type ProjectEdge {
   cursor: String!
   node: Project!
 }
-
-"""
-Project filtering options.
-"""
 
 type ProjectFilterSuggestionPayload {
   """
@@ -1054,10 +1030,6 @@ type ProjectFilterSuggestionPayload {
   """
   logId: String
 }
-
-"""
-Project health sorting options.
-"""
 
 """
 An history associated with a project.
@@ -1103,10 +1075,6 @@ type ProjectHistoryEdge {
   cursor: String!
   node: ProjectHistory!
 }
-
-"""
-Labels that can be associated with projects.
-"""
 
 """
 Labels that can be associated with projects.
@@ -1241,10 +1209,6 @@ type ProjectLabel implements Node {
 """
 Certain properties of a project label.
 """
-
-"""
-Certain properties of a project label.
-"""
 type ProjectLabelChildWebhookPayload {
   """
   The color of the project label.
@@ -1263,10 +1227,6 @@ type ProjectLabelChildWebhookPayload {
   """
   parentId: String
 }
-
-"""
-Project label filtering options.
-"""
 
 type ProjectLabelConnection {
   edges: [ProjectLabelEdge!]!
@@ -1313,10 +1273,6 @@ type ProjectLabelEdge {
   node: ProjectLabel!
 }
 
-"""
-Project label filtering options.
-"""
-
 type ProjectLabelPayload {
   """
   The identifier of the last sync operation.
@@ -1358,10 +1314,6 @@ input ProjectLabelUpdateInput {
   """
   retiredAt: DateTime
 }
-
-"""
-Payload for a project label webhook.
-"""
 
 """
 Payload for a project label webhook.
@@ -1408,10 +1360,6 @@ type ProjectLabelWebhookPayload {
   """
   updatedAt: String!
 }
-
-"""
-Project lead sorting options.
-"""
 
 """
 A milestone for a project.
@@ -1516,10 +1464,6 @@ type ProjectMilestone implements Node {
 """
 Certain properties of a project milestone.
 """
-
-"""
-Certain properties of a project milestone.
-"""
 type ProjectMilestoneChildWebhookPayload {
   """
   The ID of the project milestone.
@@ -1534,10 +1478,6 @@ type ProjectMilestoneChildWebhookPayload {
   """
   targetDate: String!
 }
-
-"""
-Milestone collection filtering options.
-"""
 
 type ProjectMilestoneConnection {
   edges: [ProjectMilestoneEdge!]!
@@ -1584,10 +1524,6 @@ type ProjectMilestoneEdge {
   node: ProjectMilestone!
 }
 
-"""
-Project milestone filtering options.
-"""
-
 input ProjectMilestoneMoveInput {
   """
   Whether to add each milestone issue's team to the project. This is needed when there is a mismatch between a project's teams and the milestone's issues' teams. Either this or newIssueTeamId is required in that situation to resolve constraints.
@@ -1621,10 +1557,6 @@ type ProjectMilestoneMoveIssueToTeam {
   """
   teamId: String!
 }
-
-"""
-[Internal] Used for ProjectMilestoneMoveInput to describe a mapping between an issue and its team.
-"""
 
 """
 [Internal] Used for ProjectMilestoneMoveInput to describe a mapping between an issue and its team.
@@ -1677,10 +1609,6 @@ type ProjectMilestoneMoveProjectTeams {
 """
 [Internal] Used for ProjectMilestoneMoveInput to describe a snapshot of a project and its team ids
 """
-
-"""
-[Internal] Used for ProjectMilestoneMoveInput to describe a snapshot of a project and its team ids
-"""
 input ProjectMilestoneMoveProjectTeamsInput {
   """
   The project id
@@ -1706,10 +1634,6 @@ type ProjectMilestonePayload {
   """
   success: Boolean!
 }
-
-"""
-The status of a project milestone.
-"""
 
 """
 The status of a project milestone.
@@ -1747,10 +1671,6 @@ input ProjectMilestoneUpdateInput {
   """
   targetDate: TimelessDate
 }
-
-"""
-Project name sorting options.
-"""
 
 """
 A project related notification.
@@ -1915,10 +1835,6 @@ type ProjectNotification implements Entity & Node & Notification {
 """
 A project notification subscription.
 """
-
-"""
-A project notification subscription.
-"""
 type ProjectNotificationSubscription implements Entity & Node & NotificationSubscription {
   """
   Whether the subscription is active or not.
@@ -2005,10 +1921,6 @@ type ProjectPayload {
   """
   success: Boolean!
 }
-
-"""
-Project priority sorting options.
-"""
 
 """
 A relation between two projects.
@@ -2923,10 +2835,6 @@ type ProjectSearchResultEdge {
 }
 
 """
-Issue project sorting options.
-"""
-
-"""
 Project sorting options.
 """
 input ProjectSortInput {
@@ -2971,10 +2879,6 @@ input ProjectSortInput {
   """
   updatedAt: ProjectUpdatedAtSort
 }
-
-"""
-A project status.
-"""
 
 """
 A project status.
@@ -3026,10 +2930,6 @@ type ProjectStatus implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ProjectStatusArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -3044,10 +2944,6 @@ type ProjectStatusArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a project status.
-"""
 
 """
 Certain properties of a project status.
@@ -3131,10 +3027,6 @@ type ProjectStatusEdge {
   node: ProjectStatus!
 }
 
-"""
-Project status filtering options.
-"""
-
 type ProjectStatusPayload {
   """
   The identifier of the last sync operation.
@@ -3149,10 +3041,6 @@ type ProjectStatusPayload {
   """
   success: Boolean!
 }
-
-"""
-Project status sorting options.
-"""
 
 """
 A type of project status.
@@ -3196,20 +3084,12 @@ input ProjectStatusUpdateInput {
 """
 Different tabs available inside a project.
 """
-
-"""
-Different tabs available inside a project.
-"""
 enum ProjectTab {
   customers
   documents
   issues
   updates
 }
-
-"""
-An update associated with a project.
-"""
 
 """
 An update associated with a project.
@@ -3334,10 +3214,6 @@ type ProjectUpdate implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ProjectUpdateArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -3352,10 +3228,6 @@ type ProjectUpdateArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a project update.
-"""
 
 """
 Certain properties of a project update.
@@ -3419,10 +3291,6 @@ type ProjectUpdateEdge {
   cursor: String!
   node: ProjectUpdate!
 }
-
-"""
-Options for filtering project updates.
-"""
 
 """
 The health type when the project update is created.
@@ -3578,10 +3446,6 @@ type ProjectUpdatePayload {
 """
 The frequency at which to send project update reminders.
 """
-
-"""
-The frequency at which to send project update reminders.
-"""
 enum ProjectUpdateReminderFrequency {
   month
   never
@@ -3618,10 +3482,6 @@ input ProjectUpdateUpdateInput {
   """
   isDiffHidden: Boolean
 }
-
-"""
-Payload for a project update webhook.
-"""
 
 """
 Payload for a project update webhook.
@@ -3692,10 +3552,6 @@ type ProjectUpdateWebhookPayload {
   """
   userId: String!
 }
-
-"""
-Project update date sorting options.
-"""
 
 """
 Payload for a project webhook.
@@ -3886,7 +3742,3 @@ type ProjectWebhookPayload {
   """
   url: String!
 }
-
-"""
-[Internal] A pull request in a version control system.
-"""

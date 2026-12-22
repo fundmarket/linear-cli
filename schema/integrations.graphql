@@ -81,10 +81,6 @@ input AirbyteConfigurationInput {
   apiKey: String!
 }
 
-"""
-Payload for app user notification webhook events.
-"""
-
 input CandidateRepository {
   """
   Hostname of the Git service (e.g., 'github.com', 'github.company.com').
@@ -95,10 +91,6 @@ input CandidateRepository {
   """
   repositoryFullName: String!
 }
-
-"""
-[Internal] Coding agent sandbox details for an agent session.
-"""
 
 type FrontAttachmentPayload {
   """
@@ -153,10 +145,6 @@ input FrontSettingsInput {
   """
   sendNoteOnStatusChange: Boolean
 }
-
-"""
-A trigger that updates the issue status according to Git automations.
-"""
 
 type GitHubCommitIntegrationPayload {
   """
@@ -396,10 +384,6 @@ type GitLabTestConnectionPayload {
   success: Boolean!
 }
 
-"""
-[Internal] The kind of link between an issue and a pull request.
-"""
-
 enum GithubOrgType {
   organization
   user
@@ -465,10 +449,6 @@ type Integration implements Node {
 """
 Integration actor payload for webhooks.
 """
-
-"""
-Integration actor payload for webhooks.
-"""
 type IntegrationActorWebhookPayload {
   """
   The ID of the integration.
@@ -483,10 +463,6 @@ type IntegrationActorWebhookPayload {
   """
   type: String!
 }
-
-"""
-Certain properties of an integration.
-"""
 
 """
 Certain properties of an integration.
@@ -566,10 +542,6 @@ type IntegrationRequestPayload {
   """
   success: Boolean!
 }
-
-"""
-Linear supported integration services.
-"""
 
 """
 Linear supported integration services.
@@ -663,10 +635,6 @@ type IntegrationSlackWorkspaceNamePayload {
 """
 Join table between templates and integrations.
 """
-
-"""
-Join table between templates and integrations.
-"""
 type IntegrationTemplate implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -753,10 +721,6 @@ input IntegrationUpdateInput {
   """
   settings: IntegrationSettingsInput
 }
-
-"""
-The configuration of all integrations for different entities.
-"""
 
 """
 The configuration of all integrations for different entities.
@@ -1025,10 +989,6 @@ input IntercomSettingsInput {
   sendNoteOnStatusChange: Boolean
 }
 
-"""
-An issue.
-"""
-
 input JiraConfigurationInput {
   """
   The Jira personal access token.
@@ -1216,20 +1176,12 @@ input LaunchDarklySettingsInput {
   projectKey: String!
 }
 
-"""
-[ALPHA] Issue link count sorting options.
-"""
-
 input MicrosoftTeamsSettingsInput {
   """
   The display name of the Azure AD tenant.
   """
   tenantName: String
 }
-
-"""
-Issue project milestone options.
-"""
 
 input NotionSettingsInput {
   """
@@ -1242,10 +1194,6 @@ input NotionSettingsInput {
   workspaceName: String!
 }
 
-"""
-Comment filtering options.
-"""
-
 input OpsgenieInput {
   """
   The date when the Opsgenie API failed with an unauthorized error.
@@ -1253,20 +1201,12 @@ input OpsgenieInput {
   apiFailedWithUnauthorizedErrorAt: DateTime
 }
 
-"""
-An organization. Organizations are root-level objects that contain user accounts and teams.
-"""
-
 input PagerDutyInput {
   """
   The date when the PagerDuty API failed with an unauthorized error.
   """
   apiFailedWithUnauthorizedErrorAt: DateTime
 }
-
-"""
-How to treat NULL values, whether they should appear first or last
-"""
 
 """
 Information about the source repository.
@@ -1311,10 +1251,6 @@ type RepositorySuggestionsPayload {
   """
   suggestions: [RepositorySuggestion!]!
 }
-
-"""
-Customer revenue sorting options.
-"""
 
 input SalesforceSettingsInput {
   """
@@ -1375,10 +1311,6 @@ input SalesforceSettingsInput {
   url: String
 }
 
-"""
-Filters for semantic search results.
-"""
-
 input SentrySettingsInput {
   """
   The ID of the Sentry organization being connected.
@@ -1397,10 +1329,6 @@ input SentrySettingsInput {
   """
   unresolvingReopensIssues: Boolean!
 }
-
-"""
-SES domain identity used for sending emails from a custom domain.
-"""
 
 """
 SES domain identity used for sending emails from a custom domain.
@@ -1452,10 +1380,6 @@ type SesDomainIdentity implements Node {
 """
 A DNS record for a SES domain identity.
 """
-
-"""
-A DNS record for a SES domain identity.
-"""
 type SesDomainIdentityDnsRecord {
   """
   The content of the DNS record.
@@ -1474,10 +1398,6 @@ type SesDomainIdentityDnsRecord {
   """
   type: String!
 }
-
-"""
-Customer size sorting options.
-"""
 
 input SlackAsksSettingsInput {
   """
@@ -1533,10 +1453,6 @@ input SlackAsksSettingsInput {
 """
 Tuple for mapping Slack channel IDs to names.
 """
-
-"""
-Tuple for mapping Slack channel IDs to names.
-"""
 type SlackAsksTeamSettings {
   """
   Whether the default Asks template is enabled in the given channel for this team.
@@ -1585,10 +1501,6 @@ type SlackChannelConnectPayload {
   """
   success: Boolean!
 }
-
-"""
-Object for mapping Slack channel IDs to names and other settings.
-"""
 
 """
 Object for mapping Slack channel IDs to names and other settings.
@@ -1772,10 +1684,6 @@ input SlackSettingsInput {
   """
   teamName: String
 }
-
-"""
-Comparator for issue source type.
-"""
 
 input ZendeskSettingsInput {
   """

@@ -2,6 +2,8 @@
 
 Schema source: https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql
 
+Each file must parse on its own, and all files together must form a valid schema. When moving definitions from the source schema into these files, take the description directly above each definition along with it, and not the description of the definition that follows it in the source. A description with no definition directly after it is a syntax error, and one left above a definition that has none in the source documents the wrong definition.
+
 API endpoint: https://api.linear.app/graphql
 
 Authentication: Bearer token via `Authorization` header
@@ -14,75 +16,75 @@ Pagination: Relay-style cursor-based (use `nodes` for convenience, `pageInfo` fo
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
 | [query.graphql](./query.graphql) | Root Query type — all top-level read operations | 1 | 2384 |
-| [mutation.graphql](./mutation.graphql) | Root Mutation type — all top-level write operations | 1 | 4097 |
+| [mutation.graphql](./mutation.graphql) | Root Mutation type — all top-level write operations | 1 | 4093 |
 | [subscription.graphql](./subscription.graphql) | Root Subscription type — real-time events | 1 | 307 |
 
 ## Core Entities
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [issues.graphql](./issues.graphql) | Issue entity and related types (relations, history, search, import, batch) | 71 | 4381 |
-| [labels.graphql](./labels.graphql) | IssueLabel entity and related types | 8 | 332 |
-| [projects.graphql](./projects.graphql) | Project entity and related types (milestones, statuses, updates, labels, relations) | 73 | 3892 |
-| [teams.graphql](./teams.graphql) | Team entity and related types (memberships) | 20 | 1425 |
-| [users.graphql](./users.graphql) | User entity and related types (accounts, settings) | 26 | 1124 |
-| [cycles.graphql](./cycles.graphql) | Cycle entity and related types | 12 | 586 |
-| [comments.graphql](./comments.graphql) | Comment and Reaction types | 12 | 851 |
-| [documents.graphql](./documents.graphql) | Document and DocumentContent types | 18 | 931 |
+| [issues.graphql](./issues.graphql) | Issue entity and related types (relations, history, search, import, batch) | 71 | 4229 |
+| [labels.graphql](./labels.graphql) | IssueLabel entity and related types | 8 | 312 |
+| [projects.graphql](./projects.graphql) | Project entity and related types (milestones, statuses, updates, labels, relations) | 73 | 3744 |
+| [teams.graphql](./teams.graphql) | Team entity and related types (memberships) | 20 | 1381 |
+| [users.graphql](./users.graphql) | User entity and related types (accounts, settings) | 26 | 1064 |
+| [cycles.graphql](./cycles.graphql) | Cycle entity and related types | 12 | 558 |
+| [comments.graphql](./comments.graphql) | Comment and Reaction types | 12 | 815 |
+| [documents.graphql](./documents.graphql) | Document and DocumentContent types | 18 | 899 |
 
 ## Organization
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [organization.graphql](./organization.graphql) | Organization, invites, domains, audit, subscription | 36 | 1388 |
-| [workflow.graphql](./workflow.graphql) | WorkflowState, WorkflowDefinition, TriageResponsibility, TimeSchedule | 26 | 670 |
-| [templates.graphql](./templates.graphql) | Template entity and related types | 6 | 191 |
-| [views.graphql](./views.graphql) | CustomView, ViewPreferences, Dashboard | 18 | 1603 |
-| [favorites.graphql](./favorites.graphql) | Favorite entity and related types | 6 | 324 |
+| [organization.graphql](./organization.graphql) | Organization, invites, domains, audit, subscription | 36 | 1344 |
+| [workflow.graphql](./workflow.graphql) | WorkflowState, WorkflowDefinition, TriageResponsibility, TimeSchedule | 26 | 634 |
+| [templates.graphql](./templates.graphql) | Template entity and related types | 6 | 187 |
+| [views.graphql](./views.graphql) | CustomView, ViewPreferences, Dashboard | 18 | 1567 |
+| [favorites.graphql](./favorites.graphql) | Favorite entity and related types | 6 | 320 |
 
 ## Planning & Tracking
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [initiatives.graphql](./initiatives.graphql) | Initiative, Roadmap, and related types | 53 | 2013 |
-| [customers.graphql](./customers.graphql) | Customer, CustomerNeed, CustomerStatus, CustomerTier | 40 | 1540 |
-| [releases.graphql](./releases.graphql) | Release and ReleasePipeline types | 39 | 1312 |
+| [initiatives.graphql](./initiatives.graphql) | Initiative, Roadmap, and related types | 53 | 1893 |
+| [customers.graphql](./customers.graphql) | Customer, CustomerNeed, CustomerStatus, CustomerTier | 40 | 1452 |
+| [releases.graphql](./releases.graphql) | Release and ReleasePipeline types | 39 | 1216 |
 
 ## Integrations & External
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [integrations.graphql](./integrations.graphql) | Third-party integrations (GitHub, Slack, Jira, GitLab, etc.) | 72 | 1841 |
-| [git.graphql](./git.graphql) | GitAutomationState and related types | 11 | 252 |
-| [agents.graphql](./agents.graphql) | AgentActivity and AgentSession types (Linear coding agents) | 36 | 1034 |
-| [ai.graphql](./ai.graphql) | AiConversation and AiPrompt types (Linear AI features) | 84 | 1409 |
-| [attachments.graphql](./attachments.graphql) | Attachment entity and related types | 8 | 266 |
-| [webhooks.graphql](./webhooks.graphql) | Webhook configuration and payload types | 21 | 696 |
-| [notifications.graphql](./notifications.graphql) | Notification types and subscriptions | 28 | 801 |
+| [integrations.graphql](./integrations.graphql) | Third-party integrations (GitHub, Slack, Jira, GitLab, etc.) | 72 | 1749 |
+| [git.graphql](./git.graphql) | GitAutomationState and related types | 11 | 244 |
+| [agents.graphql](./agents.graphql) | AgentActivity and AgentSession types (Linear coding agents) | 36 | 946 |
+| [ai.graphql](./ai.graphql) | AiConversation and AiPrompt types (Linear AI features) | 84 | 1309 |
+| [attachments.graphql](./attachments.graphql) | Attachment entity and related types | 8 | 250 |
+| [webhooks.graphql](./webhooks.graphql) | Webhook configuration and payload types | 21 | 640 |
+| [notifications.graphql](./notifications.graphql) | Notification types and subscriptions | 28 | 753 |
 
 ## Auth & Infrastructure
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [auth.graphql](./auth.graphql) | Authentication, OAuth, SSO, passkey types | 32 | 1111 |
-| [api.graphql](./api.graphql) | API infrastructure types (rate limiting, file upload, search, etc.) | 28 | 705 |
-| [pagination.graphql](./pagination.graphql) | PageInfo and pagination-related types | 4 | 62 |
-| [scalars.graphql](./scalars.graphql) | Custom scalar types (DateTime, JSON, UUID, etc.) | 16 | 159 |
-| [common.graphql](./common.graphql) | Common interfaces and directives (Node, Entity, @oneOf) | 4 | 83 |
+| [auth.graphql](./auth.graphql) | Authentication, OAuth, SSO, passkey types | 32 | 1047 |
+| [api.graphql](./api.graphql) | API infrastructure types (rate limiting, file upload, search, etc.) | 28 | 645 |
+| [pagination.graphql](./pagination.graphql) | PageInfo and pagination-related types | 4 | 50 |
+| [scalars.graphql](./scalars.graphql) | Custom scalar types (DateTime, JSON, UUID, etc.) | 16 | 99 |
+| [common.graphql](./common.graphql) | Common interfaces and directives (Node, Entity, @oneOf) | 4 | 67 |
 
 ## Filtering & Sorting
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [filters.graphql](./filters.graphql) | Reusable filter and comparator input types | 92 | 5627 |
-| [sort_inputs.graphql](./sort_inputs.graphql) | Sort input types for pagination ordering | 60 | 1075 |
-| [enums.graphql](./enums.graphql) | Standalone enum types not tied to a specific entity | 16 | 251 |
+| [filters.graphql](./filters.graphql) | Reusable filter and comparator input types | 92 | 5423 |
+| [sort_inputs.graphql](./sort_inputs.graphql) | Sort input types for pagination ordering | 60 | 927 |
+| [enums.graphql](./enums.graphql) | Standalone enum types not tied to a specific entity | 16 | 219 |
 
 ## Other
 
 | File | Description | Types | Lines |
 |------|-------------|-------|-------|
-| [misc.graphql](./misc.graphql) | Miscellaneous types (PullRequest, Draft, Emoji, ExternalUser, etc.) | 59 | 2020 |
+| [misc.graphql](./misc.graphql) | Miscellaneous types (PullRequest, Draft, Emoji, ExternalUser, etc.) | 59 | 1876 |
 
 ## Type Lookup
 

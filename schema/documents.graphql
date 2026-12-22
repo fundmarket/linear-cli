@@ -163,10 +163,6 @@ type Document implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type DocumentArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -181,10 +177,6 @@ type DocumentArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a document.
-"""
 
 """
 Certain properties of a document.
@@ -221,10 +213,6 @@ type DocumentConnection {
   nodes: [Document!]!
   pageInfo: PageInfo!
 }
-
-"""
-A document content for a project.
-"""
 
 """
 A document content for a project.
@@ -296,10 +284,6 @@ type DocumentContent implements Node {
 """
 Certain properties of a document content.
 """
-
-"""
-Certain properties of a document content.
-"""
 type DocumentContentChildWebhookPayload {
   """
   The document this document content belongs to.
@@ -310,10 +294,6 @@ type DocumentContentChildWebhookPayload {
   """
   project: ProjectChildWebhookPayload
 }
-
-"""
-A draft revision of document content, pending user review.
-"""
 
 """
 A draft revision of document content, pending user review.
@@ -454,10 +434,6 @@ type DocumentEdge {
   cursor: String!
   node: Document!
 }
-
-"""
-Document filtering options.
-"""
 
 """
 A document related notification.
@@ -839,10 +815,6 @@ input DocumentUpdateInput {
 """
 Payload for a document webhook.
 """
-
-"""
-Payload for a document webhook.
-"""
 type DocumentWebhookPayload {
   """
   The time at which the entity was archived.
@@ -925,7 +897,3 @@ type DocumentWebhookPayload {
   """
   updatedById: String
 }
-
-"""
-A general purpose draft. Used for comments, project updates, etc.
-"""

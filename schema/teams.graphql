@@ -688,10 +688,6 @@ type Team implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type TeamArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -710,10 +706,6 @@ type TeamArchivePayload implements ArchivePayload {
 """
 Certain properties of a team.
 """
-
-"""
-Certain properties of a team.
-"""
 type TeamChildWebhookPayload {
   """
   The ID of the team.
@@ -728,10 +720,6 @@ type TeamChildWebhookPayload {
   """
   name: String!
 }
-
-"""
-Team collection filtering options.
-"""
 
 type TeamConnection {
   edges: [TeamEdge!]!
@@ -907,10 +895,6 @@ type TeamEdge {
 }
 
 """
-Team filtering options.
-"""
-
-"""
 Defines the membership of a user to a team.
 """
 type TeamMembership implements Node {
@@ -1015,10 +999,6 @@ input TeamMembershipUpdateInput {
 """
 A team notification subscription.
 """
-
-"""
-A team notification subscription.
-"""
 type TeamNotificationSubscription implements Entity & Node & NotificationSubscription {
   """
   Whether the subscription is active or not.
@@ -1094,10 +1074,6 @@ type TeamNotificationSubscription implements Entity & Node & NotificationSubscri
 """
 Team origin for guidance rules.
 """
-
-"""
-Team origin for guidance rules.
-"""
 type TeamOriginWebhookPayload {
   """
   The team that the guidance was defined in.
@@ -1127,18 +1103,10 @@ type TeamPayload {
 """
 [Internal] How to handle sub-teams when retiring a parent team.
 """
-
-"""
-[Internal] How to handle sub-teams when retiring a parent team.
-"""
 enum TeamRetirementSubTeamHandling {
   retire
   unnest
 }
-
-"""
-All possible roles within a team in terms of access to team settings and operations.
-"""
 
 """
 All possible roles within a team in terms of access to team settings and operations.
@@ -1170,10 +1138,6 @@ input TeamSecuritySettingsInput {
   """
   templateManagement: TeamRoleType
 }
-
-"""
-Issue team sorting options.
-"""
 
 input TeamUpdateInput {
   """
@@ -1393,10 +1357,6 @@ input TeamUpdateInput {
 """
 Team properties including parent information for guidance rules.
 """
-
-"""
-Team properties including parent information for guidance rules.
-"""
 type TeamWithParentWebhookPayload {
   """
   The team's display name including parent team names if applicable.
@@ -1419,7 +1379,3 @@ type TeamWithParentWebhookPayload {
   """
   parentId: String
 }
-
-"""
-A template object used for creating entities faster.
-"""

@@ -95,10 +95,6 @@ type AuthIdentityProvider {
 """
 An organization. Organizations are root-level objects that contain users and teams.
 """
-
-"""
-An organization. Organizations are root-level objects that contain users and teams.
-"""
 type AuthOrganization {
   """
   Allowed authentication providers, empty array means all are allowed
@@ -221,10 +217,6 @@ type AuthResolverResponse {
 """
 A user that has access to the the resources of an organization.
 """
-
-"""
-A user that has access to the the resources of an organization.
-"""
 type AuthUser {
   """
   Whether the user is active.
@@ -268,10 +260,6 @@ type AuthUser {
   """
   userAccountId: String!
 }
-
-"""
-Authentication session information.
-"""
 
 """
 Authentication session information.
@@ -358,10 +346,6 @@ enum AuthenticationSessionType {
   ios
   web
 }
-
-"""
-Base fields for all webhook payloads.
-"""
 
 """
 An email address that can be used for submitting issues.
@@ -551,10 +535,6 @@ type EmailIntakeAddressPayload {
 """
 The type of the email address.
 """
-
-"""
-The type of the email address.
-"""
 enum EmailIntakeAddressType {
   asks
   asksWeb
@@ -689,10 +669,6 @@ type EmailUserAccountAuthChallengeResponse {
   success: Boolean!
 }
 
-"""
-A custom emoji.
-"""
-
 input GoogleSheetsExportSettings {
   """
   Whether the export is enabled.
@@ -773,10 +749,6 @@ input GoogleUserAccountAuthInput {
   """
   timezone: String!
 }
-
-"""
-Union type for all possible guidance rule origins
-"""
 
 """
 An identity provider.
@@ -864,10 +836,6 @@ type IdentityProvider implements Node {
 """
 The type of identity provider.
 """
-
-"""
-The type of identity provider.
-"""
 enum IdentityProviderType {
   general
   webForms
@@ -879,10 +847,6 @@ type LogoutResponse {
   """
   success: Boolean!
 }
-
-"""
-Issue manual sorting options.
-"""
 
 """
 Payload for OAuth app webhook events.
@@ -917,10 +881,6 @@ type OAuthAppWebhookPayload {
   """
   webhookTimestamp: Float!
 }
-
-"""
-Payload for OAuth authorization webhook events.
-"""
 
 """
 Payload for OAuth authorization webhook events.
@@ -975,28 +935,16 @@ type OAuthAuthorizationWebhookPayload {
 """
 The different requests statuses possible for an OAuth client approval request.
 """
-
-"""
-The different requests statuses possible for an OAuth client approval request.
-"""
 enum OAuthClientApprovalStatus {
   approved
   denied
   requested
 }
 
-"""
-OAuth client actor payload for webhooks.
-"""
-
 type PasskeyLoginStartResponse {
   options: JSONObject!
   success: Boolean!
 }
-
-"""
-[Internal] A generic post.
-"""
 
 """
 A user's web or mobile push notification subscription.
@@ -1061,10 +1009,6 @@ type PushSubscriptionTestPayload {
 """
 The different push subscription types.
 """
-
-"""
-The different push subscription types.
-"""
 enum PushSubscriptionType {
   apple
   appleDevelopment
@@ -1082,10 +1026,6 @@ type SsoUrlFromEmailResponse {
   """
   success: Boolean!
 }
-
-"""
-Project start date sorting options.
-"""
 
 input TokenUserAccountAuthInput {
   """
@@ -1105,7 +1045,3 @@ input TokenUserAccountAuthInput {
   """
   token: String!
 }
-
-"""
-A team's triage responsibility.
-"""

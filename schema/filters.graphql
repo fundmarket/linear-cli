@@ -139,10 +139,6 @@ input ActivityCollectionFilter {
 """
 Activity filtering options.
 """
-
-"""
-Activity filtering options.
-"""
 input ActivityFilter {
   """
   Compound filters, all of which need to be matched by the activity.
@@ -169,10 +165,6 @@ input ActivityFilter {
   """
   user: UserFilter
 }
-
-"""
-A bot actor is an actor that is not a user, but an application or integration.
-"""
 
 """
 Agent activity filtering options.
@@ -247,10 +239,6 @@ input AiPromptProgressFilter {
 }
 
 """
-[Internal] The status of a prompt workflow.
-"""
-
-"""
 [Internal] Comparator for the AI prompt workflow status.
 """
 input AiPromptProgressStatusComparator {
@@ -279,10 +267,6 @@ input AiPromptProgressStatusComparator {
 """
 [Internal] Filter for AI prompt progress subscription events.
 """
-
-"""
-[Internal] Filter for AI prompt progress subscription events.
-"""
 input AiPromptProgressSubscriptionFilter {
   """
   [Internal] Filter by comment ID.
@@ -305,10 +289,6 @@ input AiPromptProgressSubscriptionFilter {
   """
   type: AiPromptTypeComparator
 }
-
-"""
-AI prompt rules for a team.
-"""
 
 """
 [Internal] Comparator for the AI prompt workflow type.
@@ -771,10 +751,6 @@ input CustomerFilter {
 }
 
 """
-Issue customer important count sorting options.
-"""
-
-"""
 Customer needs filtering options.
 """
 input CustomerNeedCollectionFilter {
@@ -877,10 +853,6 @@ input CustomerNeedFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-A customer need related notification.
-"""
 
 """
 Customer status filtering options.
@@ -1053,10 +1025,6 @@ input CycleFilter {
 }
 
 """
-A cycle notification subscription.
-"""
-
-"""
 Comparator for period when issue was added to a cycle.
 """
 input CyclePeriodComparator {
@@ -1081,10 +1049,6 @@ input CyclePeriodComparator {
   """
   null: Boolean
 }
-
-"""
-Input for shifting all cycles from a certain cycle onwards by a certain number of days
-"""
 
 """
 Comparator for dates.
@@ -1123,10 +1087,6 @@ input DateComparator {
   """
   nin: [DateTimeOrDuration!]
 }
-
-"""
-By which resolution is a date defined.
-"""
 
 """
 Document filtering options.
@@ -1187,10 +1147,6 @@ input DocumentFilter {
 }
 
 """
-A document related notification.
-"""
-
-"""
 Comparator for estimates.
 """
 input EstimateComparator {
@@ -1239,10 +1195,6 @@ input EstimateComparator {
   """
   or: [NullableNumberComparator!]
 }
-
-"""
-Issue estimate sorting options.
-"""
 
 """
 Feed item filtering options
@@ -1295,10 +1247,6 @@ input FeedItemFilter {
 }
 
 """
-Cadence to generate feed summary
-"""
-
-"""
 Comparator for identifiers.
 """
 input IDComparator {
@@ -1319,10 +1267,6 @@ input IDComparator {
   """
   nin: [ID!]
 }
-
-"""
-An identity provider.
-"""
 
 """
 Initiative collection filtering options.
@@ -1501,10 +1445,6 @@ input InitiativeFilter {
 }
 
 """
-Initiative health sorting options.
-"""
-
-"""
 Options for filtering initiative updates.
 """
 input InitiativeUpdateFilter {
@@ -1541,10 +1481,6 @@ input InitiativeUpdateFilter {
   """
   user: UserFilter
 }
-
-"""
-The health type when the update is created.
-"""
 
 """
 Collection filtering options for filtering initiatives by initiative updates.
@@ -1587,10 +1523,6 @@ input InitiativeUpdatesCollectionFilter {
 """
 Options for filtering initiatives by initiative updates.
 """
-
-"""
-Options for filtering initiatives by initiative updates.
-"""
 input InitiativeUpdatesFilter {
   """
   Compound filters, all of which need to be matched by the initiative updates.
@@ -1613,10 +1545,6 @@ input InitiativeUpdatesFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Payload for an initiative webhook.
-"""
 
 """
 Issue filtering options.
@@ -1895,10 +1823,6 @@ input IssueCollectionFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-An issue comment mention notification type.
-"""
 
 """
 Issue filtering options.
@@ -2187,10 +2111,6 @@ input IssueIDComparator {
   """
   nin: [ID!]
 }
-
-"""
-An import job for data from an external service.
-"""
 
 """
 Issue label filtering options.
@@ -2545,10 +2465,6 @@ input NullableCommentFilter {
 """
 Customer filtering options.
 """
-
-"""
-Customer filtering options.
-"""
 input NullableCustomerFilter {
   """
   Compound filters, all of which need to be matched by the customer.
@@ -2615,10 +2531,6 @@ input NullableCustomerFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Cycle filtering options.
-"""
 
 """
 Cycle filtering options.
@@ -2709,10 +2621,6 @@ input NullableCycleFilter {
 """
 Comparator for optional dates.
 """
-
-"""
-Comparator for optional dates.
-"""
 input NullableDateComparator {
   """
   Equals constraint.
@@ -2751,10 +2659,6 @@ input NullableDateComparator {
   """
   null: Boolean
 }
-
-"""
-Document content filtering options.
-"""
 
 """
 Document content filtering options.
@@ -2801,10 +2705,6 @@ input NullableDocumentContentFilter {
 """
 Nullable comparator for optional durations.
 """
-
-"""
-Nullable comparator for optional durations.
-"""
 input NullableDurationComparator {
   """
   Equals constraint.
@@ -2843,10 +2743,6 @@ input NullableDurationComparator {
   """
   null: Boolean
 }
-
-"""
-Initiative filtering options.
-"""
 
 """
 Initiative filtering options.
@@ -2933,10 +2829,6 @@ input NullableInitiativeFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Issue filtering options.
-"""
 
 """
 Issue filtering options.
@@ -3211,10 +3103,6 @@ input NullableIssueFilter {
 """
 Comparator for optional numbers.
 """
-
-"""
-Comparator for optional numbers.
-"""
 input NullableNumberComparator {
   """
   Equals constraint.
@@ -3253,10 +3141,6 @@ input NullableNumberComparator {
   """
   null: Boolean
 }
-
-"""
-Project filtering options.
-"""
 
 """
 Project filtering options.
@@ -3435,10 +3319,6 @@ input NullableProjectFilter {
 """
 Project milestone filtering options.
 """
-
-"""
-Project milestone filtering options.
-"""
 input NullableProjectMilestoneFilter {
   """
   Compound filters, all of which need to be matched by the project milestone.
@@ -3481,10 +3361,6 @@ input NullableProjectMilestoneFilter {
 """
 Nullable project update filtering options.
 """
-
-"""
-Nullable project update filtering options.
-"""
 input NullableProjectUpdateFilter {
   """
   Compound filters, all of which need to be matched by the project update.
@@ -3523,10 +3399,6 @@ input NullableProjectUpdateFilter {
   """
   user: UserFilter
 }
-
-"""
-Comparator for optional strings.
-"""
 
 """
 Comparator for optional strings.
@@ -3605,10 +3477,6 @@ input NullableStringComparator {
 """
 Team filtering options.
 """
-
-"""
-Team filtering options.
-"""
 input NullableTeamFilter {
   """
   Filters that the team's ancestors must satisfy.
@@ -3671,10 +3539,6 @@ input NullableTeamFilter {
 """
 Template filtering options.
 """
-
-"""
-Template filtering options.
-"""
 input NullableTemplateFilter {
   """
   Compound filters, all of which need to be matched by the template.
@@ -3717,10 +3581,6 @@ input NullableTemplateFilter {
 """
 Comparator for optional timeless dates.
 """
-
-"""
-Comparator for optional timeless dates.
-"""
 input NullableTimelessDateComparator {
   """
   Equals constraint.
@@ -3759,10 +3619,6 @@ input NullableTimelessDateComparator {
   """
   null: Boolean
 }
-
-"""
-User filtering options.
-"""
 
 """
 User filtering options.
@@ -3841,10 +3697,6 @@ input NullableUserFilter {
 """
 Comparator for numbers.
 """
-
-"""
-Comparator for numbers.
-"""
 input NumberComparator {
   """
   Equals constraint.
@@ -3879,10 +3731,6 @@ input NumberComparator {
   """
   nin: [Float!]
 }
-
-"""
-Payload for OAuth app webhook events.
-"""
 
 """
 Project filtering options.
@@ -4509,10 +4357,6 @@ input ProjectUpdateFilter {
 }
 
 """
-The health type when the project update is created.
-"""
-
-"""
 Collection filtering options for filtering projects by project updates.
 """
 input ProjectUpdatesCollectionFilter {
@@ -4557,10 +4401,6 @@ input ProjectUpdatesCollectionFilter {
 """
 Options for filtering projects by project updates.
 """
-
-"""
-Options for filtering projects by project updates.
-"""
 input ProjectUpdatesFilter {
   """
   Compound filters, all of which need to be matched by the project updates.
@@ -4587,10 +4427,6 @@ input ProjectUpdatesFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Payload for a project webhook.
-"""
 
 """
 Reaction filtering options.
@@ -4685,10 +4521,6 @@ input RelationExistsComparator {
   """
   neq: Boolean
 }
-
-"""
-[Internal] A release.
-"""
 
 """
 [ALPHA] Release collection filtering options.
@@ -4795,10 +4627,6 @@ input ReleaseFilter {
 }
 
 """
-[Internal] A release history containing relevant change events.
-"""
-
-"""
 [ALPHA] Release pipeline filtering options.
 """
 input ReleasePipelineFilter {
@@ -4831,10 +4659,6 @@ input ReleasePipelineFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Release pipeline name sorting options.
-"""
 
 """
 [ALPHA] Release stage filtering options.
@@ -5021,10 +4845,6 @@ input SlaStatusComparator {
 }
 
 """
-Issue SLA status sorting options.
-"""
-
-"""
 Comparator for issue source type.
 """
 input SourceMetadataComparator {
@@ -5041,10 +4861,6 @@ input SourceMetadataComparator {
   """
   subType: SubTypeComparator
 }
-
-"""
-Comparator for `sourceType` field.
-"""
 
 """
 Comparator for `sourceType` field.
@@ -5137,10 +4953,6 @@ input StringArrayComparator {
 """
 Comparator for strings.
 """
-
-"""
-Comparator for strings.
-"""
 input StringComparator {
   """
   Contains constraint. Matches any values that contain the given string.
@@ -5211,10 +5023,6 @@ input StringComparator {
 """
 Comparator for strings in arrays.
 """
-
-"""
-Comparator for strings in arrays.
-"""
 input StringItemComparator {
   """
   Contains constraint. Matches any values that contain the given string.
@@ -5281,10 +5089,6 @@ input StringItemComparator {
   """
   startsWithIgnoreCase: String
 }
-
-"""
-Comparator for source type.
-"""
 
 """
 Comparator for source type.
@@ -5415,10 +5219,6 @@ input TeamFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-Defines the membership of a user to a team.
-"""
 
 """
 User filtering options.
@@ -5571,10 +5371,6 @@ input UserFilter {
   """
   updatedAt: DateComparator
 }
-
-"""
-The types of flags that the user can have.
-"""
 
 """
 Workflow state filtering options.

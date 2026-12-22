@@ -100,10 +100,6 @@ type AgentActivity implements Node {
 """
 Content for an action activity (tool call or action).
 """
-
-"""
-Content for an action activity (tool call or action).
-"""
 type AgentActivityActionContent {
   """
   The action being performed.
@@ -132,10 +128,6 @@ type AgentActivityConnection {
   nodes: [AgentActivity!]!
   pageInfo: PageInfo!
 }
-
-"""
-Content for different types of agent activities.
-"""
 
 """
 Content for different types of agent activities.
@@ -183,10 +175,6 @@ input AgentActivityCreateInput {
 """
 [Internal] Input for creating prompt-type agent activities (created by users).
 """
-
-"""
-[Internal] Input for creating prompt-type agent activities (created by users).
-"""
 input AgentActivityCreatePromptInput {
   """
   The agent session this activity belongs to.
@@ -229,10 +217,6 @@ type AgentActivityEdge {
 """
 Content for an elicitation activity.
 """
-
-"""
-Content for an elicitation activity.
-"""
 type AgentActivityElicitationContent {
   """
   The elicitation message in Markdown format.
@@ -247,10 +231,6 @@ type AgentActivityElicitationContent {
   """
   type: AgentActivityType!
 }
-
-"""
-Content for an error activity.
-"""
 
 """
 Content for an error activity.
@@ -270,10 +250,6 @@ type AgentActivityErrorContent {
   type: AgentActivityType!
 }
 
-"""
-Agent activity filtering options.
-"""
-
 type AgentActivityPayload {
   """
   The agent activity that was created or updated.
@@ -288,10 +264,6 @@ type AgentActivityPayload {
   """
   success: Boolean!
 }
-
-"""
-Content for a prompt activity.
-"""
 
 """
 Content for a prompt activity.
@@ -314,10 +286,6 @@ type AgentActivityPromptContent {
 """
 [Internal] Input for creating prompt-type agent activities (created by users).
 """
-
-"""
-[Internal] Input for creating prompt-type agent activities (created by users).
-"""
 input AgentActivityPromptCreateInputContent {
   """
   A message requesting additional information or action from user in markdown format.
@@ -332,10 +300,6 @@ input AgentActivityPromptCreateInputContent {
   """
   type: AgentActivityType! = prompt
 }
-
-"""
-Content for a response activity.
-"""
 
 """
 Content for a response activity.
@@ -358,20 +322,12 @@ type AgentActivityResponseContent {
 """
 A modifier that provides additional instructions on how the activity should be interpreted.
 """
-
-"""
-A modifier that provides additional instructions on how the activity should be interpreted.
-"""
 enum AgentActivitySignal {
   auth
   continue
   select
   stop
 }
-
-"""
-Content for a thought activity.
-"""
 
 """
 Content for a thought activity.
@@ -394,10 +350,6 @@ type AgentActivityThoughtContent {
 """
 The type of an agent activity.
 """
-
-"""
-The type of an agent activity.
-"""
 enum AgentActivityType {
   action
   elicitation
@@ -406,10 +358,6 @@ enum AgentActivityType {
   response
   thought
 }
-
-"""
-Payload for an agent activity webhook.
-"""
 
 """
 Payload for an agent activity webhook.
@@ -460,10 +408,6 @@ type AgentActivityWebhookPayload {
   """
   userId: String!
 }
-
-"""
-A session for agent activities and state management.
-"""
 
 """
 A session for agent activities and state management.
@@ -692,10 +636,6 @@ type AgentSessionEdge {
 """
 Payload for agent session webhook events.
 """
-
-"""
-Payload for agent session webhook events.
-"""
 type AgentSessionEventWebhookPayload {
   """
   The type of action that triggered the webhook.
@@ -754,10 +694,6 @@ type AgentSessionEventWebhookPayload {
 """
 An external link associated with an agent session.
 """
-
-"""
-An external link associated with an agent session.
-"""
 type AgentSessionExternalLink {
   """
   Label for the link.
@@ -768,10 +704,6 @@ type AgentSessionExternalLink {
   """
   url: String!
 }
-
-"""
-Input for an external URL associated with an agent session.
-"""
 
 """
 Input for an external URL associated with an agent session.
@@ -805,10 +737,6 @@ type AgentSessionPayload {
 """
 The status of an agent session.
 """
-
-"""
-The status of an agent session.
-"""
 enum AgentSessionStatus {
   active
   awaitingInput
@@ -817,10 +745,6 @@ enum AgentSessionStatus {
   pending
   stale
 }
-
-"""
-Join table between agent sessions and pull requests.
-"""
 
 """
 Join table between agent sessions and pull requests.
@@ -866,10 +790,6 @@ type AgentSessionToPullRequestEdge {
   cursor: String!
   node: AgentSessionToPullRequest!
 }
-
-"""
-[DEPRECATED] The type of an agent session.
-"""
 
 """
 [DEPRECATED] The type of an agent session.
@@ -938,10 +858,6 @@ input AgentSessionUserStateInput {
   """
   userId: String!
 }
-
-"""
-Payload for an agent session webhook.
-"""
 
 """
 Payload for an agent session webhook.
@@ -1028,7 +944,3 @@ type AgentSessionWebhookPayload {
   """
   url: String
 }
-
-"""
-[Internal] A conversation between a user and an LLM.
-"""

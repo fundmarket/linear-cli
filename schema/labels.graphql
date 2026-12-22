@@ -147,10 +147,6 @@ type IssueLabel implements Node {
 """
 Certain properties of an issue label.
 """
-
-"""
-Certain properties of an issue label.
-"""
 type IssueLabelChildWebhookPayload {
   """
   The color of the issue label.
@@ -169,10 +165,6 @@ type IssueLabelChildWebhookPayload {
   """
   parentId: String
 }
-
-"""
-Issue label filtering options.
-"""
 
 type IssueLabelConnection {
   edges: [IssueLabelEdge!]!
@@ -223,10 +215,6 @@ type IssueLabelEdge {
   node: IssueLabel!
 }
 
-"""
-Issue label filtering options.
-"""
-
 type IssueLabelPayload {
   """
   The label that was created or updated.
@@ -268,10 +256,6 @@ input IssueLabelUpdateInput {
   """
   retiredAt: DateTime
 }
-
-"""
-Payload for an issue label webhook.
-"""
 
 """
 Payload for an issue label webhook.
@@ -326,7 +310,3 @@ type IssueLabelWebhookPayload {
   """
   updatedAt: String!
 }
-
-"""
-An issue mention notification type.
-"""

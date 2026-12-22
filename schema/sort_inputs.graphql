@@ -77,10 +77,6 @@ input ApproximateNeedCountSort {
 }
 
 """
-A generic payload return from entity archive or deletion mutations.
-"""
-
-"""
 Issue assignee sorting options.
 """
 input AssigneeSort {
@@ -93,10 +89,6 @@ input AssigneeSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-Issue attachment (e.g. support ticket, pull request).
-"""
 
 """
 Issue completion date sorting options.
@@ -127,10 +119,6 @@ input CreatedAtSort {
 }
 
 """
-Payload for custom webhook resource events.
-"""
-
-"""
 Custom view creation date sorting options.
 """
 input CustomViewCreatedAtSort {
@@ -159,10 +147,6 @@ input CustomViewNameSort {
 }
 
 """
-A custom view notification subscription.
-"""
-
-"""
 Custom view shared status sorting options. Ascending order puts shared views last.
 """
 input CustomViewSharedSort {
@@ -189,10 +173,6 @@ input CustomViewUpdatedAtSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A customer whose needs will be tied to issues or projects.
-"""
 
 """
 Issue customer count sorting options.
@@ -237,10 +217,6 @@ input CustomerImportantCountSort {
 }
 
 """
-A customer need, expressed through a reference to an issue, project, or comment.
-"""
-
-"""
 Issue customer revenue sorting options.
 """
 input CustomerRevenueSort {
@@ -257,10 +233,6 @@ input CustomerRevenueSort {
 """
 Issue customer sorting options.
 """
-
-"""
-Issue customer sorting options.
-"""
 input CustomerSort {
   """
   Whether nulls should be sorted first or last
@@ -271,10 +243,6 @@ input CustomerSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-Customer sorting options.
-"""
 
 """
 Customer status sorting options.
@@ -289,10 +257,6 @@ input CustomerStatusSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-[DEPRECATED] A type of customer status.
-"""
 
 """
 Issue cycle sorting options.
@@ -341,10 +305,6 @@ input DueDateSort {
 }
 
 """
-Represents a duration in ISO 8601 format. Accepts ISO 8601 duration strings or integers in milliseconds.
-"""
-
-"""
 Issue estimate sorting options.
 """
 input EstimateSort {
@@ -389,10 +349,6 @@ input InitiativeHealthSort {
 """
 Initiative health update date sorting options.
 """
-
-"""
-Initiative health update date sorting options.
-"""
 input InitiativeHealthUpdatedAtSort {
   """
   Whether nulls should be sorted first or last
@@ -403,10 +359,6 @@ input InitiativeHealthUpdatedAtSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A initiative history containing relevant change events.
-"""
 
 """
 Initiative manual sorting options.
@@ -425,10 +377,6 @@ input InitiativeManualSort {
 """
 Initiative name sorting options.
 """
-
-"""
-Initiative name sorting options.
-"""
 input InitiativeNameSort {
   """
   Whether nulls should be sorted first or last
@@ -439,10 +387,6 @@ input InitiativeNameSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-An initiative related notification.
-"""
 
 """
 Initiative owner sorting options.
@@ -459,10 +403,6 @@ input InitiativeOwnerSort {
 }
 
 """
-The payload returned by the initiative mutations.
-"""
-
-"""
 Initiative target date sorting options.
 """
 input InitiativeTargetDateSort {
@@ -477,10 +417,6 @@ input InitiativeTargetDateSort {
 }
 
 """
-Join table between projects and initiatives.
-"""
-
-"""
 Initiative update date sorting options.
 """
 input InitiativeUpdatedAtSort {
@@ -493,10 +429,6 @@ input InitiativeUpdatedAtSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-Collection filtering options for filtering initiatives by initiative updates.
-"""
 
 """
 Issue label-group sorting options.
@@ -515,10 +447,6 @@ input LabelGroupSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A label notification subscription.
-"""
 
 """
 Issue label sorting options.
@@ -623,10 +551,6 @@ input PrioritySort {
 }
 
 """
-[Internal] The scope of product intelligence suggestion data for a team.
-"""
-
-"""
 Project creation date sorting options.
 """
 input ProjectCreatedAtSort {
@@ -655,10 +579,6 @@ input ProjectHealthSort {
 }
 
 """
-An history associated with a project.
-"""
-
-"""
 Project lead sorting options.
 """
 input ProjectLeadSort {
@@ -675,10 +595,6 @@ input ProjectLeadSort {
 """
 Project manual order sorting options.
 """
-
-"""
-Project manual order sorting options.
-"""
 input ProjectManualSort {
   """
   Whether nulls should be sorted first or last
@@ -689,10 +605,6 @@ input ProjectManualSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A milestone for a project.
-"""
 
 """
 Project name sorting options.
@@ -707,10 +619,6 @@ input ProjectNameSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A project related notification.
-"""
 
 """
 Project priority sorting options.
@@ -731,10 +639,6 @@ input ProjectPrioritySort {
 }
 
 """
-A relation between two projects.
-"""
-
-"""
 Issue project sorting options.
 """
 input ProjectSort {
@@ -747,10 +651,6 @@ input ProjectSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-Project sorting options.
-"""
 
 """
 Project status sorting options.
@@ -767,10 +667,6 @@ input ProjectStatusSort {
 }
 
 """
-A type of project status.
-"""
-
-"""
 Project update date sorting options.
 """
 input ProjectUpdatedAtSort {
@@ -783,10 +679,6 @@ input ProjectUpdatedAtSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-Collection filtering options for filtering projects by project updates.
-"""
 
 """
 Release pipeline name sorting options.
@@ -817,10 +709,6 @@ input ReleaseSort {
 }
 
 """
-Release sorting options.
-"""
-
-"""
 Release stage sorting options.
 """
 input ReleaseStageSort {
@@ -835,10 +723,6 @@ input ReleaseStageSort {
 }
 
 """
-A type of release stage.
-"""
-
-"""
 Customer revenue sorting options.
 """
 input RevenueSort {
@@ -851,10 +735,6 @@ input RevenueSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-[Deprecated] A roadmap for projects.
-"""
 
 """
 Issue root-issue sorting options.
@@ -873,10 +753,6 @@ input RootIssueSort {
   """
   sort: IssueSortInput!
 }
-
-"""
-Which day count to use for SLA calculations.
-"""
 
 """
 Customer size sorting options.
@@ -921,10 +797,6 @@ input StartDateSort {
 }
 
 """
-Comparator for strings.
-"""
-
-"""
 Project target date sorting options.
 """
 input TargetDateSort {
@@ -937,10 +809,6 @@ input TargetDateSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-An organizational unit that contains issues.
-"""
 
 """
 Issue team sorting options.
@@ -973,10 +841,6 @@ input TierSort {
 """
 Issue time in status sorting options.
 """
-
-"""
-Issue time in status sorting options.
-"""
 input TimeInStatusSort {
   """
   Whether nulls should be sorted first or last
@@ -987,10 +851,6 @@ input TimeInStatusSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A time schedule.
-"""
 
 """
 Issue title sorting options.
@@ -1021,10 +881,6 @@ input UpdatedAtSort {
 }
 
 """
-Object representing Google Cloud upload policy, plus additional data.
-"""
-
-"""
 User display name sorting options.
 """
 input UserDisplayNameSort {
@@ -1051,10 +907,6 @@ input UserNameSort {
   """
   order: PaginationSortOrder
 }
-
-"""
-A user notification subscription.
-"""
 
 """
 Issue workflow state sorting options.

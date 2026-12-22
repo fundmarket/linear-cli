@@ -85,10 +85,6 @@ type AsksChannelConnectPayload {
 }
 
 """
-Issue assignee sorting options.
-"""
-
-"""
 Workspace audit log entry object.
 """
 type AuditEntry implements Node {
@@ -154,10 +150,6 @@ type AuditEntryEdge {
   node: AuditEntry!
 }
 
-"""
-Audit entry filtering options.
-"""
-
 type AuditEntryType {
   """
   Description of the audit entry type.
@@ -168,10 +160,6 @@ type AuditEntryType {
   """
   type: String!
 }
-
-"""
-Payload for an audit entry webhook.
-"""
 
 input CreateOrganizationInput {
   """
@@ -195,10 +183,6 @@ input CreateOrganizationInput {
   """
   utm: String
 }
-
-"""
-Issue creation date sorting options.
-"""
 
 """
 A general purpose draft. Used for comments, project updates, etc.
@@ -298,10 +282,6 @@ type DraftEdge {
 }
 
 """
-Issue due date sorting options.
-"""
-
-"""
 A custom emoji.
 """
 type Emoji implements Node {
@@ -387,10 +367,6 @@ type EmojiPayload {
   """
   success: Boolean!
 }
-
-"""
-A basic entity.
-"""
 
 """
 An external link for an entity like initiative, etc...
@@ -527,10 +503,6 @@ input EntityExternalLinkUpdateInput {
 }
 
 """
-Payload for entity-related webhook events.
-"""
-
-"""
 Information about an external entity.
 """
 type ExternalEntityInfo {
@@ -551,10 +523,6 @@ type ExternalEntityInfo {
 """
 Metadata about the external GitHub entity.
 """
-
-"""
-Metadata about the external GitHub entity.
-"""
 type ExternalEntityInfoGithubMetadata {
   """
   The number of the issue.
@@ -569,10 +537,6 @@ type ExternalEntityInfoGithubMetadata {
   """
   repo: String
 }
-
-"""
-Metadata about the external Jira entity.
-"""
 
 """
 Metadata about the external Jira entity.
@@ -600,10 +564,6 @@ union ExternalEntityInfoMetadata =
 """
 Metadata about the external Slack entity.
 """
-
-"""
-Metadata about the external Slack entity.
-"""
 type ExternalEntitySlackMetadata {
   """
   The id of the Slack channel.
@@ -622,10 +582,6 @@ type ExternalEntitySlackMetadata {
   """
   messageUrl: String
 }
-
-"""
-The service that syncs an external entity to Linear.
-"""
 
 """
 An external authenticated (e.g., through Slack) user which doesn't have a Linear account, but can create and update entities in Linear from the external system that authenticated them.
@@ -677,10 +633,6 @@ type ExternalUser implements Node {
 """
 Certain properties of an external user.
 """
-
-"""
-Certain properties of an external user.
-"""
 type ExternalUserChildWebhookPayload {
   """
   The email of the external user.
@@ -709,10 +661,6 @@ type ExternalUserEdge {
   cursor: String!
   node: ExternalUser!
 }
-
-"""
-A facet. Facets are joins between entities. A facet can tie a custom view to a project, or a a project to a roadmap for example.
-"""
 
 """
 A facet. Facets are joins between entities. A facet can tie a custom view to a project, or a a project to a roadmap for example.
@@ -790,10 +738,6 @@ enum FacetPageSource {
 }
 
 """
-User favorites presented in the sidebar.
-"""
-
-"""
 [Internal] An item in a users feed.
 """
 type FeedItem implements Node {
@@ -854,10 +798,6 @@ type FeedItemEdge {
   node: FeedItem!
 }
 
-"""
-Feed item filtering options
-"""
-
 input InheritanceEntityMapping {
   """
   Mapping of the IssueLabel ID to the new IssueLabel name.
@@ -869,10 +809,6 @@ input InheritanceEntityMapping {
   workflowStates: JSONObject!
 }
 
-"""
-An initiative to group projects.
-"""
-
 input JoinOrganizationInput {
   """
   An optional invite link for an organization.
@@ -883,10 +819,6 @@ input JoinOrganizationInput {
   """
   organizationId: String!
 }
-
-"""
-Issue label-group sorting options.
-"""
 
 """
 A label notification subscription.
@@ -964,10 +896,6 @@ type LabelNotificationSubscription implements Entity & Node & NotificationSubscr
 }
 
 """
-Issue label sorting options.
-"""
-
-"""
 Request to install OAuth clients on organizations and the response to the request.
 """
 type OauthClientApproval implements Node {
@@ -1021,10 +949,6 @@ type OauthClientApproval implements Node {
   """
   updatedAt: DateTime!
 }
-
-"""
-An oauth client approval related notification.
-"""
 
 """
 An oauth client approval related notification.
@@ -1151,10 +1075,6 @@ type OauthClientApprovalNotification implements Entity & Node & Notification {
 }
 
 """
-Certain properties of an OAuth client.
-"""
-
-"""
 A generic type of notification.
 """
 enum OtherNotificationType {
@@ -1246,10 +1166,6 @@ enum OtherNotificationType {
   teamUpdateReaction
   triageResponsibilityIssueAddedToTriage
 }
-
-"""
-Generic notification payload.
-"""
 
 input PartialNotificationChannelPreferencesInput {
   """
@@ -1352,10 +1268,6 @@ type Post implements Node {
   """
   writtenSummaryData: JSONObject
 }
-
-"""
-A post related notification.
-"""
 
 """
 A post related notification.
@@ -1492,18 +1404,10 @@ type PostNotification implements Entity & Node & Notification {
 """
 Type of Post
 """
-
-"""
-Type of Post
-"""
 enum PostType {
   summary
   update
 }
-
-"""
-Issue priority sorting options.
-"""
 
 """
 [Internal] A pull request in a version control system.
@@ -1587,10 +1491,6 @@ type PullRequest implements Node {
 """
 [ALPHA] A pull request check.
 """
-
-"""
-[ALPHA] A pull request check.
-"""
 type PullRequestCheck {
   """
   The date/time at which when the check was completed.
@@ -1629,20 +1529,12 @@ type PullRequestCheck {
 """
 [ALPHA] How a pull request check should be opened in the client.
 """
-
-"""
-[ALPHA] How a pull request check should be opened in the client.
-"""
 enum PullRequestCheckPresentation {
   externalOnly
   jobLogs
   markdown
   runLogs
 }
-
-"""
-[ALPHA] A pull request commit.
-"""
 
 """
 [ALPHA] A pull request commit.
@@ -1689,19 +1581,11 @@ type PullRequestCommit {
 """
 The method used to merge a pull request.
 """
-
-"""
-The method used to merge a pull request.
-"""
 enum PullRequestMergeMethod {
   MERGE
   REBASE
   SQUASH
 }
-
-"""
-[Internal] Merge settings for a pull request
-"""
 
 """
 [Internal] Merge settings for a pull request
@@ -1736,10 +1620,6 @@ type PullRequestMergeSettings {
   """
   squashMergeAllowed: Boolean!
 }
-
-"""
-A pull request related notification.
-"""
 
 """
 A pull request related notification.
@@ -1872,10 +1752,6 @@ type PullRequestNotification implements Entity & Node & Notification {
 """
 Input for referencing a pull request by repository and number.
 """
-
-"""
-Input for referencing a pull request by repository and number.
-"""
 input PullRequestReferenceInput {
   """
   The pull request number.
@@ -1899,10 +1775,6 @@ enum PullRequestReviewTool {
 """
 The status of a pull request.
 """
-
-"""
-The status of a pull request.
-"""
 enum PullRequestStatus {
   approved
   closed
@@ -1911,10 +1783,6 @@ enum PullRequestStatus {
   merged
   open
 }
-
-"""
-A user's web or mobile push notification subscription.
-"""
 
 """
 An AI-generated summary.
@@ -1962,19 +1830,11 @@ type Summary implements Node {
 """
 The generation status of a summary.
 """
-
-"""
-The generation status of a summary.
-"""
 enum SummaryGenerationStatus {
   completed
   failed
   pending
 }
-
-"""
-A comment thread that is synced with an external source.
-"""
 
 """
 A comment thread that is synced with an external source.
@@ -2014,7 +1874,3 @@ type SyncedExternalThread {
   """
   url: String
 }
-
-"""
-Project target date sorting options.
-"""

@@ -185,7 +185,3 @@ input TemplateUpdateInput {
   """
   templateData: JSON
 }
-
-"""
-Customer tier sorting options.
-"""

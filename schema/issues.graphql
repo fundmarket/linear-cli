@@ -884,10 +884,6 @@ type Issue implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type IssueArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -902,10 +898,6 @@ type IssueArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-An issue assignment notification type.
-"""
 
 """
 Payload for an issue assigned to you notification.
@@ -982,10 +974,6 @@ type IssueBatchPayload {
 """
 Certain properties of an issue.
 """
-
-"""
-Certain properties of an issue.
-"""
 type IssueChildWebhookPayload {
   """
   The ID of the issue.
@@ -1012,10 +1000,6 @@ type IssueChildWebhookPayload {
   """
   url: String!
 }
-
-"""
-Issue filtering options.
-"""
 
 """
 Payload for an issue comment mention notification.
@@ -1082,10 +1066,6 @@ type IssueCommentMentionNotificationWebhookPayload {
   """
   userId: String!
 }
-
-"""
-An issue comment reaction notification type.
-"""
 
 """
 Payload for an issue comment reaction notification.
@@ -1309,10 +1289,6 @@ input IssueCreateInput {
 """
 [Internal] A draft issue.
 """
-
-"""
-[Internal] A draft issue.
-"""
 type IssueDraft implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -1460,10 +1436,6 @@ type IssueEdge {
 }
 
 """
-An issue emoji reaction notification type.
-"""
-
-"""
 Payload for an issue emoji reaction notification.
 """
 type IssueEmojiReactionNotificationWebhookPayload {
@@ -1517,10 +1489,6 @@ type IssueEmojiReactionNotificationWebhookPayload {
   userId: String!
 }
 
-"""
-Issue filtering options.
-"""
-
 type IssueFilterSuggestionPayload {
   """
   The json filter that is suggested.
@@ -1531,10 +1499,6 @@ type IssueFilterSuggestionPayload {
   """
   logId: String
 }
-
-"""
-A record of changes to an issue.
-"""
 
 """
 A record of changes to an issue.
@@ -1880,10 +1844,6 @@ type IssueHistoryEdge {
 """
 An error that occurred during triage rule execution.
 """
-
-"""
-An error that occurred during triage rule execution.
-"""
 type IssueHistoryTriageRuleError {
   """
   Whether the conflict was for the same child label.
@@ -1914,10 +1874,6 @@ type IssueHistoryTriageRuleError {
 """
 Metadata about a triage rule that made changes to an issue.
 """
-
-"""
-Metadata about a triage rule that made changes to an issue.
-"""
 type IssueHistoryTriageRuleMetadata {
   """
   The error that occurred, if any.
@@ -1933,10 +1889,6 @@ type IssueHistoryTriageRuleMetadata {
 """
 Metadata about a workflow that made changes to an issue.
 """
-
-"""
-Metadata about a workflow that made changes to an issue.
-"""
 type IssueHistoryWorkflowMetadata {
   """
   The AI conversation associated with the workflow.
@@ -1947,10 +1899,6 @@ type IssueHistoryWorkflowMetadata {
   """
   workflowDefinition: WorkflowDefinition
 }
-
-"""
-Comparator for issue identifiers.
-"""
 
 """
 An import job for data from an external service.
@@ -2044,10 +1992,6 @@ type IssueImportDeletePayload {
 """
 Whether a custom JQL query is valid or not
 """
-
-"""
-Whether a custom JQL query is valid or not
-"""
 type IssueImportJqlCheckPayload {
   """
   Returns an approximate number of issues matching the JQL query, if available
@@ -2081,10 +2025,6 @@ type IssueImportPayload {
 """
 Whether an issue import can be synced at the end of an import or not
 """
-
-"""
-Whether an issue import can be synced at the end of an import or not
-"""
 type IssueImportSyncCheckPayload {
   """
   Returns true if the import can be synced, false otherwise
@@ -2102,10 +2042,6 @@ input IssueImportUpdateInput {
   """
   mapping: JSONObject!
 }
-
-"""
-Labels that can be associated with issues.
-"""
 
 """
 Payload for an issue mention notification.
@@ -2156,10 +2092,6 @@ type IssueMentionNotificationWebhookPayload {
   """
   userId: String!
 }
-
-"""
-An issue new comment notification type.
-"""
 
 """
 Payload for an issue new comment notification.
@@ -2226,10 +2158,6 @@ type IssueNewCommentNotificationWebhookPayload {
   """
   userId: String!
 }
-
-"""
-An issue related notification.
-"""
 
 """
 An issue related notification.
@@ -2412,10 +2340,6 @@ type IssuePriorityValue {
 """
 A reference to an issue found during release creation.
 """
-
-"""
-A reference to an issue found during release creation.
-"""
 input IssueReferenceInput {
   """
   The commit SHA where this issue reference was found.
@@ -2426,10 +2350,6 @@ input IssueReferenceInput {
   """
   identifier: String!
 }
-
-"""
-A relation between two issues.
-"""
 
 """
 A relation between two issues.
@@ -2502,10 +2422,6 @@ type IssueRelationEdge {
 """
 Issue relation history's payload.
 """
-
-"""
-Issue relation history's payload.
-"""
 type IssueRelationHistoryPayload {
   """
   The identifier of the related issue.
@@ -2531,10 +2447,6 @@ type IssueRelationPayload {
   """
   success: Boolean!
 }
-
-"""
-The type of the issue relation.
-"""
 
 """
 The type of the issue relation.
@@ -3418,10 +3330,6 @@ type IssueSharedAccess {
 """
 Issue update fields that are disallowed for users with only shared access.
 """
-
-"""
-Issue update fields that are disallowed for users with only shared access.
-"""
 enum IssueSharedAccessDisallowedField {
   cycleId
   projectId
@@ -3432,19 +3340,11 @@ enum IssueSharedAccessDisallowedField {
 """
 Policy controlling whether and by whom issues in a team can be shared with non-team-members.
 """
-
-"""
-Policy controlling whether and by whom issues in a team can be shared with non-team-members.
-"""
 enum IssueSharingPolicy {
   adminsOnly
   allMembers
   disabled
 }
-
-"""
-Payload for issue SLA webhook events.
-"""
 
 """
 Payload for issue SLA webhook events.
@@ -3483,10 +3383,6 @@ type IssueSlaWebhookPayload {
   """
   webhookTimestamp: Float!
 }
-
-"""
-Issue sorting options.
-"""
 
 """
 Issue sorting options.
@@ -3601,10 +3497,6 @@ input IssueSortInput {
 """
 A continuous period of time during which an issue remained in a specific workflow state.
 """
-
-"""
-A continuous period of time during which an issue remained in a specific workflow state.
-"""
 type IssueStateSpan {
   """
   The timestamp when the issue left this state. Null if the issue is currently in this state.
@@ -3641,10 +3533,6 @@ type IssueStateSpanEdge {
   cursor: String!
   node: IssueStateSpan!
 }
-
-"""
-An issue status changed notification type.
-"""
 
 """
 Payload for a terminal issue status change notification.
@@ -3696,10 +3584,6 @@ type IssueStatusChangedNotificationWebhookPayload {
   userId: String!
 }
 
-"""
-Filter for issue subscription events.
-"""
-
 type IssueSuggestion implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -3735,10 +3619,6 @@ type IssueSuggestion implements Node {
   updatedAt: DateTime!
 }
 
-"""
-IssueSuggestion collection filtering options.
-"""
-
 type IssueSuggestionConnection {
   edges: [IssueSuggestionEdge!]!
   nodes: [IssueSuggestion!]!
@@ -3752,10 +3632,6 @@ type IssueSuggestionEdge {
   cursor: String!
   node: IssueSuggestion!
 }
-
-"""
-IssueSuggestion filtering options.
-"""
 
 type IssueSuggestionMetadata {
   appliedAutomationRuleId: String
@@ -3801,10 +3677,6 @@ type IssueTitleSuggestionFromCustomerRequestPayload {
 """
 [Internal] Join table between issues and releases.
 """
-
-"""
-[Internal] Join table between issues and releases.
-"""
 type IssueToRelease implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -3842,10 +3714,6 @@ type IssueToReleaseConnection {
 """
 [ALPHA] The properties of the issueToRelease to create.
 """
-
-"""
-[ALPHA] The properties of the issueToRelease to create.
-"""
 input IssueToReleaseCreateInput {
   """
   The identifier in UUID v4 format. If none is provided, the backend will generate one.
@@ -3872,10 +3740,6 @@ type IssueToReleaseEdge {
 """
 [ALPHA] The result of an issueToRelease mutation.
 """
-
-"""
-[ALPHA] The result of an issueToRelease mutation.
-"""
 type IssueToReleasePayload {
   """
   The issueToRelease that was created or updated.
@@ -3890,10 +3754,6 @@ type IssueToReleasePayload {
   """
   success: Boolean!
 }
-
-"""
-An issue unassignment notification type.
-"""
 
 """
 Payload for an issue unassignment notification.
@@ -4071,10 +3931,6 @@ input IssueUpdateInput {
   """
   trashed: Boolean
 }
-
-"""
-Payload for an issue webhook.
-"""
 
 """
 Payload for an issue webhook.
@@ -4341,10 +4197,6 @@ type IssueWebhookPayload {
 """
 Certain properties of an issue, including its description.
 """
-
-"""
-Certain properties of an issue, including its description.
-"""
 type IssueWithDescriptionChildWebhookPayload {
   """
   The description of the issue.
@@ -4375,7 +4227,3 @@ type IssueWithDescriptionChildWebhookPayload {
   """
   url: String!
 }
-
-"""
-The `JSON` scalar type represents arbitrary values as *stringified* JSON
-"""

@@ -318,7 +318,3 @@ input FavoriteUpdateInput {
   """
   sortOrder: Float
 }
-
-"""
-[Internal] An item in a users feed.
-"""

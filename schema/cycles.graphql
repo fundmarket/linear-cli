@@ -256,10 +256,6 @@ type Cycle implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type CycleArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -274,10 +270,6 @@ type CycleArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a cycle.
-"""
 
 """
 Certain properties of a cycle.
@@ -349,10 +341,6 @@ type CycleEdge {
   cursor: String!
   node: Cycle!
 }
-
-"""
-Cycle filtering options.
-"""
 
 """
 A cycle notification subscription.
@@ -451,10 +439,6 @@ enum CyclePeriod {
 }
 
 """
-Comparator for period when issue was added to a cycle.
-"""
-
-"""
 Input for shifting all cycles from a certain cycle onwards by a certain number of days
 """
 input CycleShiftAllInput {
@@ -467,10 +451,6 @@ input CycleShiftAllInput {
   """
   id: String!
 }
-
-"""
-Issue cycle sorting options.
-"""
 
 input CycleUpdateInput {
   """
@@ -494,10 +474,6 @@ input CycleUpdateInput {
   """
   startsAt: DateTime
 }
-
-"""
-Payload for a cycle webhook.
-"""
 
 """
 Payload for a cycle webhook.
@@ -580,7 +556,3 @@ type CycleWebhookPayload {
   """
   updatedAt: String!
 }
-
-"""
-[Internal] A dashboard, usually a collection of widgets to display several insights at once.
-"""

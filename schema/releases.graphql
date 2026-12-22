@@ -268,10 +268,6 @@ type Release implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ReleaseArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -290,10 +286,6 @@ type ReleaseArchivePayload implements ArchivePayload {
 """
 Features release channel.
 """
-
-"""
-Features release channel.
-"""
 enum ReleaseChannel {
   beta
   development
@@ -302,10 +294,6 @@ enum ReleaseChannel {
   privateBeta
   public
 }
-
-"""
-[ALPHA] Release collection filtering options.
-"""
 
 input ReleaseCompleteInput {
   """
@@ -338,10 +326,6 @@ type ReleaseConnection {
   nodes: [Release!]!
   pageInfo: PageInfo!
 }
-
-"""
-The input for creating a release.
-"""
 
 """
 The input for creating a release.
@@ -388,10 +372,6 @@ input ReleaseCreateInput {
 """
 Debug sink for release creation diagnostics.
 """
-
-"""
-Debug sink for release creation diagnostics.
-"""
 input ReleaseDebugSinkInput {
   """
   List of paths applied during commit scanning.
@@ -422,10 +402,6 @@ type ReleaseEdge {
   cursor: String!
   node: Release!
 }
-
-"""
-[ALPHA] Release filtering options.
-"""
 
 """
 [Internal] A release history containing relevant change events.
@@ -486,10 +462,6 @@ type ReleasePayload {
   """
   success: Boolean!
 }
-
-"""
-[Internal] A release pipeline.
-"""
 
 """
 [Internal] A release pipeline.
@@ -636,10 +608,6 @@ type ReleasePipeline implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ReleasePipelineArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -654,10 +622,6 @@ type ReleasePipelineArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a release pipeline.
-"""
 
 """
 Certain properties of a release pipeline.
@@ -730,10 +694,6 @@ type ReleasePipelineEdge {
   node: ReleasePipeline!
 }
 
-"""
-[ALPHA] Release pipeline filtering options.
-"""
-
 type ReleasePipelinePayload {
   """
   The identifier of the last sync operation.
@@ -752,20 +712,12 @@ type ReleasePipelinePayload {
 """
 Release pipeline sorting options.
 """
-
-"""
-Release pipeline sorting options.
-"""
 input ReleasePipelineSortInput {
   """
   Sort by release pipeline name.
   """
   name: ReleasePipelineNameSort
 }
-
-"""
-A type of release pipeline.
-"""
 
 """
 A type of release pipeline.
@@ -803,10 +755,6 @@ input ReleasePipelineUpdateInput {
 }
 
 """
-[Internal] Issue release sorting options.
-"""
-
-"""
 Release sorting options.
 """
 input ReleaseSortInput {
@@ -815,10 +763,6 @@ input ReleaseSortInput {
   """
   stage: ReleaseStageSort
 }
-
-"""
-[Internal] A release stage.
-"""
 
 """
 [Internal] A release stage.
@@ -899,10 +843,6 @@ type ReleaseStage implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type ReleaseStageArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -917,10 +857,6 @@ type ReleaseStageArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a release stage.
-"""
 
 """
 Certain properties of a release stage.
@@ -993,10 +929,6 @@ type ReleaseStageEdge {
   node: ReleaseStage!
 }
 
-"""
-[ALPHA] Release stage filtering options.
-"""
-
 type ReleaseStagePayload {
   """
   The identifier of the last sync operation.
@@ -1013,10 +945,6 @@ type ReleaseStagePayload {
 }
 
 """
-Release stage sorting options.
-"""
-
-"""
 A type of release stage.
 """
 enum ReleaseStageType {
@@ -1025,10 +953,6 @@ enum ReleaseStageType {
   planned
   started
 }
-
-"""
-[ALPHA] Comparator for release stage type.
-"""
 
 input ReleaseStageUpdateInput {
   """
@@ -1048,10 +972,6 @@ input ReleaseStageUpdateInput {
   """
   position: Float
 }
-
-"""
-The release data to sync.
-"""
 
 """
 The release data to sync.
@@ -1098,10 +1018,6 @@ input ReleaseSyncInput {
 """
 Base release sync data without pipeline specification.
 """
-
-"""
-Base release sync data without pipeline specification.
-"""
 input ReleaseSyncInputBase {
   """
   The commit SHA associated with this release.
@@ -1136,10 +1052,6 @@ input ReleaseSyncInputBase {
   """
   version: String
 }
-
-"""
-Input for updating a release by pipeline.
-"""
 
 """
 Input for updating a release by pipeline.
@@ -1208,10 +1120,6 @@ input ReleaseUpdateInput {
   """
   version: String
 }
-
-"""
-Payload for a release webhook.
-"""
 
 """
 Payload for a release webhook.
@@ -1306,7 +1214,3 @@ type ReleaseWebhookPayload {
   """
   version: String
 }
-
-"""
-Information about the source repository.
-"""

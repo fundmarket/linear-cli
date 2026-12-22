@@ -132,10 +132,6 @@ type Customer implements Node {
 """
 Certain properties of a customer.
 """
-
-"""
-Certain properties of a customer.
-"""
 type CustomerChildWebhookPayload {
   """
   The domains associated with this customer.
@@ -160,10 +156,6 @@ type CustomerConnection {
   nodes: [Customer!]!
   pageInfo: PageInfo!
 }
-
-"""
-Issue customer count sorting options.
-"""
 
 input CustomerCreateInput {
   """
@@ -216,10 +208,6 @@ input CustomerCreateInput {
   tierId: String
 }
 
-"""
-Customer creation date sorting options.
-"""
-
 type CustomerEdge {
   """
   Used in `before` and `after` args
@@ -227,10 +215,6 @@ type CustomerEdge {
   cursor: String!
   node: Customer!
 }
-
-"""
-Customer filtering options.
-"""
 
 """
 A customer need, expressed through a reference to an issue, project, or comment.
@@ -306,10 +290,6 @@ type CustomerNeed implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type CustomerNeedArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -324,10 +304,6 @@ type CustomerNeedArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a customer need.
-"""
 
 """
 Certain properties of a customer need.
@@ -354,10 +330,6 @@ type CustomerNeedChildWebhookPayload {
   """
   projectId: String
 }
-
-"""
-Customer needs filtering options.
-"""
 
 type CustomerNeedConnection {
   edges: [CustomerNeedEdge!]!
@@ -434,10 +406,6 @@ type CustomerNeedEdge {
   cursor: String!
   node: CustomerNeed!
 }
-
-"""
-Customer filtering options.
-"""
 
 """
 A customer need related notification.
@@ -651,10 +619,6 @@ type CustomerNeedUpdatePayload {
 """
 Payload for a customer need webhook.
 """
-
-"""
-Payload for a customer need webhook.
-"""
 type CustomerNeedWebhookPayload {
   """
   The time at which the entity was archived.
@@ -729,10 +693,6 @@ type CustomerNeedWebhookPayload {
   """
   updatedAt: String!
 }
-
-"""
-A customer related notification.
-"""
 
 """
 A customer related notification.
@@ -861,10 +821,6 @@ type CustomerNotification implements Entity & Node & Notification {
 """
 A customer notification subscription.
 """
-
-"""
-A customer notification subscription.
-"""
 type CustomerNotificationSubscription implements Entity & Node & NotificationSubscription {
   """
   Whether the subscription is active or not.
@@ -953,10 +909,6 @@ type CustomerPayload {
 }
 
 """
-Issue customer revenue sorting options.
-"""
-
-"""
 Customer sorting options.
 """
 input CustomerSortInput {
@@ -993,10 +945,6 @@ input CustomerSortInput {
   """
   tier: TierSort
 }
-
-"""
-A customer status.
-"""
 
 """
 A customer status.
@@ -1044,10 +992,6 @@ type CustomerStatus implements Node {
   """
   updatedAt: DateTime!
 }
-
-"""
-Certain properties of a customer status.
-"""
 
 """
 Certain properties of a customer status.
@@ -1120,10 +1064,6 @@ type CustomerStatusEdge {
   node: CustomerStatus!
 }
 
-"""
-Customer status filtering options.
-"""
-
 type CustomerStatusPayload {
   """
   The identifier of the last sync operation.
@@ -1138,10 +1078,6 @@ type CustomerStatusPayload {
   """
   success: Boolean!
 }
-
-"""
-Customer status sorting options.
-"""
 
 """
 [DEPRECATED] A type of customer status.
@@ -1173,10 +1109,6 @@ input CustomerStatusUpdateInput {
   """
   position: Float
 }
-
-"""
-A customer tier.
-"""
 
 """
 A customer tier.
@@ -1220,10 +1152,6 @@ type CustomerTier implements Node {
   """
   updatedAt: DateTime!
 }
-
-"""
-Certain properties of a customer tier.
-"""
 
 """
 Certain properties of a customer tier.
@@ -1291,10 +1219,6 @@ type CustomerTierEdge {
   cursor: String!
   node: CustomerTier!
 }
-
-"""
-Customer tier filtering options.
-"""
 
 type CustomerTierPayload {
   """
@@ -1435,19 +1359,11 @@ input CustomerUpsertInput {
 """
 Mode that controls who can see and set Customers in Slack Asks.
 """
-
-"""
-Mode that controls who can see and set Customers in Slack Asks.
-"""
 enum CustomerVisibilityMode {
   LinearOnly
   SlackMembers
   SlackMembersAndGuests
 }
-
-"""
-Payload for a customer webhook.
-"""
 
 """
 Payload for a customer webhook.
@@ -1534,7 +1450,3 @@ type CustomerWebhookPayload {
   """
   url: String!
 }
-
-"""
-A set of issues to be resolved in a specified amount of time.
-"""

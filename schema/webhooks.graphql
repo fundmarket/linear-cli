@@ -68,10 +68,6 @@ type AppUserNotificationWebhookPayload {
 """
 Payload for app user team access change webhook events.
 """
-
-"""
-Payload for app user team access change webhook events.
-"""
 type AppUserTeamAccessChangedWebhookPayload {
   """
   The type of action that triggered the webhook.
@@ -118,10 +114,6 @@ type AppUserTeamAccessChangedWebhookPayload {
   """
   webhookTimestamp: Float!
 }
-
-"""
-Public information of the OAuth application.
-"""
 
 """
 Payload for an audit entry webhook.
@@ -174,10 +166,6 @@ type AuditEntryWebhookPayload {
 }
 
 """
-An identity provider.
-"""
-
-"""
 Base fields for all webhook payloads.
 """
 type BaseWebhookPayload {
@@ -198,10 +186,6 @@ type BaseWebhookPayload {
   """
   webhookTimestamp: Float!
 }
-
-"""
-Comparator for booleans.
-"""
 
 """
 Payload for custom webhook resource events.
@@ -234,10 +218,6 @@ type CustomResourceWebhookPayload {
 }
 
 """
-A custom view that has been saved by a user.
-"""
-
-"""
 Union type for all possible webhook entity data payloads
 """
 union DataWebhookPayload =
@@ -262,20 +242,12 @@ union DataWebhookPayload =
   | UserWebhookPayload
 
 """
-Comparator for dates.
-"""
-
-"""
 Union type for webhook actor payloads
 """
 union EntityActorWebhookPayload =
   | IntegrationActorWebhookPayload
   | OauthClientActorWebhookPayload
   | UserActorWebhookPayload
-
-"""
-An external link for an entity like initiative, etc...
-"""
 
 """
 Payload for entity-related webhook events.
@@ -324,17 +296,9 @@ type EntityWebhookPayload {
 }
 
 """
-Comparator for estimates.
-"""
-
-"""
 Union type for all possible guidance rule origins
 """
 union GuidanceRuleOriginWebhookPayload = OrganizationOriginWebhookPayload | TeamOriginWebhookPayload
-
-"""
-Metadata for guidance that should be provided to an AI agent.
-"""
 
 """
 Metadata for guidance that should be provided to an AI agent.
@@ -349,10 +313,6 @@ type GuidanceRuleWebhookPayload {
   """
   origin: GuidanceRuleOriginWebhookPayload!
 }
-
-"""
-Comparator for identifiers.
-"""
 
 """
 OAuth client actor payload for webhooks.
@@ -371,10 +331,6 @@ type OauthClientActorWebhookPayload {
   """
   type: String!
 }
-
-"""
-Request to install OAuth clients on organizations and the response to the request.
-"""
 
 """
 Certain properties of an OAuth client.
@@ -483,10 +439,6 @@ type OtherNotificationWebhookPayload {
   """
   userId: String!
 }
-
-"""
-Customer owner sorting options.
-"""
 
 """
 A webhook used to send HTTP notifications over data updates.
@@ -603,10 +555,6 @@ type WebhookEdge {
 """
 Entity representing a webhook execution failure.
 """
-
-"""
-Entity representing a webhook execution failure.
-"""
 type WebhookFailureEvent {
   """
   The time at which the entity was created.
@@ -690,7 +638,3 @@ input WebhookUpdateInput {
   """
   url: String
 }
-
-"""
-A welcome message for new users joining the workspace.
-"""

@@ -73,10 +73,6 @@ type Application {
 }
 
 """
-Customer approximate need count sorting options.
-"""
-
-"""
 An organization. Organizations are root-level objects that contain user accounts and teams.
 """
 type Organization implements Node {
@@ -605,10 +601,6 @@ type OrganizationDeletePayload {
 """
 Defines the use of a domain by an organization.
 """
-
-"""
-Defines the use of a domain by an organization.
-"""
 type OrganizationDomain implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -664,18 +656,10 @@ type OrganizationDomain implements Node {
 """
 What type of auth is the domain used for.
 """
-
-"""
-What type of auth is the domain used for.
-"""
 enum OrganizationDomainAuthType {
   general
   saml
 }
-
-"""
-[INTERNAL] Domain claim request response.
-"""
 
 """
 [INTERNAL] Domain claim request response.
@@ -713,10 +697,6 @@ input OrganizationDomainCreateInput {
 """
 [INTERNAL] Organization domain operation response.
 """
-
-"""
-[INTERNAL] Organization domain operation response.
-"""
 type OrganizationDomainPayload {
   """
   The identifier of the last sync operation.
@@ -731,10 +711,6 @@ type OrganizationDomainPayload {
   """
   success: Boolean!
 }
-
-"""
-[INTERNAL] Organization domain operation response.
-"""
 
 """
 [INTERNAL] Organization domain operation response.
@@ -774,10 +750,6 @@ type OrganizationExistsPayload {
   """
   success: Boolean!
 }
-
-"""
-An invitation to the organization that has been sent via email.
-"""
 
 """
 An invitation to the organization that has been sent via email.
@@ -944,10 +916,6 @@ type OrganizationInvitePayload {
 """
 The different statuses possible for an organization invite.
 """
-
-"""
-The different statuses possible for an organization invite.
-"""
 enum OrganizationInviteStatus {
   accepted
   expired
@@ -979,10 +947,6 @@ type OrganizationIpRestriction {
   """
   type: String!
 }
-
-"""
-[INTERNAL] Organization IP restriction configuration.
-"""
 
 """
 [INTERNAL] Organization IP restriction configuration.
@@ -1038,10 +1002,6 @@ type OrganizationMeta {
   """
   region: String!
 }
-
-"""
-Organization origin for guidance rules.
-"""
 
 """
 Organization origin for guidance rules.
@@ -1315,10 +1275,6 @@ input OrganizationUpdateInput {
   """
   workingDays: [Float!]
 }
-
-"""
-A generic type of notification.
-"""
 
 """
 The paid subscription of an organization.

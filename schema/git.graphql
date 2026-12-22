@@ -126,10 +126,6 @@ input GitAutomationStateUpdateInput {
 """
 The various states of a pull/merge request.
 """
-
-"""
-The various states of a pull/merge request.
-"""
 enum GitAutomationStates {
   draft
   merge
@@ -137,10 +133,6 @@ enum GitAutomationStates {
   review
   start
 }
-
-"""
-A Git target branch for which there are automations (GitAutomationState).
-"""
 
 """
 A Git target branch for which there are automations (GitAutomationState).

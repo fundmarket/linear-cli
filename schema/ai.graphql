@@ -152,10 +152,6 @@ type AiConversation implements Node {
 """
 A base part in an AI conversation.
 """
-
-"""
-A base part in an AI conversation.
-"""
 interface AiConversationBasePart {
   """
   The ID of the part.
@@ -316,18 +312,10 @@ type AiConversationEntityCardWidgetArgs {
 """
 The action performed on the entity (leave empty if just found)
 """
-
-"""
-The action performed on the entity (leave empty if just found)
-"""
 enum AiConversationEntityCardWidgetArgsAction {
   created
   updated
 }
-
-"""
-[Internal] The entity type
-"""
 
 """
 [Internal] The entity type
@@ -384,10 +372,6 @@ type AiConversationEntityListWidgetArgs {
 """
 The action performed on the entities (leave empty if just found)
 """
-
-"""
-The action performed on the entities (leave empty if just found)
-"""
 enum AiConversationEntityListWidgetArgsAction {
   created
   updated
@@ -407,10 +391,6 @@ type AiConversationEntityListWidgetArgsEntities {
   """
   type: AiConversationEntityListWidgetArgsEntitiesType!
 }
-
-"""
-[Internal] The entity type
-"""
 
 """
 [Internal] The entity type
@@ -517,10 +497,6 @@ type AiConversationGetSlackConversationHistoryToolCall implements AiConversation
 """
 The initial source of an AI conversation.
 """
-
-"""
-The initial source of an AI conversation.
-"""
 enum AiConversationInitialSource {
   comment
   directChat
@@ -603,20 +579,12 @@ type AiConversationNavigateToPageToolCallResult {
 """
 A part in an AI conversation.
 """
-
-"""
-A part in an AI conversation.
-"""
 union AiConversationPart =
   | AiConversationPromptPart
   | AiConversationReasoningPart
   | AiConversationTextPart
   | AiConversationToolCallPart
   | AiConversationWidgetPart
-
-"""
-Metadata about a part in an AI conversation.
-"""
 
 """
 Metadata about a part in an AI conversation.
@@ -651,18 +619,10 @@ type AiConversationPartMetadata {
 """
 The phase during which a conversation part was generated.
 """
-
-"""
-The phase during which a conversation part was generated.
-"""
 enum AiConversationPartPhase {
   answer
   commentary
 }
-
-"""
-The type of a part in an AI conversation.
-"""
 
 """
 The type of a part in an AI conversation.
@@ -675,10 +635,6 @@ enum AiConversationPartType {
   widget
   widgetPlaceholder
 }
-
-"""
-A prompt part in an AI conversation.
-"""
 
 """
 A prompt part in an AI conversation.
@@ -800,10 +756,6 @@ type AiConversationQueryViewToolCallArgsView {
   predefinedView: String
   type: String!
 }
-
-"""
-A reasoning part in an AI conversation.
-"""
 
 """
 A reasoning part in an AI conversation.
@@ -974,10 +926,6 @@ type AiConversationSearchEntitiesToolCallResultEntities {
 """
 The status of an AI conversation.
 """
-
-"""
-The status of an AI conversation.
-"""
 enum AiConversationStatus {
   active
   awaitingInput
@@ -1014,10 +962,6 @@ type AiConversationSuggestValuesToolCallArgs {
 """
 A text part in an AI conversation.
 """
-
-"""
-A text part in an AI conversation.
-"""
 type AiConversationTextPart implements AiConversationBasePart {
   """
   The Markdown body of the text part.
@@ -1040,10 +984,6 @@ type AiConversationTextPart implements AiConversationBasePart {
   """
   type: AiConversationPartType!
 }
-
-"""
-The name of a tool that was called in an AI conversation.
-"""
 
 """
 The name of a tool that was called in an AI conversation.
@@ -1076,10 +1016,6 @@ enum AiConversationTool {
 """
 The tool call.
 """
-
-"""
-The tool call.
-"""
 union AiConversationToolCall =
   | AiConversationCodeIntelligenceToolCall
   | AiConversationCreateEntityToolCall
@@ -1103,10 +1039,6 @@ union AiConversationToolCall =
   | AiConversationTranscribeVideoToolCall
   | AiConversationUpdateEntityToolCall
   | AiConversationWebSearchToolCall
-
-"""
-A tool call part in an AI conversation.
-"""
 
 """
 A tool call part in an AI conversation.
@@ -1223,10 +1155,6 @@ type AiConversationWebSearchToolCallArgs {
 """
 The widget.
 """
-
-"""
-The widget.
-"""
 union AiConversationWidget = AiConversationEntityCardWidget | AiConversationEntityListWidget
 
 type AiConversationWidgetDisplayInfo {
@@ -1243,18 +1171,10 @@ type AiConversationWidgetDisplayInfo {
 """
 The name of a widget in an AI conversation.
 """
-
-"""
-The name of a widget in an AI conversation.
-"""
 enum AiConversationWidgetName {
   EntityCard
   EntityList
 }
-
-"""
-A widget part in an AI conversation.
-"""
 
 """
 A widget part in an AI conversation.
@@ -1277,10 +1197,6 @@ type AiConversationWidgetPart implements AiConversationBasePart {
   """
   widget: AiConversationWidget!
 }
-
-"""
-[Internal] A prompt workflow progress.
-"""
 
 """
 [Internal] A prompt workflow progress.
@@ -1336,10 +1252,6 @@ type AiPromptProgressEdge {
 }
 
 """
-[Internal] AI prompt progress filtering options.
-"""
-
-"""
 [Internal] The status of a prompt workflow.
 """
 enum AiPromptProgressStatus {
@@ -1349,10 +1261,6 @@ enum AiPromptProgressStatus {
   finished
   inProgress
 }
-
-"""
-[Internal] Comparator for the AI prompt workflow status.
-"""
 
 """
 AI prompt rules for a team.
@@ -1384,10 +1292,6 @@ type AiPromptRules implements Node {
 """
 The type of AI prompt workflow.
 """
-
-"""
-The type of AI prompt workflow.
-"""
 enum AiPromptType {
   agentGuidance
   aiConversation
@@ -1403,7 +1307,3 @@ enum AiPromptType {
   triageAgent
   zendeskIssueIntake
 }
-
-"""
-[Internal] Comparator for the AI prompt workflow type.
-"""

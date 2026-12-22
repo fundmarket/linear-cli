@@ -149,10 +149,6 @@ interface Notification implements Entity & Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type NotificationArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -186,10 +182,6 @@ type NotificationBatchActionPayload {
 """
 The categories of notifications a user can subscribe to.
 """
-
-"""
-The categories of notifications a user can subscribe to.
-"""
 enum NotificationCategory {
   appsAndIntegrations
   assignments
@@ -207,10 +199,6 @@ enum NotificationCategory {
   system
   triage
 }
-
-"""
-A user's notification category preferences.
-"""
 
 """
 A user's notification category preferences.
@@ -340,20 +328,12 @@ input NotificationCategoryPreferencesInput {
 """
 The delivery channels a user can receive notifications in.
 """
-
-"""
-The delivery channels a user can receive notifications in.
-"""
 enum NotificationChannel {
   desktop
   email
   mobile
   slack
 }
-
-"""
-A user's notification channel preferences, indicating if a channel is enabled or not
-"""
 
 """
 A user's notification channel preferences, indicating if a channel is enabled or not
@@ -386,20 +366,12 @@ type NotificationConnection {
 """
 A user's notification delivery preferences.
 """
-
-"""
-A user's notification delivery preferences.
-"""
 type NotificationDeliveryPreferences {
   """
   The delivery preferences for the mobile channel.
   """
   mobile: NotificationDeliveryPreferencesChannel
 }
-
-"""
-A user's notification delivery preferences.
-"""
 
 """
 A user's notification delivery preferences.
@@ -421,10 +393,6 @@ input NotificationDeliveryPreferencesChannelInput {
   """
   schedule: NotificationDeliveryPreferencesScheduleInput
 }
-
-"""
-A user's notification delivery schedule for a particular day.
-"""
 
 """
 A user's notification delivery schedule for a particular day.
@@ -457,10 +425,6 @@ input NotificationDeliveryPreferencesInput {
   """
   mobile: NotificationDeliveryPreferencesChannelInput
 }
-
-"""
-A user's notification delivery schedule for a particular day.
-"""
 
 """
 A user's notification delivery schedule for a particular day.
@@ -546,10 +510,6 @@ type NotificationEdge {
 """
 Describes the type and id of the entity to target for notifications.
 """
-
-"""
-Describes the type and id of the entity to target for notifications.
-"""
 input NotificationEntityInput {
   """
   The id of the notification.
@@ -581,10 +541,6 @@ input NotificationEntityInput {
   projectUpdateId: String
 }
 
-"""
-Notification filtering options.
-"""
-
 type NotificationPayload {
   """
   The identifier of the last sync operation.
@@ -599,10 +555,6 @@ type NotificationPayload {
   """
   success: Boolean!
 }
-
-"""
-Notification subscriptions for models.
-"""
 
 """
 Notification subscriptions for models.

@@ -10,10 +10,6 @@
 directive @oneOf on INPUT_OBJECT
 
 """
-Activity collection filtering options.
-"""
-
-"""
 A bot actor is an actor that is not a user, but an application or integration.
 """
 type ActorBot {
@@ -41,10 +37,6 @@ type ActorBot {
 }
 
 """
-An activity within an agent context.
-"""
-
-"""
 A basic entity.
 """
 interface Entity implements Node {
@@ -67,17 +59,9 @@ interface Entity implements Node {
   updatedAt: DateTime!
 }
 
-"""
-Union type for webhook actor payloads
-"""
-
 interface Node {
   """
   The unique identifier of the entity.
   """
   id: ID!
 }
-
-"""
-A notification sent to a user.
-"""

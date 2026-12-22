@@ -182,10 +182,6 @@ input TimeScheduleUpdateInput {
 }
 
 """
-Represents a date in ISO 8601 format. Accepts shortcuts like `2021` to represent midnight Fri Jan 01 2021. Also accepts ISO 8601 durations strings which are added to the current date to create the represented date (e.g '-P2W1D' represents the date that was two weeks and 1 day ago)
-"""
-
-"""
 A team's triage responsibility.
 """
 type TriageResponsibility implements Node {
@@ -227,10 +223,6 @@ type TriageResponsibility implements Node {
   """
   updatedAt: DateTime!
 }
-
-"""
-Which action should be taken after an issue is added to triage.
-"""
 
 """
 Which action should be taken after an issue is added to triage.
@@ -291,10 +283,6 @@ type TriageResponsibilityManualSelection {
 """
 Manual triage responsibility using a set of users.
 """
-
-"""
-Manual triage responsibility using a set of users.
-"""
 input TriageResponsibilityManualSelectionInput {
   """
   [Internal] The index of the current userId used for the assign action when having more than one user.
@@ -332,10 +320,6 @@ input TriageResponsibilityUpdateInput {
   """
   timeScheduleId: String
 }
-
-"""
-The type of error that occurred during triage rule execution.
-"""
 
 type WorkflowDefinition implements Node {
   """
@@ -449,10 +433,6 @@ type WorkflowDefinition implements Node {
 """
 A state in a team workflow.
 """
-
-"""
-A state in a team workflow.
-"""
 type WorkflowState implements Node {
   """
   The time at which the entity was archived. Null if the entity has not been archived.
@@ -537,10 +517,6 @@ type WorkflowState implements Node {
 """
 A generic payload return from entity archive mutations.
 """
-
-"""
-A generic payload return from entity archive mutations.
-"""
 type WorkflowStateArchivePayload implements ArchivePayload {
   """
   The archived/unarchived entity. Null if entity was deleted.
@@ -555,10 +531,6 @@ type WorkflowStateArchivePayload implements ArchivePayload {
   """
   success: Boolean!
 }
-
-"""
-Certain properties of a workflow state.
-"""
 
 """
 Certain properties of a workflow state.
@@ -627,10 +599,6 @@ type WorkflowStateEdge {
   node: WorkflowState!
 }
 
-"""
-Workflow state filtering options.
-"""
-
 type WorkflowStatePayload {
   """
   The identifier of the last sync operation.
@@ -645,10 +613,6 @@ type WorkflowStatePayload {
   """
   workflowState: WorkflowState!
 }
-
-"""
-Issue workflow state sorting options.
-"""
 
 input WorkflowStateUpdateInput {
   """

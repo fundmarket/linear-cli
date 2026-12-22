@@ -341,10 +341,6 @@ type Comment implements Node {
 """
 Certain properties of a comment.
 """
-
-"""
-Certain properties of a comment.
-"""
 type CommentChildWebhookPayload {
   """
   The body of the comment.
@@ -383,10 +379,6 @@ type CommentChildWebhookPayload {
   """
   userId: String
 }
-
-"""
-Comment filtering options.
-"""
 
 type CommentConnection {
   edges: [CommentEdge!]!
@@ -477,10 +469,6 @@ type CommentEdge {
   node: Comment!
 }
 
-"""
-Comment filtering options.
-"""
-
 type CommentPayload {
   """
   The comment that was created or updated.
@@ -526,10 +514,6 @@ input CommentUpdateInput {
   """
   subscriberIds: [String!]
 }
-
-"""
-Payload for a comment webhook.
-"""
 
 """
 Payload for a comment webhook.
@@ -658,10 +642,6 @@ type CommentWebhookPayload {
 }
 
 """
-Issue completion date sorting options.
-"""
-
-"""
 A reaction associated with a comment or a project update.
 """
 type Reaction implements Node {
@@ -716,10 +696,6 @@ type Reaction implements Node {
   user: User
 }
 
-"""
-Reaction filtering options.
-"""
-
 input ReactionCreateInput {
   """
   The comment to associate the reaction with.
@@ -759,10 +735,6 @@ input ReactionCreateInput {
   pullRequestId: String
 }
 
-"""
-Reaction filtering options.
-"""
-
 type ReactionPayload {
   """
   The identifier of the last sync operation.
@@ -771,10 +743,6 @@ type ReactionPayload {
   reaction: Reaction!
   success: Boolean!
 }
-
-"""
-Payload for a reaction webhook.
-"""
 
 """
 Payload for a reaction webhook.
@@ -845,7 +813,3 @@ type ReactionWebhookPayload {
   """
   userId: String
 }
-
-"""
-Comparator for relation existence.
-"""

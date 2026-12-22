@@ -344,10 +344,6 @@ input CustomViewCreateInput {
   teamId: String
 }
 
-"""
-Custom view creation date sorting options.
-"""
-
 type CustomViewEdge {
   """
   Used in `before` and `after` args
@@ -356,20 +352,12 @@ type CustomViewEdge {
   node: CustomView!
 }
 
-"""
-Custom view filtering options.
-"""
-
 type CustomViewHasSubscribersPayload {
   """
   Whether the custom view has subscribers.
   """
   hasSubscribers: Boolean!
 }
-
-"""
-Custom view name sorting options.
-"""
 
 """
 A custom view notification subscription.
@@ -461,10 +449,6 @@ type CustomViewPayload {
   success: Boolean!
 }
 
-"""
-Custom view shared status sorting options. Ascending order puts shared views last.
-"""
-
 input CustomViewSortInput {
   """
   Sort by custom view creation date.
@@ -555,10 +539,6 @@ input CustomViewUpdateInput {
 }
 
 """
-Custom view update date sorting options.
-"""
-
-"""
 [Internal] A dashboard, usually a collection of widgets to display several insights at once.
 """
 type Dashboard implements Node {
@@ -636,10 +616,6 @@ type Dashboard implements Node {
   """
   widgets: JSONObject!
 }
-
-"""
-Union type for all possible webhook entity data payloads
-"""
 
 """
 View preferences.
@@ -749,10 +725,6 @@ type ViewPreferencesPayload {
 """
 A label group column configuration for the project list view.
 """
-
-"""
-A label group column configuration for the project list view.
-"""
 type ViewPreferencesProjectLabelGroupColumn {
   """
   Whether the label group column is active.
@@ -763,10 +735,6 @@ type ViewPreferencesProjectLabelGroupColumn {
   """
   id: String!
 }
-
-"""
-The type of view preferences (either user or organization level preferences).
-"""
 
 """
 The type of view preferences (either user or organization level preferences).
@@ -1597,7 +1565,3 @@ type ViewPreferencesValues {
   """
   workspaceMembersViewOrdering: String
 }
-
-"""
-The client view this custom view is targeting.
-"""

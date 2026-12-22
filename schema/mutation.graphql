@@ -4091,7 +4091,3 @@ type Mutation {
     input: WorkflowStateUpdateInput!
   ): WorkflowStatePayload!
 }
-
-"""
-Customer name sorting options.
-"""

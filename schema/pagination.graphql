@@ -36,10 +36,6 @@ enum PaginationNulls {
 """
 By which field should the pagination order by
 """
-
-"""
-By which field should the pagination order by
-"""
 enum PaginationOrderBy {
   createdAt
   updatedAt
@@ -48,15 +44,7 @@ enum PaginationOrderBy {
 """
 Whether to sort in ascending or descending order
 """
-
-"""
-Whether to sort in ascending or descending order
-"""
 enum PaginationSortOrder {
   Ascending
   Descending
 }
-
-"""
-The paid subscription of an organization.
-"""
