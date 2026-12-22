@@ -25,9 +25,6 @@ jobs:
         # No `toolchain` input: installs the version pinned in rust-toolchain.toml.
         # Listing toolchains here would make the last one a repo-wide override.
 
-      - name: Install nightly rustfmt
-        run: rustup toolchain install nightly --profile minimal --component rustfmt --no-self-update
-
       - name: Fetch cache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
@@ -36,11 +33,11 @@ jobs:
         with:
           version: "2026.9.15"
 
-      - name: Run cargo fmt
-        run: cargo +nightly fmt -v --all -- --check
+      - name: Install nightly rustfmt
+        run: mise run install-rustfmt
 
-      - name: Run taplo fmt
-        run: taplo fmt --check
+      - name: Check formatting
+        run: mise run fmt-check
 
       - name: Run cargo deny check
         run: cargo deny check bans licenses sources

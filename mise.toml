@@ -11,17 +11,26 @@ taplo                        = "0.10.0"
 [env]
 _.file = ".env"
 
+[vars]
+# rustfmt.toml uses options that only nightly rustfmt supports, and their output
+# can differ between nightlies. CI gets this version through the tasks below.
+rustfmt_toolchain = "nightly-2026-09-01"
+
 [tasks.build]
 run = "cargo build --release --all-features"
 
 [tasks.test]
 run = "cargo test --quiet --all-features"
 
+[tasks.install-rustfmt]
+description = "Install the nightly toolchain that the fmt, fmt-check and fix tasks use"
+run         = "rustup toolchain install {{vars.rustfmt_toolchain}} --profile minimal --component rustfmt --no-self-update"
+
 [tasks.fmt]
-run = ["cargo +nightly fmt --all --quiet", "RUST_LOG=warn taplo fmt"]
+run = ["cargo +{{vars.rustfmt_toolchain}} fmt --all --quiet", "RUST_LOG=warn taplo fmt"]
 
 [tasks.fmt-check]
-run = ["cargo +nightly fmt --all -- --check", "RUST_LOG=warn taplo fmt --check"]
+run = ["cargo +{{vars.rustfmt_toolchain}} fmt --all -- --check", "RUST_LOG=warn taplo fmt --check"]
 
 [tasks.clippy]
 run = "cargo clippy --quiet --all-targets --all-features -- -D warnings"
@@ -42,6 +51,6 @@ run         = "nu scripts/release.nu"
 [tasks.fix]
 run = [
   "cargo clippy --quiet --all-targets --all-features --fix --allow-dirty --allow-staged --no-deps",
-  "cargo +nightly fmt --quiet --all",
+  "cargo +{{vars.rustfmt_toolchain}} fmt --quiet --all",
   "RUST_LOG=warn taplo fmt",
 ]
