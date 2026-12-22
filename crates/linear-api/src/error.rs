@@ -43,13 +43,13 @@ fn user_presentable_message<'de, D: Deserializer<'de>>(
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("HTTP error: {0}")]
+    #[error("HTTP error")]
     Http(#[from] reqwest::Error),
 
     #[error("GraphQL error: {}", join_messages(.0))]
     GraphQl(Vec<GraphQlError>),
 
-    #[error("JSON deserialization error: {0}")]
+    #[error("JSON deserialization error")]
     Deserialize(#[from] serde_json::Error),
 
     #[error("credential contains characters that are not allowed in an HTTP header")]
@@ -152,6 +152,27 @@ mod tests {
         assert_eq!(
             Error::GraphQl(Vec::new()).to_string(),
             "GraphQL error: unknown error"
+        );
+    }
+
+    #[test]
+    fn source_is_left_to_the_error_chain() {
+        let source = serde_json::from_str::<String>("1").unwrap_err();
+        let source_message = source.to_string();
+        let error = Error::from(source);
+        assert_eq!(error.to_string(), "JSON deserialization error");
+        assert_eq!(
+            std::error::Error::source(&error).unwrap().to_string(),
+            source_message
+        );
+
+        let source = reqwest::Client::new().get("not a url").build().unwrap_err();
+        let source_message = source.to_string();
+        let error = Error::from(source);
+        assert_eq!(error.to_string(), "HTTP error");
+        assert_eq!(
+            std::error::Error::source(&error).unwrap().to_string(),
+            source_message
         );
     }
 }
