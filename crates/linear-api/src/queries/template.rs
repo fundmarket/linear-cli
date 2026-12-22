@@ -1,5 +1,5 @@
 use crate::pagination::Connection;
-pub use crate::queries::common::DeletePayload;
+use crate::queries::common::DeletePayload;
 use crate::types::template::IssueTemplate;
 use crate::types::template::TemplateCreateInput;
 use crate::types::template::TemplateUpdateInput;

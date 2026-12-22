@@ -1,8 +1,6 @@
 use crate::pagination::Connection;
 use crate::pagination::PageArgs;
-pub use crate::queries::common::IdVariable;
 use crate::types::issue::Issue;
-use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -79,13 +77,6 @@ pub fn resolve_issues_query(count: usize) -> String {
     format!("query ResolveIssues({params}) {{ {fields} }}")
 }
 
-pub const ISSUE_WITH_TEAM_STATES_QUERY: &str = concat!(
-    "query IssueWithTeamStates($id: String!) { issue(id: $id) {",
-    " id identifier team { states { nodes { ",
-    workflow_state_fields!(),
-    " } } } } }",
-);
-
 // ── Response types ──────────────────────────────────────────────────────
 
 #[derive(Debug, Deserialize)]
@@ -132,28 +123,6 @@ pub struct IssueBatchPayload {
 pub struct IssuePayload {
     pub success: bool,
     pub issue: Option<Issue>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct IssueWithTeamStatesResponse {
-    pub issue: IssueWithTeamStates,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct IssueWithTeamStates {
-    pub id: String,
-    pub identifier: String,
-    pub team: TeamWithStates,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct TeamWithStates {
-    pub states: StatesConnection,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct StatesConnection {
-    pub nodes: Vec<WorkflowState>,
 }
 
 // ── Variable types ──────────────────────────────────────────────────────

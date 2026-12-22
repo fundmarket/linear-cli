@@ -22,7 +22,6 @@ use crate::queries::issue::ISSUE_BATCH_UPDATE_MUTATION;
 use crate::queries::issue::ISSUE_CREATE_MUTATION;
 use crate::queries::issue::ISSUE_QUERY;
 use crate::queries::issue::ISSUE_UPDATE_MUTATION;
-use crate::queries::issue::ISSUE_WITH_TEAM_STATES_QUERY;
 use crate::queries::issue::ISSUES_QUERY;
 use crate::queries::issue::IssueBatchUpdatePayloadResponse;
 use crate::queries::issue::IssueBatchUpdateVariables;
@@ -32,7 +31,6 @@ use crate::queries::issue::IssuePayload;
 use crate::queries::issue::IssueResponse;
 use crate::queries::issue::IssueUpdatePayloadResponse;
 use crate::queries::issue::IssueUpdateVariables;
-use crate::queries::issue::IssueWithTeamStatesResponse;
 use crate::queries::issue::IssuesResponse;
 use crate::queries::issue::IssuesVariables;
 use crate::queries::issue::SEARCH_ISSUES_QUERY;
@@ -101,7 +99,6 @@ use crate::types::Team;
 use crate::types::TemplateCreateInput;
 use crate::types::TemplateUpdateInput;
 use crate::types::User;
-use crate::types::WorkflowState;
 use crate::types::WorkflowStateDetails;
 use reqwest::StatusCode;
 use reqwest::header::AUTHORIZATION;
@@ -171,7 +168,7 @@ impl LinearClient {
         Ok(Self { http })
     }
 
-    pub async fn execute<V: Serialize, R: DeserializeOwned>(
+    async fn execute<V: Serialize, R: DeserializeOwned>(
         &self,
         query: &str,
         variables: V,
@@ -321,16 +318,6 @@ impl LinearClient {
             }
         }
         Ok(resolved)
-    }
-
-    pub async fn issue_team_states(&self, id: &str) -> Result<Vec<WorkflowState>, Error> {
-        let response: IssueWithTeamStatesResponse = self
-            .execute(
-                ISSUE_WITH_TEAM_STATES_QUERY,
-                IdVariable { id: id.to_owned() },
-            )
-            .await?;
-        Ok(response.issue.team.states.nodes)
     }
 
     // ── Issue relations ─────────────────────────────────────────────────

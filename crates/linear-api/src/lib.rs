@@ -1,10 +1,10 @@
-pub mod client;
-pub mod credential;
-pub mod error;
+mod client;
+mod credential;
+mod error;
 pub mod oauth;
-pub mod pagination;
-pub mod queries;
-pub mod types;
+mod pagination;
+mod queries;
+mod types;
 mod whole_number;
 
 pub use client::LinearClient;
@@ -15,6 +15,7 @@ pub use pagination::Connection;
 pub use pagination::PageArgs;
 pub use pagination::PageInfo;
 pub use queries::common::DeletePayload;
+pub use queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
 pub use types::Comment;
 pub use types::Cycle;
 pub use types::Issue;

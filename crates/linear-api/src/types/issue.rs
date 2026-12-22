@@ -1,5 +1,5 @@
-pub use crate::types::common::TeamSummary;
-pub use crate::types::common::UserSummary;
+use crate::types::common::TeamSummary;
+use crate::types::common::UserSummary;
 use crate::types::patch::Patch;
 use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
@@ -60,7 +60,7 @@ pub struct IssueRef {
     pub team: TeamSummary,
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IssueCreateInput {
     pub team_id: String,
@@ -78,8 +78,6 @@ pub struct IssueCreateInput {
     pub label_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub project_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cycle_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub estimate: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -107,10 +105,6 @@ pub struct IssueUpdateInput {
     pub added_label_ids: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub removed_label_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub project_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cycle_id: Option<String>,
     #[serde(skip_serializing_if = "Patch::is_keep")]
     pub estimate: Patch<i32>,
     #[serde(skip_serializing_if = "Patch::is_keep")]

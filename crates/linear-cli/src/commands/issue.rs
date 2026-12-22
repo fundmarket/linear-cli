@@ -12,6 +12,7 @@ use anyhow::bail;
 use clap::ArgGroup;
 use clap::Args;
 use clap::Subcommand;
+use linear_api::ISSUE_BATCH_UPDATE_LIMIT;
 use linear_api::Issue;
 use linear_api::IssueCreateInput;
 use linear_api::IssueRef;
@@ -19,7 +20,6 @@ use linear_api::IssueUpdateInput;
 use linear_api::LinearClient;
 use linear_api::PageArgs;
 use linear_api::Patch;
-use linear_api::queries::issue::ISSUE_BATCH_UPDATE_LIMIT;
 use std::collections::HashSet;
 use std::path::Path;
 use std::path::PathBuf;
@@ -323,7 +323,6 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
                 added_label_ids: non_empty(add_labels),
                 removed_label_ids: non_empty(remove_labels),
                 parent_id: parent.clone().unwrap_or_default(),
-                ..IssueUpdateInput::default()
             };
             update(client, targets, input).await
         }
@@ -434,7 +433,6 @@ async fn create(client: &LinearClient, args: &CreateArgs) -> Result<()> {
         estimate: args.estimate,
         due_date: args.due_date.clone(),
         parent_id: args.parent.clone(),
-        ..IssueCreateInput::default()
     };
 
     let issue = client.create_issue(input).await?;

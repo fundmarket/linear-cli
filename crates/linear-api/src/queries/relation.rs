@@ -1,4 +1,4 @@
-pub use crate::queries::common::DeletePayload;
+use crate::queries::common::DeletePayload;
 use crate::types::relation::IssueRelation;
 use crate::types::relation::IssueRelationCreateInput;
 use crate::types::relation::IssueRelationUpdateInput;
