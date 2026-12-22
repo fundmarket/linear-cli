@@ -39,12 +39,14 @@ Examples:
 "##;
 
 const SHOW_HELP: &str = r##"Prints the issue as JSON. With --field, prints only the named fields as
-plain values, each on its own line. Field names may be snake_case or
-camelCase.
+plain values, each on its own line; a null field prints an empty line. Field
+names may be snake_case or camelCase. An unknown field is an error, and
+nothing is printed.
 
 Examples:
   linear issue show ENG-123
   linear issue show ENG-123 --field title
+  linear issue show ENG-123 --field estimate --field title
   # The git branch name for the issue
   linear issue show ENG-123 --field branch_name
 "##;
@@ -400,15 +402,22 @@ async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> 
     }
 
     let issue = serde_json::to_value(&issue).context("failed to serialize issue")?;
-    for field in fields {
-        match lookup_field(&issue, field) {
-            Some(serde_json::Value::String(s)) => print_line(s)?,
-            Some(serde_json::Value::Null) => {}
-            Some(v) => print_line(&v.to_string())?,
+    print_line(&field_lines(&issue, fields)?)
+}
+
+/// The values of `fields`, each on its own line; null is an empty line, so that
+/// the values after it stay on the lines a caller expects them on.
+fn field_lines(issue: &serde_json::Value, fields: &[String]) -> Result<String> {
+    let values = fields
+        .iter()
+        .map(|field| match lookup_field(issue, field) {
+            Some(serde_json::Value::String(s)) => Ok(s.clone()),
+            Some(serde_json::Value::Null) => Ok(String::new()),
+            Some(v) => Ok(v.to_string()),
             None => bail!("unknown field: {field}"),
-        }
-    }
-    Ok(())
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(values.join("\n"))
 }
 
 async fn create(client: &LinearClient, args: &CreateArgs) -> Result<()> {
@@ -1304,6 +1313,24 @@ mod tests {
         let issue = issue_json();
         assert_eq!(lookup_field(&issue, "assignee"), None);
         assert_eq!(lookup_field(&issue, "Identifier"), None);
+    }
+
+    fn lines(fields: &[&str]) -> Result<String> {
+        let fields: Vec<_> = fields.iter().map(ToString::to_string).collect();
+        field_lines(&issue_json(), &fields)
+    }
+
+    #[test]
+    fn null_fields_are_empty_lines() {
+        assert_eq!(lines(&["estimate", "identifier"]).unwrap(), "\nENG-1");
+        assert_eq!(lines(&["identifier", "estimate"]).unwrap(), "ENG-1\n");
+        assert_eq!(lines(&["estimate"]).unwrap(), "");
+    }
+
+    #[test]
+    fn unknown_field_is_an_error_after_known_ones() {
+        let error = lines(&["identifier", "nope"]).unwrap_err();
+        assert_eq!(error.to_string(), "unknown field: nope");
     }
 
     #[test]
