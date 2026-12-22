@@ -71,9 +71,13 @@ With one ID, prints the updated issue. With several IDs, or "-" to read
 whitespace-separated IDs from stdin, prints a JSON array of the updated
 issues, even if stdin held a single ID. Several issues can't take --title,
 --description or --description-file, and take --state only if they are all
-in the same team, since state IDs are per team. Updates are sent 50 issues
-per request; if a later request fails, the error lists which issues were
-updated and which weren't.
+in the same team, since state IDs are per team.
+
+Several issues are sent 50 per request. If a request fails, no more are sent
+and the error lists the issues under "updated", "not updated" or "may have
+been updated" (the failed request), and "not sent". "May have been updated"
+means the outcome is unknown, e.g. after a timeout: check those issues before
+relying on either outcome.
 
 Examples:
   linear issue update ENG-123 --title "New title"
@@ -613,18 +617,13 @@ fn team_keys(issues: &[IssueRef]) -> Vec<&str> {
 /// Applies the update to the issues, at most [`ISSUE_BATCH_UPDATE_LIMIT`]
 /// per request.
 ///
-/// Requests are separate, so a failure leaves earlier issues updated; the
-/// error lists which were and which weren't.
+/// Requests are separate, so a failure leaves earlier issues updated; see
+/// [`batch_failure_message`] for how the error reports that.
 async fn update_in_batches(
     client: &LinearClient,
     issues: &[IssueRef],
     input: &IssueUpdateInput,
 ) -> Result<Vec<Issue>> {
-    let all: Vec<&str> = issues
-        .iter()
-        .map(|issue| issue.identifier.as_str())
-        .collect();
-
     let mut updated = Vec::new();
     let mut sent = 0;
     for chunk in issues.chunks(ISSUE_BATCH_UPDATE_LIMIT) {
@@ -634,18 +633,84 @@ async fn update_in_batches(
                 updated.extend(issues);
                 sent += chunk.len();
             }
-            Err(error) if sent == 0 => return Err(error.into()),
             Err(error) => {
-                let (done, rest) = all.split_at(sent);
-                return Err(anyhow::Error::new(error).context(format!(
-                    "updated {} but not {}",
-                    done.join(", "),
-                    rest.join(", ")
-                )));
+                let (done, rest) = issues.split_at(sent);
+                let (failed, unsent) = rest.split_at(chunk.len());
+                let message = batch_failure_message(done, failed, unsent, outcome(&error));
+                return Err(anyhow::Error::new(error).context(message));
             }
         }
     }
     Ok(updated)
+}
+
+/// Whether a failed batch update may have changed issues.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    /// None of the batch's issues were updated.
+    NotApplied,
+    /// Any of the batch's issues may have been updated.
+    Unknown,
+}
+
+/// What `error`, returned for a batch update, says about the batch's issues.
+fn outcome(error: &linear_api::Error) -> Outcome {
+    use linear_api::Error;
+
+    match error {
+        // Without a connection, or a valid request, nothing was sent.
+        Error::Http(error) if error.is_connect() || error.is_builder() => Outcome::NotApplied,
+        Error::InvalidCredential | Error::OAuth(_) => Outcome::NotApplied,
+        // An error without a path rejects the request before the mutation
+        // runs. One with a path was raised while running it or while reading
+        // the updated issues, and Linear doesn't document batches as atomic.
+        Error::GraphQl(errors)
+            if !errors.is_empty() && errors.iter().all(|error| error.path.is_empty()) =>
+        {
+            Outcome::NotApplied
+        }
+        // Either no usable answer came back for a request that was sent, or
+        // the mutation reported failure, which doesn't rule out a partly
+        // applied batch.
+        Error::Http(_)
+        | Error::GraphQl(_)
+        | Error::MutationFailed(_)
+        | Error::Deserialize(_)
+        | Error::MissingEntity { .. }
+        | Error::NoData
+        | Error::UnexpectedResponse { .. } => Outcome::Unknown,
+    }
+}
+
+/// Describes which issues were updated when a batch fails: those in earlier
+/// batches (`updated`), in the failed batch, and in later batches (`unsent`).
+/// Empty groups are left out.
+fn batch_failure_message(
+    updated: &[IssueRef],
+    failed: &[IssueRef],
+    unsent: &[IssueRef],
+    outcome: Outcome,
+) -> String {
+    let failed_label = match outcome {
+        Outcome::NotApplied => "not updated",
+        Outcome::Unknown => "may have been updated",
+    };
+    [
+        ("updated", updated),
+        (failed_label, failed),
+        ("not sent", unsent),
+    ]
+    .into_iter()
+    .filter(|(_, issues)| !issues.is_empty())
+    .map(|(label, issues)| {
+        let identifiers: Vec<&str> = issues
+            .iter()
+            .map(|issue| issue.identifier.as_str())
+            .collect();
+        format!("{label}: {}", identifiers.join(", "))
+    })
+    .collect::<Vec<_>>()
+    .join("; ")
 }
 
 async fn search(client: &LinearClient, query: &str, page: PageArgs) -> Result<()> {
@@ -1072,6 +1137,99 @@ mod tests {
         assert!(update(&["--add-labels", "a", "--remove-labels", "b"]).is_ok());
         assert!(update(&["--labels", "a", "--add-labels", "b"]).is_err());
         assert!(update(&["--labels", "a", "--remove-labels", "b"]).is_err());
+    }
+
+    fn issue_refs(identifiers: &[&str]) -> Vec<IssueRef> {
+        identifiers
+            .iter()
+            .map(|identifier| {
+                serde_json::from_value(json!({
+                    "id": format!("uuid-{identifier}"),
+                    "identifier": identifier,
+                    "team": { "id": "team-1", "name": "Engineering", "key": "ENG" },
+                }))
+                .unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn batch_failure_lists_updated_failed_and_unsent_issues() {
+        let updated = issue_refs(&["ENG-1", "ENG-2"]);
+        let failed = issue_refs(&["ENG-3", "ENG-4"]);
+        let unsent = issue_refs(&["ENG-5"]);
+        assert_eq!(
+            batch_failure_message(&updated, &failed, &unsent, Outcome::Unknown),
+            "updated: ENG-1, ENG-2; may have been updated: ENG-3, ENG-4; not sent: ENG-5"
+        );
+        assert_eq!(
+            batch_failure_message(&updated, &failed, &unsent, Outcome::NotApplied),
+            "updated: ENG-1, ENG-2; not updated: ENG-3, ENG-4; not sent: ENG-5"
+        );
+    }
+
+    #[test]
+    fn batch_failure_omits_empty_groups() {
+        let failed = issue_refs(&["ENG-1"]);
+        let other = issue_refs(&["ENG-2"]);
+        assert_eq!(
+            batch_failure_message(&[], &failed, &[], Outcome::Unknown),
+            "may have been updated: ENG-1"
+        );
+        assert_eq!(
+            batch_failure_message(&[], &failed, &other, Outcome::NotApplied),
+            "not updated: ENG-1; not sent: ENG-2"
+        );
+        assert_eq!(
+            batch_failure_message(&other, &failed, &[], Outcome::Unknown),
+            "updated: ENG-2; may have been updated: ENG-1"
+        );
+    }
+
+    fn graphql_error(errors: serde_json::Value) -> linear_api::Error {
+        linear_api::Error::GraphQl(serde_json::from_value(errors).unwrap())
+    }
+
+    #[test]
+    fn request_rejected_before_the_mutation_is_not_applied() {
+        let error = graphql_error(json!([{ "message": "Authentication required" }]));
+        assert_eq!(outcome(&error), Outcome::NotApplied);
+    }
+
+    #[test]
+    fn graphql_error_from_the_mutation_leaves_the_outcome_open() {
+        for errors in [
+            json!([{ "message": "Boom", "path": ["issueBatchUpdate"] }]),
+            json!([{ "message": "Boom", "path": ["issueBatchUpdate", "issues", 0, "state"] }]),
+            json!([{ "message": "a" }, { "message": "b", "path": ["issueBatchUpdate"] }]),
+            json!([]),
+        ] {
+            assert_eq!(
+                outcome(&graphql_error(errors.clone())),
+                Outcome::Unknown,
+                "{errors}"
+            );
+        }
+    }
+
+    #[test]
+    fn unusable_response_leaves_the_outcome_open() {
+        let deserialize = serde_json::from_str::<IssueRef>("{}").unwrap_err();
+        for error in [
+            linear_api::Error::Deserialize(deserialize),
+            linear_api::Error::NoData,
+            linear_api::Error::MissingEntity {
+                mutation: "issueBatchUpdate",
+                entity: "issues",
+            },
+            linear_api::Error::MutationFailed("issueBatchUpdate"),
+            linear_api::Error::UnexpectedResponse {
+                status: 504,
+                body: "<html>Gateway Timeout</html>".to_owned(),
+            },
+        ] {
+            assert_eq!(outcome(&error), Outcome::Unknown, "{error}");
+        }
     }
 
     #[test]
