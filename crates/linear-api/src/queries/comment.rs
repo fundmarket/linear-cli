@@ -4,31 +4,21 @@ use crate::types::comment::Comment;
 use serde::Deserialize;
 use serde::Serialize;
 
-pub const ISSUE_COMMENTS_QUERY: &str = r#"
-    query IssueComments($id: String!, $first: Int, $after: String, $last: Int, $before: String) {
-        issue(id: $id) {
-            comments(first: $first, after: $after, last: $last, before: $before) {
-                nodes {
-                    id body user { id name displayName }
-                    createdAt updatedAt editedAt url
-                }
-                pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
-            }
-        }
-    }
-"#;
+pub const ISSUE_COMMENTS_QUERY: &str = concat!(
+    "query IssueComments($id: String!, $first: Int, $after: String, $last: Int, $before: String) {",
+    " issue(id: $id) { comments(first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    comment_fields!(),
+    " } ",
+    page_info!(),
+    " } } }",
+);
 
-pub const COMMENT_CREATE_MUTATION: &str = r#"
-    mutation CommentCreate($input: CommentCreateInput!) {
-        commentCreate(input: $input) {
-            success
-            comment {
-                id body user { id name displayName }
-                createdAt updatedAt editedAt url
-            }
-        }
-    }
-"#;
+pub const COMMENT_CREATE_MUTATION: &str = concat!(
+    "mutation CommentCreate($input: CommentCreateInput!) {",
+    " commentCreate(input: $input) { success comment { ",
+    comment_fields!(),
+    " } } }",
+);
 
 #[derive(Debug, Deserialize)]
 pub struct IssueCommentsResponse {

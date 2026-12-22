@@ -4,30 +4,20 @@ use crate::types::project::Project;
 use serde::Deserialize;
 use serde::Serialize;
 
-pub const PROJECT_QUERY: &str = r#"
-    query Project($id: String!) {
-        project(id: $id) {
-            id name description icon color state
-            priority priorityLabel progress
-            lead { id name displayName }
-            startDate targetDate url createdAt updatedAt
-        }
-    }
-"#;
+pub const PROJECT_QUERY: &str = concat!(
+    "query Project($id: String!) { project(id: $id) { ",
+    project_fields!(),
+    " } }",
+);
 
-pub const PROJECTS_QUERY: &str = r#"
-    query Projects($filter: ProjectFilter, $first: Int, $after: String, $last: Int, $before: String) {
-        projects(filter: $filter, first: $first, after: $after, last: $last, before: $before) {
-            nodes {
-                id name description icon color state
-                priority priorityLabel progress
-                lead { id name displayName }
-                startDate targetDate url createdAt updatedAt
-            }
-            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
-        }
-    }
-"#;
+pub const PROJECTS_QUERY: &str = concat!(
+    "query Projects($filter: ProjectFilter, $first: Int, $after: String, $last: Int, $before: String) {",
+    " projects(filter: $filter, first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    project_fields!(),
+    " } ",
+    page_info!(),
+    " } }",
+);
 
 #[derive(Debug, Deserialize)]
 pub struct ProjectResponse {

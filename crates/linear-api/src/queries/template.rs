@@ -6,49 +6,44 @@ use crate::types::template::TemplateUpdateInput;
 use serde::Deserialize;
 use serde::Serialize;
 
-macro_rules! template_query {
-    ($head:literal, $tail:literal) => {
-        concat!(
-            $head,
-            " id type name description templateData",
-            " team { id name key }",
-            " creator { id name displayName }",
-            " createdAt updatedAt",
-            $tail,
-        )
-    };
-}
-
-pub const TEMPLATE_QUERY: &str =
-    template_query!("query Template($id: String!) { template(id: $id) {", "} }");
+pub const TEMPLATE_QUERY: &str = concat!(
+    "query Template($id: String!) { template(id: $id) { ",
+    template_fields!(),
+    " } }",
+);
 
 // `Query.templates` is a plain `[Template!]!` list — no pagination args.
-pub const TEMPLATES_QUERY: &str = template_query!("query Templates { templates {", "} }");
+pub const TEMPLATES_QUERY: &str =
+    concat!("query Templates { templates { ", template_fields!(), " } }");
 
-pub const TEAM_TEMPLATES_QUERY: &str = template_query!(
-    "query TeamTemplates($id: String!, $first: Int, $after: String, $last: Int, $before: String) { team(id: $id) { templates(first: $first, after: $after, last: $last, before: $before) { nodes {",
-    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } } }"
+pub const TEAM_TEMPLATES_QUERY: &str = concat!(
+    "query TeamTemplates($id: String!, $first: Int, $after: String, $last: Int, $before: String) {",
+    " team(id: $id) { templates(first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    template_fields!(),
+    " } ",
+    page_info!(),
+    " } } }",
 );
 
-pub const TEMPLATE_CREATE_MUTATION: &str = template_query!(
-    "mutation TemplateCreate($input: TemplateCreateInput!) { templateCreate(input: $input) { success template {",
-    "} } }"
+pub const TEMPLATE_CREATE_MUTATION: &str = concat!(
+    "mutation TemplateCreate($input: TemplateCreateInput!) {",
+    " templateCreate(input: $input) { success template { ",
+    template_fields!(),
+    " } } }",
 );
 
-pub const TEMPLATE_UPDATE_MUTATION: &str = template_query!(
-    "mutation TemplateUpdate($id: String!, $input: TemplateUpdateInput!) { templateUpdate(id: $id, input: $input) { success template {",
-    "} } }"
+pub const TEMPLATE_UPDATE_MUTATION: &str = concat!(
+    "mutation TemplateUpdate($id: String!, $input: TemplateUpdateInput!) {",
+    " templateUpdate(id: $id, input: $input) { success template { ",
+    template_fields!(),
+    " } } }",
 );
 
-pub const TEMPLATE_DELETE_MUTATION: &str = r#"
-    mutation TemplateDelete($id: String!) {
-        templateDelete(id: $id) {
-            entityId
-            lastSyncId
-            success
-        }
-    }
-"#;
+pub const TEMPLATE_DELETE_MUTATION: &str = concat!(
+    "mutation TemplateDelete($id: String!) { templateDelete(id: $id) { ",
+    delete_payload_fields!(),
+    " } }",
+);
 
 // ── Response types ──────────────────────────────────────────────────────
 

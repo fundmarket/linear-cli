@@ -4,26 +4,20 @@ use crate::types::cycle::Cycle;
 use serde::Deserialize;
 use serde::Serialize;
 
-pub const CYCLE_QUERY: &str = r#"
-    query Cycle($id: String!) {
-        cycle(id: $id) {
-            id name number startsAt endsAt isActive isNext isPast
-            progress team { id name key } completedAt
-        }
-    }
-"#;
+pub const CYCLE_QUERY: &str = concat!(
+    "query Cycle($id: String!) { cycle(id: $id) { ",
+    cycle_fields!(),
+    " } }",
+);
 
-pub const CYCLES_QUERY: &str = r#"
-    query Cycles($filter: CycleFilter, $first: Int, $after: String, $last: Int, $before: String) {
-        cycles(filter: $filter, first: $first, after: $after, last: $last, before: $before) {
-            nodes {
-                id name number startsAt endsAt isActive isNext isPast
-                progress team { id name key } completedAt
-            }
-            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
-        }
-    }
-"#;
+pub const CYCLES_QUERY: &str = concat!(
+    "query Cycles($filter: CycleFilter, $first: Int, $after: String, $last: Int, $before: String) {",
+    " cycles(filter: $filter, first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    cycle_fields!(),
+    " } ",
+    page_info!(),
+    " } }",
+);
 
 #[derive(Debug, Deserialize)]
 pub struct CycleResponse {

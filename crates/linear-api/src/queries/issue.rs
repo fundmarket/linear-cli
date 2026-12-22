@@ -6,47 +6,49 @@ use crate::types::workflow_state::WorkflowState;
 use serde::Deserialize;
 use serde::Serialize;
 
-macro_rules! issue_query {
-    ($head:literal, $tail:literal) => {
-        concat!(
-            $head,
-            " id identifier title description priority priorityLabel",
-            " state { id name type color }",
-            " assignee { id name displayName }",
-            " team { id name key }",
-            " project { id name }",
-            " labels { nodes { id name } }",
-            " url dueDate estimate branchName createdAt updatedAt ",
-            $tail,
-        )
-    };
-}
-
-pub const ISSUE_QUERY: &str = issue_query!("query Issue($id: String!) { issue(id: $id) {", "} }");
-
-pub const ISSUES_QUERY: &str = issue_query!(
-    "query Issues($filter: IssueFilter, $first: Int, $after: String, $last: Int, $before: String) { issues(filter: $filter, first: $first, after: $after, last: $last, before: $before) { nodes {",
-    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } }"
+pub const ISSUE_QUERY: &str = concat!(
+    "query Issue($id: String!) { issue(id: $id) { ",
+    issue_fields!(),
+    " } }",
 );
 
-pub const SEARCH_ISSUES_QUERY: &str = issue_query!(
-    "query SearchIssues($term: String!, $first: Int, $after: String, $last: Int, $before: String) { searchIssues(term: $term, first: $first, after: $after, last: $last, before: $before) { nodes {",
-    "} pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } }"
+pub const ISSUES_QUERY: &str = concat!(
+    "query Issues($filter: IssueFilter, $first: Int, $after: String, $last: Int, $before: String) {",
+    " issues(filter: $filter, first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    issue_fields!(),
+    " } ",
+    page_info!(),
+    " } }",
 );
 
-pub const ISSUE_CREATE_MUTATION: &str = issue_query!(
-    "mutation IssueCreate($input: IssueCreateInput!) { issueCreate(input: $input) { success issue {",
-    "} } }"
+pub const SEARCH_ISSUES_QUERY: &str = concat!(
+    "query SearchIssues($term: String!, $first: Int, $after: String, $last: Int, $before: String) {",
+    " searchIssues(term: $term, first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    issue_fields!(),
+    " } ",
+    page_info!(),
+    " } }",
 );
 
-pub const ISSUE_UPDATE_MUTATION: &str = issue_query!(
-    "mutation IssueUpdate($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue {",
-    "} } }"
+pub const ISSUE_CREATE_MUTATION: &str = concat!(
+    "mutation IssueCreate($input: IssueCreateInput!) {",
+    " issueCreate(input: $input) { success issue { ",
+    issue_fields!(),
+    " } } }",
 );
 
-pub const ISSUE_BATCH_UPDATE_MUTATION: &str = issue_query!(
-    "mutation IssueBatchUpdate($ids: [UUID!]!, $input: IssueUpdateInput!) { issueBatchUpdate(ids: $ids, input: $input) { success issues {",
-    "} } }"
+pub const ISSUE_UPDATE_MUTATION: &str = concat!(
+    "mutation IssueUpdate($id: String!, $input: IssueUpdateInput!) {",
+    " issueUpdate(id: $id, input: $input) { success issue { ",
+    issue_fields!(),
+    " } } }",
+);
+
+pub const ISSUE_BATCH_UPDATE_MUTATION: &str = concat!(
+    "mutation IssueBatchUpdate($ids: [UUID!]!, $input: IssueUpdateInput!) {",
+    " issueBatchUpdate(ids: $ids, input: $input) { success issues { ",
+    issue_fields!(),
+    " } } }",
 );
 
 /// Maximum number of issues `issueBatchUpdate` accepts per call.
@@ -67,31 +69,22 @@ pub fn resolve_issues_query(count: usize) -> String {
     let fields = (0..count)
         .map(|i| {
             let alias = resolve_issues_alias(i);
-            format!("{alias}: issue(id: ${alias}) {{ id identifier team {{ id name key }} }}")
+            format!(
+                "{alias}: issue(id: ${alias}) {{ {fields} }}",
+                fields = issue_ref_fields!()
+            )
         })
         .collect::<Vec<_>>()
         .join(" ");
     format!("query ResolveIssues({params}) {{ {fields} }}")
 }
 
-pub const ISSUE_WITH_TEAM_STATES_QUERY: &str = r#"
-    query IssueWithTeamStates($id: String!) {
-        issue(id: $id) {
-            id
-            identifier
-            team {
-                states {
-                    nodes {
-                        id
-                        name
-                        type
-                        color
-                    }
-                }
-            }
-        }
-    }
-"#;
+pub const ISSUE_WITH_TEAM_STATES_QUERY: &str = concat!(
+    "query IssueWithTeamStates($id: String!) { issue(id: $id) {",
+    " id identifier team { states { nodes { ",
+    workflow_state_fields!(),
+    " } } } } }",
+);
 
 // ── Response types ──────────────────────────────────────────────────────
 

@@ -4,16 +4,14 @@ use crate::types::User;
 use serde::Deserialize;
 use serde::Serialize;
 
-pub const USERS_QUERY: &str = r#"
-    query Users($filter: UserFilter, $includeDisabled: Boolean, $first: Int, $after: String, $last: Int, $before: String) {
-        users(filter: $filter, includeDisabled: $includeDisabled, first: $first, after: $after, last: $last, before: $before) {
-            nodes {
-                id name displayName email active admin
-            }
-            pageInfo { hasNextPage endCursor hasPreviousPage startCursor }
-        }
-    }
-"#;
+pub const USERS_QUERY: &str = concat!(
+    "query Users($filter: UserFilter, $includeDisabled: Boolean, $first: Int, $after: String, $last: Int, $before: String) {",
+    " users(filter: $filter, includeDisabled: $includeDisabled, first: $first, after: $after, last: $last, before: $before) { nodes { ",
+    user_fields!(),
+    " } ",
+    page_info!(),
+    " } }",
+);
 
 #[derive(Debug, Deserialize)]
 pub struct UsersResponse {
