@@ -118,11 +118,18 @@ macro_rules! label_fields {
     };
 }
 
+macro_rules! project_status_fields {
+    () => {
+        "id name color type"
+    };
+}
+
 macro_rules! project_fields {
     () => {
         concat!(
-            "id name description icon color state",
-            " priority priorityLabel progress",
+            "id name description icon color status { ",
+            project_status_fields!(),
+            " } priority priorityLabel progress",
             " lead { ",
             user_summary_fields!(),
             " } startDate targetDate url createdAt updatedAt",
