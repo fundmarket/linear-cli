@@ -53,7 +53,7 @@ Setting both `LINEAR_ACCESS_TOKEN` and `LINEAR_API_KEY` is an error.
 
 ## Releasing
 
-Run `mise run release` on an up-to-date, clean `main`. It tags `HEAD` as `v(N+1)`, where `vN` is the latest release tag on `origin`, and pushes the tag. The pushed tag triggers a workflow that builds the binaries and publishes them as a GitHub release.
+Run `mise run release` on an up-to-date, clean `main`. It tags `HEAD` as `v(N+1)`, where `vN` is the latest release tag on `origin`, and pushes the tag. The pushed tag triggers a workflow that runs the checks and tests, builds the binaries and, if all of them pass, publishes the binaries as a GitHub release.
 
 ## Usage
 
