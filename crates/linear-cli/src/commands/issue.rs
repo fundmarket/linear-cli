@@ -4,6 +4,7 @@ use crate::commands::relation::RelationCommand;
 use crate::commands::resolve_team_id;
 use crate::commands::team_filter;
 use crate::output::print_json;
+use crate::output::print_line;
 use crate::paging::Paging;
 use crate::paging::default_limit;
 use anyhow::Context;
@@ -401,9 +402,9 @@ async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> 
     let issue = serde_json::to_value(&issue).context("failed to serialize issue")?;
     for field in fields {
         match lookup_field(&issue, field) {
-            Some(serde_json::Value::String(s)) => println!("{s}"),
+            Some(serde_json::Value::String(s)) => print_line(s)?,
             Some(serde_json::Value::Null) => {}
-            Some(v) => println!("{v}"),
+            Some(v) => print_line(&v.to_string())?,
             None => bail!("unknown field: {field}"),
         }
     }

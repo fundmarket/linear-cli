@@ -30,8 +30,7 @@ async fn main() -> Result<()> {
     }
 
     if let Command::Version = &cli.command {
-        println!("{VERSION} ({GIT_HASH})");
-        return Ok(());
+        return output::print_line(&format!("{VERSION} ({GIT_HASH})"));
     }
 
     if readonly::read_only_mode()? && cli.command.is_write() {
