@@ -135,6 +135,24 @@ struct GraphQlResponse<T> {
     errors: Option<Vec<GraphQlError>>,
 }
 
+/// An HTTP client that sends `headers` with every request.
+pub(crate) fn http_client(headers: HeaderMap) -> Result<reqwest::Client, Error> {
+    // Bundled Mozilla roots instead of the OS verifier: on macOS the OS
+    // verifier asks trustd over XPC, which sandboxes may block. CAs that
+    // exist only in the system keychain are therefore not trusted.
+    let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS
+        .iter()
+        .map(|der| reqwest::Certificate::from_der(der).expect("bundled root is valid DER"));
+
+    let http = reqwest::Client::builder()
+        .default_headers(headers)
+        .tls_certs_only(roots)
+        .connect_timeout(CONNECT_TIMEOUT)
+        .timeout(REQUEST_TIMEOUT)
+        .build()?;
+    Ok(http)
+}
+
 pub struct LinearClient {
     http: reqwest::Client,
 }
@@ -149,20 +167,7 @@ impl LinearClient {
         headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
         headers.insert(AUTHORIZATION, authorization);
 
-        // Bundled Mozilla roots instead of the OS verifier: on macOS the OS
-        // verifier asks trustd over XPC, which sandboxes may block. CAs that
-        // exist only in the system keychain are therefore not trusted.
-        let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS
-            .iter()
-            .map(|der| reqwest::Certificate::from_der(der).expect("bundled root is valid DER"));
-
-        let http = reqwest::Client::builder()
-            .default_headers(headers)
-            .tls_certs_only(roots)
-            .connect_timeout(CONNECT_TIMEOUT)
-            .timeout(REQUEST_TIMEOUT)
-            .build()?;
-
+        let http = http_client(headers)?;
         Ok(Self { http })
     }
 
@@ -607,7 +612,7 @@ fn is_json(body: &[u8]) -> bool {
     serde_json::from_slice::<serde::de::IgnoredAny>(body).is_ok()
 }
 
-fn unexpected_response(status: StatusCode, body: &[u8]) -> Error {
+pub(crate) fn unexpected_response(status: StatusCode, body: &[u8]) -> Error {
     Error::UnexpectedResponse {
         status: status.as_u16(),
         body: excerpt(body),

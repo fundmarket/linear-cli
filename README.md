@@ -40,14 +40,14 @@ npx skills add fundmarket/linear-cli
 
 Run `linear auth login` to store a personal API key in the config file, or set `LINEAR_API_KEY`. `linear auth status` prints where the config file lives on your platform.
 
-To act as an OAuth app, for example from CI, set `LINEAR_ACCESS_TOKEN` to an OAuth access token instead. Changes made with it show up as the app, not as a person. Get an app-actor token with the `client_credentials` grant ([Linear docs](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)) once and reuse it across commands:
+To act as an OAuth app, for example from CI, set `LINEAR_ACCESS_TOKEN` to an OAuth access token instead. Changes made with it show up as the app, not as a person. Set `LINEAR_CLIENT_ID` and `LINEAR_CLIENT_SECRET` to the app's credentials, get a token with `linear auth token` once and reuse it across commands:
 
 ```sh
-export LINEAR_ACCESS_TOKEN=$(curl -s https://api.linear.app/oauth/token \
-  -d grant_type=client_credentials \
-  -d client_id="$CLIENT_ID" -d client_secret="$CLIENT_SECRET" \
-  -d scope=read,write | jq -r .access_token)
+LINEAR_ACCESS_TOKEN=$(linear auth token --scope read,write | jq -r .access_token)
+export LINEAR_ACCESS_TOKEN
 ```
+
+Client credentials tokens must be turned on for the app in Linear ([Linear docs](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)). See `linear help auth token` for the output and what requesting a token replaces.
 
 Setting both `LINEAR_ACCESS_TOKEN` and `LINEAR_API_KEY` is an error.
 

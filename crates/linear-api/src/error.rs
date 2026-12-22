@@ -55,6 +55,10 @@ pub enum Error {
     #[error("credential contains characters that are not allowed in an HTTP header")]
     InvalidCredential,
 
+    /// The OAuth token endpoint rejected the request.
+    #[error("OAuth error: {0}")]
+    OAuth(String),
+
     /// A mutation's payload reported `success: false`.
     #[error("{0} reported success: false")]
     MutationFailed(&'static str),

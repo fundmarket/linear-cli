@@ -18,8 +18,7 @@ const LINEAR_HELP: &str = r##"Help:
 Authentication:
   Credentials are read from, in order:
     1. LINEAR_ACCESS_TOKEN: an OAuth access token, e.g. an app-actor token
-       from the client_credentials grant. Changes made with it show up as
-       the app.
+       from `linear auth token`. Changes made with it show up as the app.
     2. LINEAR_API_KEY: a personal API key.
     3. The config file written by `linear auth login`. `linear auth status`
        prints its location.
@@ -383,6 +382,19 @@ mod tests {
             (&["auth", "login", "--token", "x"], false),
             (&["auth", "logout"], false),
             (&["auth", "status"], false),
+            (
+                &[
+                    "auth",
+                    "token",
+                    "--client-id",
+                    "x",
+                    "--client-secret",
+                    "x",
+                    "--scope",
+                    "read,write",
+                ],
+                false,
+            ),
             (&["me"], false),
             (&["version"], false),
         ];

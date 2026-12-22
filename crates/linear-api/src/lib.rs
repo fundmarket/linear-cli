@@ -1,6 +1,7 @@
 pub mod client;
 pub mod credential;
 pub mod error;
+pub mod oauth;
 pub mod pagination;
 pub mod queries;
 pub mod types;
@@ -9,6 +10,7 @@ mod whole_number;
 pub use client::LinearClient;
 pub use credential::Credential;
 pub use error::Error;
+pub use oauth::OAuthToken;
 pub use pagination::Connection;
 pub use pagination::PageArgs;
 pub use pagination::PageInfo;

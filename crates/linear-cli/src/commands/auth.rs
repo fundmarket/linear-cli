@@ -1,9 +1,11 @@
 use crate::config::Config;
+use crate::output;
 use anyhow::Context;
 use anyhow::Result;
 use clap::Subcommand;
 use linear_api::Credential;
 use linear_api::LinearClient;
+use linear_api::oauth;
 
 const LOGIN_HELP: &str = r##"Checks the key against Linear, then stores it in the config file. Without
 --token, prompts for the key and reads it from stdin.
@@ -27,6 +29,32 @@ Examples:
   linear auth status
 "##;
 
+const TOKEN_HELP: &str = r##"Requests a token with the client_credentials grant, which must be turned on
+for the OAuth app in Linear. The token acts as the app, not as a person.
+Prefer LINEAR_CLIENT_SECRET to --client-secret, which other processes on the
+machine may be able to see.
+
+The token is printed, not stored: set LINEAR_ACCESS_TOKEN to use it. It has no
+refresh token, so request a new one before it expires. Reuse it across commands
+instead of requesting one for each.
+
+Requesting other scopes than before replaces the app's existing credentials in
+the workspace, so use the same --scope everywhere the app is used. The request
+also replaces an installation made with the authorization code grant.
+
+Output:
+  Linear's response: access_token, token_type, expires_in (seconds) and scope.
+  scope is a space-separated string, or an array for OAuth apps created before
+  December 2023.
+
+Examples:
+  linear auth token --client-id "$ID" --client-secret "$SECRET" --scope read
+
+  # With LINEAR_CLIENT_ID and LINEAR_CLIENT_SECRET set
+  LINEAR_ACCESS_TOKEN=$(linear auth token --scope read,write | jq -r .access_token)
+  export LINEAR_ACCESS_TOKEN
+"##;
+
 #[derive(Debug, Subcommand)]
 pub enum AuthCommand {
     /// Authenticate with a Linear API key
@@ -42,14 +70,27 @@ pub enum AuthCommand {
     /// Show current authentication status
     #[command(after_long_help = STATUS_HELP)]
     Status,
+    /// Fetch an access token with an OAuth app's client ID and secret
+    #[command(after_long_help = TOKEN_HELP)]
+    Token {
+        /// Client ID of the OAuth app
+        #[arg(long, env = "LINEAR_CLIENT_ID", value_parser = non_blank)]
+        client_id: String,
+        /// Client secret of the OAuth app
+        #[arg(long, env = "LINEAR_CLIENT_SECRET", hide_env_values = true, value_parser = non_blank)]
+        client_secret: String,
+        /// Scopes to request, comma-separated (e.g. read,write)
+        #[arg(long, required = true, value_delimiter = ',', value_parser = non_blank)]
+        scope: Vec<String>,
+    },
 }
 
 impl AuthCommand {
     /// Whether the command modifies the Linear workspace, which read-only mode forbids.
     pub fn is_write(&self) -> bool {
         match self {
-            // These only touch the local config file, not the Linear workspace.
-            Self::Login { .. } | Self::Logout | Self::Status => false,
+            // These manage credentials, not the content of the Linear workspace.
+            Self::Login { .. } | Self::Logout | Self::Status | Self::Token { .. } => false,
         }
     }
 }
@@ -59,6 +100,22 @@ pub async fn run(command: &AuthCommand) -> Result<()> {
         AuthCommand::Login { token } => login(token.as_deref()).await,
         AuthCommand::Logout => logout(),
         AuthCommand::Status => status().await,
+        AuthCommand::Token {
+            client_id,
+            client_secret,
+            scope,
+        } => {
+            let token = oauth::client_credentials_token(client_id, client_secret, scope).await?;
+            output::print_json(&token)
+        }
+    }
+}
+
+/// Trims surrounding whitespace and rejects a value with nothing else in it.
+fn non_blank(value: &str) -> Result<String, &'static str> {
+    match value.trim() {
+        "" => Err("cannot be blank"),
+        value => Ok(value.to_owned()),
     }
 }
 
