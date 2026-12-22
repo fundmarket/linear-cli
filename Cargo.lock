@@ -914,10 +914,12 @@ name = "linear-api"
 version = "0.1.0"
 dependencies = [
  "apollo-compiler",
+ "mock-server",
  "reqwest",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "tokio",
  "webpki-root-certs",
 ]
 
@@ -929,6 +931,7 @@ dependencies = [
  "clap",
  "dirs",
  "linear-api",
+ "mock-server",
  "serde",
  "serde_json",
  "tempfile",
@@ -975,6 +978,13 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mock-server"
+version = "0.1.0"
+dependencies = [
+ "tokio",
 ]
 
 [[package]]

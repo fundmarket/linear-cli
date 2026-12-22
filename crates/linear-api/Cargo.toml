@@ -19,3 +19,5 @@ webpki-root-certs = { workspace = true }
 
 [dev-dependencies]
 apollo-compiler = { workspace = true }
+mock-server     = { workspace = true }
+tokio           = { workspace = true }

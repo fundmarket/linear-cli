@@ -109,9 +109,10 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::collections::HashMap;
+use std::net::IpAddr;
 use std::time::Duration;
 
-const API_URL: &str = "https://api.linear.app/graphql";
+const BASE_URL: &str = "https://api.linear.app";
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Limit on a whole request, from connecting to reading the last byte.
@@ -132,8 +133,8 @@ struct GraphQlResponse<T> {
     errors: Option<Vec<GraphQlError>>,
 }
 
-/// An HTTP client that sends `headers` with every request.
-pub(crate) fn http_client(headers: HeaderMap) -> Result<reqwest::Client, Error> {
+/// An HTTP client for requests to `url` that sends `headers` with each.
+pub(crate) fn http_client(headers: HeaderMap, url: &str) -> Result<reqwest::Client, Error> {
     // Bundled Mozilla roots instead of the OS verifier: on macOS the OS
     // verifier asks trustd over XPC, which sandboxes may block. CAs that
     // exist only in the system keychain are therefore not trusted.
@@ -141,21 +142,43 @@ pub(crate) fn http_client(headers: HeaderMap) -> Result<reqwest::Client, Error> 
         .iter()
         .map(|der| reqwest::Certificate::from_der(der).expect("bundled root is valid DER"));
 
-    let http = reqwest::Client::builder()
+    let mut builder = reqwest::Client::builder()
         .default_headers(headers)
         .tls_certs_only(roots)
         .connect_timeout(CONNECT_TIMEOUT)
-        .timeout(REQUEST_TIMEOUT)
-        .build()?;
-    Ok(http)
+        .timeout(REQUEST_TIMEOUT);
+    if is_loopback(url) {
+        // A proxy would look for the server on its own loopback interface.
+        builder = builder.no_proxy();
+    }
+    Ok(builder.build()?)
+}
+
+/// Whether the host of `url` is a loopback IP address.
+fn is_loopback(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|url| {
+        url.host_str()
+            .and_then(|host| host.trim_matches(['[', ']']).parse::<IpAddr>().ok())
+            .is_some_and(|ip| ip.is_loopback())
+    })
 }
 
 pub struct LinearClient {
     http: reqwest::Client,
+    graphql_url: String,
 }
 
 impl LinearClient {
+    /// A client for Linear's API.
     pub fn new(credential: &Credential) -> Result<Self, Error> {
+        Self::with_base_url(credential, BASE_URL)
+    }
+
+    /// A client for the API at `base_url`, e.g. `http://127.0.0.1:8080`.
+    ///
+    /// The server at `base_url` receives the credential. Proxy settings are
+    /// ignored if the host is a loopback IP address.
+    pub fn with_base_url(credential: &Credential, base_url: &str) -> Result<Self, Error> {
         let mut authorization = HeaderValue::from_str(&credential.authorization())
             .map_err(|_| Error::InvalidCredential)?;
         authorization.set_sensitive(true);
@@ -164,8 +187,9 @@ impl LinearClient {
         headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
         headers.insert(AUTHORIZATION, authorization);
 
-        let http = http_client(headers)?;
-        Ok(Self { http })
+        let graphql_url = format!("{}/graphql", base_url.trim_end_matches('/'));
+        let http = http_client(headers, &graphql_url)?;
+        Ok(Self { http, graphql_url })
     }
 
     async fn execute<V: Serialize, R: DeserializeOwned>(
@@ -178,7 +202,12 @@ impl LinearClient {
             variables,
         };
 
-        let response = self.http.post(API_URL).json(&request).send().await?;
+        let response = self
+            .http
+            .post(&self.graphql_url)
+            .json(&request)
+            .send()
+            .await?;
         let status = response.status();
         let body = response.bytes().await?;
         parse_response(status, &body)
@@ -657,6 +686,10 @@ fn name_resolved_issue(mut error: GraphQlError, ids: &[String]) -> GraphQlError 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mock_server::MockServer;
+    use mock_server::REFUSING_URL;
+    use mock_server::Reply;
+    use serde_json::json;
 
     #[derive(Debug, Deserialize, PartialEq)]
     struct Viewer {
@@ -826,5 +859,210 @@ mod tests {
     #[test]
     fn invalid_utf8_is_decoded_lossily() {
         assert_eq!(excerpt(b"ok \xff"), "ok \u{fffd}");
+    }
+
+    #[test]
+    fn requests_go_to_linear_by_default() {
+        let credential = Credential::ApiKey("key".to_owned());
+        let client = LinearClient::new(&credential).unwrap();
+        assert_eq!(client.graphql_url, "https://api.linear.app/graphql");
+    }
+
+    #[test]
+    fn only_loopback_ip_addresses_are_loopback() {
+        for url in ["http://127.0.0.1:8080", "http://[::1]:8080/graphql"] {
+            assert!(is_loopback(url), "{url}");
+        }
+        for url in [BASE_URL, "http://192.0.2.1", "http://[2001:db8::1]", "x"] {
+            assert!(!is_loopback(url), "{url}");
+        }
+    }
+
+    fn client(base_url: &str) -> LinearClient {
+        let credential = Credential::ApiKey("lin_api_abc".to_owned());
+        LinearClient::with_base_url(&credential, base_url).unwrap()
+    }
+
+    async fn execute(server: &MockServer) -> Result<Viewer, Error> {
+        client(&server.url())
+            .execute("query Q($n: Int!) { q }", json!({ "n": 1 }))
+            .await
+    }
+
+    #[tokio::test]
+    async fn execute_posts_the_query_and_returns_the_data() {
+        let server = MockServer::start([Reply::ok(r#"{"data":{"id":"u1"}}"#)]).await;
+        assert_eq!(execute(&server).await.unwrap().id, "u1");
+
+        let [request] = server.requests().try_into().unwrap();
+        assert_eq!(request.method, "POST");
+        assert_eq!(request.path, "/graphql");
+        assert_eq!(request.header("content-type"), Some("application/json"));
+        assert_eq!(request.header("authorization"), Some("lin_api_abc"));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&request.body).unwrap(),
+            json!({ "query": "query Q($n: Int!) { q }", "variables": { "n": 1 } })
+        );
+    }
+
+    #[tokio::test]
+    async fn execute_sends_an_access_token_as_bearer() {
+        let server = MockServer::start([Reply::ok(r#"{"data":{"id":"u1"}}"#)]).await;
+        let credential = Credential::AccessToken("lin_oauth_abc".to_owned());
+        // A trailing slash must not end up doubled in the path.
+        let base_url = format!("{}/", server.url());
+        let client = LinearClient::with_base_url(&credential, &base_url).unwrap();
+        let _: Viewer = client.execute("{ q }", json!({})).await.unwrap();
+
+        let [request] = server.requests().try_into().unwrap();
+        assert_eq!(request.path, "/graphql");
+        assert_eq!(
+            request.header("authorization"),
+            Some("Bearer lin_oauth_abc")
+        );
+    }
+
+    #[tokio::test]
+    async fn execute_returns_graphql_errors() {
+        let server = MockServer::start([Reply::Response {
+            status: 400,
+            body: r#"{"errors":[{"message":"Boom","path":["q"]}]}"#.to_owned(),
+        }])
+        .await;
+        let error = execute(&server).await.unwrap_err();
+        assert_eq!(error.to_string(), "GraphQL error: Boom");
+        assert!(matches!(error, Error::GraphQl(errors) if errors[0].path == ["q"]));
+    }
+
+    #[tokio::test]
+    async fn execute_quotes_an_html_error_page() {
+        let server = MockServer::start([Reply::Response {
+            status: 502,
+            body: "<html>Bad Gateway</html>".to_owned(),
+        }])
+        .await;
+        let error = execute(&server).await.unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "unexpected response (HTTP 502): <html>Bad Gateway</html>"
+        );
+    }
+
+    /// The part of the JSON that arrives is valid on its own, so only the
+    /// missing bytes can make this fail.
+    #[tokio::test]
+    async fn execute_fails_on_a_truncated_response() {
+        let server = MockServer::start([Reply::Truncated {
+            body: r#"{"data":{"id":"u1"}}"#.to_owned(),
+        }])
+        .await;
+        let error = execute(&server).await.unwrap_err();
+        assert!(matches!(error, Error::Http(ref e) if !e.is_connect()));
+        assert_eq!(server.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn execute_does_not_resend_after_a_lost_connection() {
+        let server = MockServer::start([Reply::Disconnect]).await;
+        let error = execute(&server).await.unwrap_err();
+        assert!(matches!(error, Error::Http(ref e) if !e.is_connect()));
+        assert_eq!(server.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn execute_reports_a_refused_connection() {
+        let result: Result<Viewer, Error> = client(REFUSING_URL).execute("{ q }", json!({})).await;
+        assert!(matches!(result.unwrap_err(), Error::Http(e) if e.is_connect()));
+    }
+
+    fn identifiers(count: usize) -> Vec<String> {
+        (1..=count).map(|n| format!("ENG-{n}")).collect()
+    }
+
+    /// A response that resolves `ids`, listed in reverse so that their order
+    /// can't come from the response.
+    fn resolved(ids: &[String]) -> Reply {
+        let fields: Vec<String> = ids
+            .iter()
+            .enumerate()
+            .rev()
+            .map(|(i, id)| {
+                let alias = resolve_issues_alias(i);
+                let team = r#"{"id":"t1","name":"Engineering","key":"ENG"}"#;
+                format!(r#""{alias}":{{"id":"uuid-{id}","identifier":"{id}","team":{team}}}"#)
+            })
+            .collect();
+        Reply::ok(format!(r#"{{"data":{{{}}}}}"#, fields.join(",")))
+    }
+
+    async fn resolve(server: &MockServer, ids: &[String]) -> Result<Vec<String>, Error> {
+        let issues = client(&server.url()).resolve_issues(ids).await?;
+        Ok(issues.into_iter().map(|issue| issue.identifier).collect())
+    }
+
+    #[tokio::test]
+    async fn issues_are_resolved_in_the_order_given() {
+        let ids = ["ENG-3", "ENG-1", "ENG-2"].map(str::to_owned);
+        let server = MockServer::start([resolved(&ids)]).await;
+        assert_eq!(resolve(&server, &ids).await.unwrap(), ids);
+    }
+
+    #[tokio::test]
+    async fn issues_are_resolved_in_chunks() {
+        let ids = identifiers(ISSUE_BATCH_UPDATE_LIMIT + 2);
+        let (first, second) = ids.split_at(ISSUE_BATCH_UPDATE_LIMIT);
+        let server = MockServer::start([resolved(first), resolved(second)]).await;
+        assert_eq!(resolve(&server, &ids).await.unwrap(), ids);
+
+        let sent: Vec<serde_json::Value> = server
+            .requests()
+            .iter()
+            .map(|request| serde_json::from_str(&request.body).unwrap())
+            .collect();
+        assert_eq!(sent.len(), 2);
+        assert_eq!(
+            sent[0]["variables"].as_object().unwrap().len(),
+            ISSUE_BATCH_UPDATE_LIMIT
+        );
+        assert_eq!(
+            sent[1]["variables"],
+            json!({ "i0": "ENG-51", "i1": "ENG-52" })
+        );
+        assert_eq!(sent[1]["query"], resolve_issues_query(2));
+    }
+
+    #[tokio::test]
+    async fn no_issues_are_resolved_without_a_request() {
+        let server = MockServer::start([]).await;
+        assert!(resolve(&server, &[]).await.unwrap().is_empty());
+        assert!(server.requests().is_empty());
+    }
+
+    /// Aliases restart in each chunk, so the error must be matched against the
+    /// IDs of the chunk it came from.
+    #[tokio::test]
+    async fn missing_issue_in_a_later_chunk_is_named() {
+        let ids = identifiers(ISSUE_BATCH_UPDATE_LIMIT * 2 + 1);
+        let server = MockServer::start([
+            resolved(&ids[..ISSUE_BATCH_UPDATE_LIMIT]),
+            Reply::ok(
+                r#"{"data":null,"errors":[{"message":"Entity not found: Issue","path":["i1"]}]}"#,
+            ),
+        ])
+        .await;
+        let error = resolve(&server, &ids).await.unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "GraphQL error: ENG-52: Entity not found: Issue"
+        );
+        assert_eq!(server.requests().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn issue_left_out_of_the_response_is_an_error() {
+        let ids = identifiers(2);
+        let server = MockServer::start([resolved(&ids[..1])]).await;
+        let error = resolve(&server, &ids).await.unwrap_err();
+        assert!(matches!(error, Error::NoData));
     }
 }

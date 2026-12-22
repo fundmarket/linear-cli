@@ -24,6 +24,10 @@ serde_json = { workspace = true }
 tokio      = { workspace = true }
 toml       = { workspace = true }
 
+[dev-dependencies]
+mock-server = { workspace = true }
+tokio       = { workspace = true, features = ["test-util"] }
+
 # Only the Unix tests use it; on other targets it would be an unused dependency.
 [target.'cfg(unix)'.dev-dependencies]
 tempfile = { workspace = true }

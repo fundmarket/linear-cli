@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members  = ["crates/linear-api", "crates/linear-cli"]
+members  = ["crates/linear-api", "crates/linear-cli", "crates/mock-server"]
 
 [workspace.package]
 publish      = false
@@ -10,7 +10,8 @@ authors      = ["Philip Ahlberg <philipahlberg@gmail.com>"]
 rust-version = "1.100"
 
 [workspace.dependencies]
-linear-api = { path = "crates/linear-api" }
+linear-api  = { path = "crates/linear-api" }
+mock-server = { path = "crates/mock-server" }
 
 anyhow            = { version = "1.0.102" }
 apollo-compiler   = { version = "1.34.0" }

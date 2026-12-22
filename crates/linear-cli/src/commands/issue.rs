@@ -745,7 +745,12 @@ mod tests {
     use crate::cli::Command;
     use clap::CommandFactory;
     use clap::Parser;
+    use linear_api::Credential;
+    use mock_server::MockServer;
+    use mock_server::REFUSING_URL;
+    use mock_server::Reply;
     use serde_json::json;
+    use std::ops::RangeInclusive;
 
     fn parse_update_parent(args: &[&str]) -> Option<Patch<String>> {
         let argv = ["linear", "issue", "update", "ENG-123"]
@@ -1172,6 +1177,278 @@ mod tests {
         ] {
             assert_eq!(outcome(&error), Outcome::Unknown, "{error}");
         }
+    }
+
+    /// Enough issues for three batches: 50, 50 and 20.
+    const ISSUE_COUNT: usize = 120;
+
+    fn identifiers(range: RangeInclusive<usize>) -> Vec<String> {
+        range.map(|n| format!("ENG-{n}")).collect()
+    }
+
+    fn list(range: RangeInclusive<usize>) -> String {
+        identifiers(range).join(", ")
+    }
+
+    fn client(base_url: &str) -> LinearClient {
+        LinearClient::with_base_url(&Credential::ApiKey("key".to_owned()), base_url).unwrap()
+    }
+
+    async fn update_all(base_url: &str) -> Result<Vec<Issue>> {
+        let identifiers = identifiers(1..=ISSUE_COUNT);
+        let identifiers: Vec<&str> = identifiers.iter().map(String::as_str).collect();
+        let input = IssueUpdateInput {
+            priority: Some(2),
+            ..IssueUpdateInput::default()
+        };
+        update_in_batches(&client(base_url), &issue_refs(&identifiers), &input).await
+    }
+
+    /// The response to a batch that updated the issues in `range`.
+    fn updated(range: RangeInclusive<usize>) -> Reply {
+        let issues: Vec<serde_json::Value> = identifiers(range)
+            .iter()
+            .map(|identifier| {
+                json!({
+                    "id": format!("uuid-{identifier}"),
+                    "identifier": identifier,
+                    "title": "Title",
+                    "description": null,
+                    "priority": 2,
+                    "priorityLabel": "High",
+                    "state": { "id": "s1", "name": "Todo", "type": "unstarted", "color": "gray" },
+                    "assignee": null,
+                    "team": { "id": "team-1", "name": "Engineering", "key": "ENG" },
+                    "project": null,
+                    "labels": { "nodes": [] },
+                    "url": "https://linear.app/x/issue/ENG-1",
+                    "dueDate": null,
+                    "estimate": null,
+                    "branchName": "branch",
+                    "createdAt": "2026-01-01T00:00:00.000Z",
+                    "updatedAt": "2026-01-01T00:00:00.000Z",
+                })
+            })
+            .collect();
+        let payload = json!({ "success": true, "issues": issues });
+        Reply::ok(json!({ "data": { "issueBatchUpdate": payload } }).to_string())
+    }
+
+    /// The error from updating [`ISSUE_COUNT`] issues when the server gives
+    /// `replies`, the last of which is a failure.
+    async fn batch_error(replies: Vec<Reply>) -> anyhow::Error {
+        let reply_count = replies.len();
+        let server = MockServer::start(replies).await;
+        let error = update_all(&server.url()).await.unwrap_err();
+        assert_eq!(
+            server.requests().len(),
+            reply_count,
+            "no batch may be sent after a failed one"
+        );
+        error
+    }
+
+    fn http_error(error: &anyhow::Error) -> bool {
+        matches!(error.downcast_ref(), Some(linear_api::Error::Http(_)))
+    }
+
+    #[tokio::test]
+    async fn batches_hold_at_most_50_issues() {
+        let server =
+            MockServer::start([updated(1..=50), updated(51..=100), updated(101..=120)]).await;
+        let issues = update_all(&server.url()).await.unwrap();
+        let updated: Vec<String> = issues.into_iter().map(|issue| issue.identifier).collect();
+        assert_eq!(updated, identifiers(1..=ISSUE_COUNT));
+
+        let sent: Vec<serde_json::Value> = server
+            .requests()
+            .iter()
+            .map(|request| {
+                let body: serde_json::Value = serde_json::from_str(&request.body).unwrap();
+                body["variables"].clone()
+            })
+            .collect();
+        let expected = [1..=50, 51..=100, 101..=120].map(|range| {
+            let ids: Vec<String> = range.map(|n| format!("uuid-ENG-{n}")).collect();
+            json!({ "ids": ids, "input": { "priority": 2 } })
+        });
+        assert_eq!(sent, expected);
+    }
+
+    #[tokio::test]
+    async fn rejected_first_batch_is_not_updated() {
+        let rejection = Reply::ok(r#"{"errors":[{"message":"Rate limited"}]}"#);
+        let error = batch_error(vec![rejection]).await;
+        assert_eq!(
+            format!("{error:#}"),
+            format!(
+                "not updated: {}; not sent: {}: GraphQL error: Rate limited",
+                list(1..=50),
+                list(51..=120)
+            )
+        );
+    }
+
+    #[tokio::test]
+    async fn rejected_later_batch_is_not_updated() {
+        let rejection = Reply::ok(r#"{"errors":[{"message":"Rate limited"}]}"#);
+        let error = batch_error(vec![updated(1..=50), rejection]).await;
+        assert_eq!(
+            format!("{error:#}"),
+            format!(
+                "updated: {}; not updated: {}; not sent: {}: GraphQL error: Rate limited",
+                list(1..=50),
+                list(51..=100),
+                list(101..=120)
+            )
+        );
+    }
+
+    #[tokio::test]
+    async fn batch_that_failed_while_running_may_have_been_updated() {
+        let failure =
+            Reply::ok(r#"{"data":null,"errors":[{"message":"Boom","path":["issueBatchUpdate"]}]}"#);
+        let error = batch_error(vec![updated(1..=50), updated(51..=100), failure]).await;
+        assert_eq!(
+            format!("{error:#}"),
+            format!(
+                "updated: {}; may have been updated: {}: GraphQL error: Boom",
+                list(1..=100),
+                list(101..=120)
+            )
+        );
+    }
+
+    #[tokio::test]
+    async fn batch_answered_by_a_gateway_may_have_been_updated() {
+        let page = Reply::Response {
+            status: 504,
+            body: "<html>Gateway Timeout</html>".to_owned(),
+        };
+        let error = batch_error(vec![page]).await;
+        assert_eq!(
+            format!("{error:#}"),
+            format!(
+                "may have been updated: {}; not sent: {}: \
+                 unexpected response (HTTP 504): <html>Gateway Timeout</html>",
+                list(1..=50),
+                list(51..=120)
+            )
+        );
+    }
+
+    /// The timeout runs on paused time, which the server starts once it has
+    /// the request: time then skips ahead whenever the runtime is idle, so
+    /// pausing it earlier could time out the connection attempt instead.
+    #[tokio::test]
+    async fn batch_without_a_usable_answer_may_have_been_updated() {
+        let truncated = Reply::Truncated {
+            body: "{".to_owned(),
+        };
+        let timeout = Reply::Hang {
+            on_request: tokio::time::pause,
+        };
+        for failure in [Reply::Disconnect, truncated, timeout] {
+            let error = batch_error(vec![updated(1..=50), failure.clone()]).await;
+            assert!(http_error(&error), "{failure:?}: {error:#}");
+            assert_eq!(
+                error.to_string(),
+                format!(
+                    "updated: {}; may have been updated: {}; not sent: {}",
+                    list(1..=50),
+                    list(51..=100),
+                    list(101..=120)
+                ),
+                "{failure:?}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn batch_is_not_updated_without_a_connection() {
+        let error = update_all(REFUSING_URL).await.unwrap_err();
+        assert!(http_error(&error), "{error:#}");
+        assert_eq!(
+            error.to_string(),
+            format!(
+                "not updated: {}; not sent: {}",
+                list(1..=50),
+                list(51..=120)
+            )
+        );
+    }
+
+    fn resolved(issues: &[(&str, &str)]) -> Reply {
+        let data: serde_json::Map<String, serde_json::Value> = issues
+            .iter()
+            .enumerate()
+            .map(|(i, (identifier, team))| {
+                let issue = json!({
+                    "id": format!("uuid-{identifier}"),
+                    "identifier": identifier,
+                    "team": { "id": team, "name": team, "key": team },
+                });
+                (format!("i{i}"), issue)
+            })
+            .collect();
+        Reply::ok(json!({ "data": data }).to_string())
+    }
+
+    #[tokio::test]
+    async fn update_sends_repeated_issues_once() {
+        let server = MockServer::start([
+            resolved(&[("ENG-1", "ENG"), ("ENG-2", "ENG"), ("ENG-1", "ENG")]),
+            Reply::Disconnect,
+        ])
+        .await;
+        let targets = Targets::Batch(ids(&["ENG-1", "ENG-2", "uuid-ENG-1"]));
+        let error = update(&client(&server.url()), targets, IssueUpdateInput::default())
+            .await
+            .unwrap_err();
+        assert_eq!(error.to_string(), "may have been updated: ENG-1, ENG-2");
+
+        let requests = server.requests();
+        assert_eq!(requests.len(), 2);
+        let body: serde_json::Value = serde_json::from_str(&requests[1].body).unwrap();
+        assert_eq!(
+            body["variables"]["ids"],
+            json!(["uuid-ENG-1", "uuid-ENG-2"])
+        );
+    }
+
+    #[tokio::test]
+    async fn update_with_a_missing_issue_updates_nothing() {
+        let server = MockServer::start([Reply::ok(
+            r#"{"errors":[{"message":"Entity not found: Issue","path":["i1"]}]}"#,
+        )])
+        .await;
+        let targets = Targets::Batch(ids(&["ENG-1", "ENG-999"]));
+        let error = update(&client(&server.url()), targets, IssueUpdateInput::default())
+            .await
+            .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "GraphQL error: ENG-999: Entity not found: Issue"
+        );
+        assert_eq!(server.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn update_rejects_a_state_for_several_teams() {
+        let server = MockServer::start([resolved(&[("ENG-1", "ENG"), ("OPS-1", "OPS")])]).await;
+        let input = IssueUpdateInput {
+            state_id: Some("state-1".to_owned()),
+            ..IssueUpdateInput::default()
+        };
+        let targets = Targets::Batch(ids(&["ENG-1", "OPS-1"]));
+        let error = update(&client(&server.url()), targets, input)
+            .await
+            .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "--state takes a state from one team, but the issues are in ENG, OPS"
+        );
+        assert_eq!(server.requests().len(), 1);
     }
 
     #[test]

@@ -57,7 +57,7 @@ pub async fn client_credentials_token(
         client_secret,
         scope: scopes.join(","),
     };
-    let response = http_client(HeaderMap::new())?
+    let response = http_client(HeaderMap::new(), TOKEN_URL)?
         .post(TOKEN_URL)
         .form(&request)
         .send()

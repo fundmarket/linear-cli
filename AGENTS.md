@@ -26,4 +26,5 @@ The following is an overview of the contents of this workspace. Make sure to upd
 - **`crates/linear-cli/`** — the `linear` binary (Clap-derived)
   - `tests/` — integration tests that run the binary, without the real config file or network access
   - `build.rs` — embeds the git commit hash as `BUILD_GIT_HASH` for `linear version`, rerunning when git's `HEAD`, `packed-refs` or current branch ref changes
+- **`crates/mock-server/`** — scripted HTTP server on 127.0.0.1, a dev-dependency for testing requests in the other crates
 - **`schema/`** — vendored Linear GraphQL SDL split by domain (`issues`, `projects`, `teams`, `cycles`, `comments`, `labels`, `templates`, `users`, `workflow`, `mutation`, `query`, etc.) with an `INDEX.md`; the tests in `crates/linear-api/src/queries/schema_tests.rs` validate it and every operation against it
