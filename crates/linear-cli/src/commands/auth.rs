@@ -1,4 +1,5 @@
 use crate::config::Config;
+use crate::config::Secret;
 use crate::output;
 use anyhow::Context;
 use anyhow::Result;
@@ -62,7 +63,7 @@ pub enum AuthCommand {
     Login {
         /// API key (reads from stdin if not provided)
         #[arg(long)]
-        token: Option<String>,
+        token: Option<Secret>,
     },
     /// Remove stored credentials
     #[command(after_long_help = LOGOUT_HELP)]
@@ -77,8 +78,8 @@ pub enum AuthCommand {
         #[arg(long, env = "LINEAR_CLIENT_ID", value_parser = non_blank)]
         client_id: String,
         /// Client secret of the OAuth app
-        #[arg(long, env = "LINEAR_CLIENT_SECRET", hide_env_values = true, value_parser = non_blank)]
-        client_secret: String,
+        #[arg(long, env = "LINEAR_CLIENT_SECRET", hide_env_values = true, value_parser = non_blank_secret)]
+        client_secret: Secret,
         /// Scopes to request, comma-separated (e.g. read,write)
         #[arg(long, required = true, value_delimiter = ',', value_parser = non_blank)]
         scope: Vec<String>,
@@ -97,7 +98,7 @@ impl AuthCommand {
 
 pub async fn run(command: &AuthCommand) -> Result<()> {
     match command {
-        AuthCommand::Login { token } => login(token.as_deref()).await,
+        AuthCommand::Login { token } => login(token.as_ref().map(Secret::expose)).await,
         AuthCommand::Logout => logout(),
         AuthCommand::Status => status().await,
         AuthCommand::Token {
@@ -105,7 +106,8 @@ pub async fn run(command: &AuthCommand) -> Result<()> {
             client_secret,
             scope,
         } => {
-            let token = oauth::client_credentials_token(client_id, client_secret, scope).await?;
+            let token =
+                oauth::client_credentials_token(client_id, client_secret.expose(), scope).await?;
             output::print_json(&token)
         }
     }
@@ -117,6 +119,10 @@ fn non_blank(value: &str) -> Result<String, &'static str> {
         "" => Err("cannot be blank"),
         value => Ok(value.to_owned()),
     }
+}
+
+fn non_blank_secret(value: &str) -> Result<Secret, &'static str> {
+    non_blank(value).map(Secret::from)
 }
 
 async fn login(token: Option<&str>) -> Result<()> {
@@ -142,7 +148,7 @@ async fn login(token: Option<&str>) -> Result<()> {
     let user = client.viewer().await.context("invalid API key")?;
 
     let mut config = Config::load()?;
-    config.api_key = Some(api_key);
+    config.api_key = Some(Secret::from(api_key));
     config.save()?;
 
     eprintln!("Authenticated as {} ({})", user.display_name, user.email);
@@ -167,4 +173,33 @@ async fn status() -> Result<()> {
     .context("credentials are set but failed to authenticate")?;
     eprintln!("Authenticated as {} ({})", user.display_name, user.email);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::cli::Cli;
+    use clap::Parser;
+
+    #[test]
+    fn debug_hides_secrets() {
+        let commands: [&[&str]; 2] = [
+            &["linear", "auth", "login", "--token", "SECRET"],
+            &[
+                "linear",
+                "auth",
+                "token",
+                "--client-id",
+                "id",
+                "--client-secret",
+                "SECRET",
+                "--scope",
+                "read",
+            ],
+        ];
+        for args in commands {
+            let debug = format!("{:?}", Cli::try_parse_from(args).unwrap());
+            assert!(debug.contains("Secret(..)"), "{debug}");
+            assert!(!debug.contains("SECRET"), "{debug}");
+        }
+    }
 }

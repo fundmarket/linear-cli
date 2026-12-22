@@ -1,5 +1,6 @@
 use anyhow::Context;
 use anyhow::Result;
+use anyhow::anyhow;
 use anyhow::bail;
 use linear_api::Credential;
 use serde::Deserialize;
@@ -8,6 +9,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
+use toml::Spanned;
 
 const CONFIG_DIR: &str = "linear-cli";
 const CONFIG_FILE: &str = "config.toml";
@@ -16,9 +18,32 @@ const API_KEY_VAR: &str = "LINEAR_API_KEY";
 const NOT_AUTHENTICATED: &str =
     "not authenticated — run `linear auth login`, or set LINEAR_API_KEY or LINEAR_ACCESS_TOKEN";
 
-#[derive(Debug, Default, Deserialize, Serialize)]
+/// A string that is left out of `Debug` output.
+#[derive(Clone, Deserialize, PartialEq, Serialize)]
+#[serde(transparent)]
+pub struct Secret(String);
+
+impl Secret {
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl From<String> for Secret {
+    fn from(value: String) -> Self {
+        Self(value)
+    }
+}
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secret(..)")
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Serialize)]
 pub struct Config {
-    pub api_key: Option<String>,
+    pub api_key: Option<Secret>,
 }
 
 impl Config {
@@ -34,10 +59,41 @@ impl Config {
         if !path.exists() {
             return Ok(Self::default());
         }
-        let content = fs::read_to_string(&path)
+        let content = fs::read(&path)
             .with_context(|| format!("failed to read config at {}", path.display()))?;
-        let config: Self = toml::from_str(&content).context("failed to parse config file")?;
-        Ok(config)
+        Self::parse(&content)
+            .with_context(|| format!("failed to parse config at {}", path.display()))
+    }
+
+    /// Parses the content of a config file. Errors give the position and the
+    /// problem, but none of the content, which may be a secret.
+    fn parse(content: &[u8]) -> Result<Self> {
+        // Values are read untyped and checked here, since serde's type errors
+        // quote the value they reject.
+        #[derive(Deserialize)]
+        struct RawConfig {
+            api_key: Option<Spanned<toml::Value>>,
+        }
+
+        let text = std::str::from_utf8(content)
+            .map_err(|e| error_at(content, e.valid_up_to(), "invalid UTF-8"))?;
+        // The error's `Display` quotes the offending line, so only its message
+        // is used and the error itself is kept out of the chain.
+        let raw: RawConfig = toml::from_str(text).map_err(|e| match e.span() {
+            Some(span) => error_at(content, span.start, e.message()),
+            None => anyhow!("{}", e.message()),
+        })?;
+        let api_key = match raw.api_key {
+            None => None,
+            Some(value) => {
+                let start = value.span().start;
+                match value.into_inner() {
+                    toml::Value::String(key) => Some(Secret(key)),
+                    _ => return Err(error_at(content, start, "api_key must be a string")),
+                }
+            }
+        };
+        Ok(Self { api_key })
     }
 
     pub fn save(&self) -> Result<()> {
@@ -57,9 +113,25 @@ impl Config {
         resolve_credential(
             std::env::var(ACCESS_TOKEN_VAR).ok(),
             std::env::var(API_KEY_VAR).ok(),
-            self.api_key.as_deref(),
+            self.api_key.as_ref().map(Secret::expose),
         )
     }
+}
+
+/// An error for the byte at `offset` in `content`, located by its line and
+/// column.
+fn error_at(content: &[u8], offset: usize, message: &str) -> anyhow::Error {
+    let before = &content[..offset.min(content.len())];
+    let line_start = before
+        .iter()
+        .rposition(|&b| b == b'\n')
+        .map_or(0, |i| i + 1);
+    let line = before.iter().filter(|&&b| b == b'\n').count() + 1;
+    let column = String::from_utf8_lossy(&before[line_start..])
+        .chars()
+        .count()
+        + 1;
+    anyhow!("line {line}, column {column}: {message}")
 }
 
 /// Writes `content` to `path`, readable and writable only by the owner.
@@ -190,6 +262,98 @@ mod tests {
     fn blank_stored_key_counts_as_unset() {
         let error = resolve(None, None, Some("  ")).unwrap_err();
         assert_eq!(error.to_string(), NOT_AUTHENTICATED);
+    }
+
+    fn parse_error(content: &[u8]) -> String {
+        format!("{:?}", Config::parse(content).unwrap_err())
+    }
+
+    #[test]
+    fn parses_the_saved_format() {
+        let config = Config {
+            api_key: Some(Secret::from("key".to_owned())),
+        };
+        let content = toml::to_string_pretty(&config).unwrap();
+        assert_eq!(content, "api_key = \"key\"\n");
+        assert_eq!(Config::parse(content.as_bytes()).unwrap(), config);
+    }
+
+    #[test]
+    fn parses_a_file_without_a_key() {
+        for content in ["", "other = 1\n"] {
+            let config = Config::parse(content.as_bytes()).unwrap();
+            assert_eq!(config, Config::default());
+        }
+    }
+
+    #[test]
+    fn syntax_error_gives_position_and_message() {
+        let error = parse_error(b"# comment\napi_key = lin_api_SECRET\n");
+        assert!(error.starts_with("line 2, column 11: "), "{error}");
+        assert!(error.contains("string values must be quoted"), "{error}");
+    }
+
+    #[test]
+    fn column_counts_characters() {
+        let error = parse_error("\"æøå\" = x".as_bytes());
+        assert!(error.starts_with("line 1, column 9: "), "{error}");
+    }
+
+    #[test]
+    fn type_error_gives_position_and_message() {
+        assert!(parse_error(b"api_key = 424242").starts_with("line 1, column 11: api_key must be"));
+    }
+
+    #[test]
+    fn invalid_utf8_gives_position() {
+        let error = parse_error(b"api_key = \"SECRET\xff\"");
+        assert!(
+            error.starts_with("line 1, column 18: invalid UTF-8"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn parse_errors_do_not_quote_the_content() {
+        let cases: &[&[u8]] = &[
+            b"api_key = SECRET",
+            b"api_key = \"SECRET",
+            b"api_key = 'SECRET",
+            b"api_key = \"\"\"SECRET",
+            b"api_key = \"SECRET\" SECRET",
+            b"api_key = \"\\SECRET\"",
+            b"api_key = [\"SECRET\"]",
+            b"api_key = { SECRET = 1 }",
+            b"api_key = 0xSECRET",
+            b"api_key = 1979-05-27SECRET",
+            b"api_key.SECRET = 1",
+            b"[api_key.SECRET]",
+            b"[SECRET",
+            b"api_key: SECRET",
+            b"api_key SECRET",
+            b"SECRET",
+            b"SECRET = 1\nSECRET = 2",
+            b"SECRET = 1\nSECRET.a = 2",
+            b"api_key = \"SECRET\"\napi_key = \"SECRET\"",
+            b"api_key = \"SECRET\xff\"",
+        ];
+        for case in cases {
+            let error = parse_error(case);
+            assert!(!error.contains("SECRET"), "{error}");
+        }
+        for case in ["424242", "-424242", "424242.5", "[424242]"] {
+            let error = parse_error(format!("api_key = {case}").as_bytes());
+            assert!(!error.contains("424242"), "{error}");
+        }
+    }
+
+    #[test]
+    fn debug_hides_the_key() {
+        let config = Config::parse(b"api_key = \"SECRET\"").unwrap();
+        assert_eq!(
+            format!("{config:?}"),
+            "Config { api_key: Some(Secret(..)) }"
+        );
     }
 
     #[cfg(unix)]
