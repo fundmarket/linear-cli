@@ -1,3 +1,5 @@
+use crate::commands::non_empty_filter;
+use crate::commands::team_filter;
 use crate::output::print_json;
 use crate::paging::Paging;
 use crate::paging::default_limit;
@@ -59,15 +61,24 @@ pub async fn run(command: &StateCommand, client: &LinearClient) -> Result<()> {
             name,
             state_type,
             page,
-        } => list(client, team, name, state_type, page.page_args()).await,
+        } => {
+            list(
+                client,
+                team.as_deref(),
+                name.as_deref(),
+                state_type.as_deref(),
+                page.page_args(),
+            )
+            .await
+        }
     }
 }
 
 async fn list(
     client: &LinearClient,
-    team: &Option<String>,
-    name: &Option<String>,
-    state_type: &Option<String>,
+    team: Option<&str>,
+    name: Option<&str>,
+    state_type: Option<&str>,
     page: PageArgs,
 ) -> Result<()> {
     let filter = list_filter(team, name, state_type);
@@ -85,17 +96,14 @@ async fn list(
 /// The `WorkflowStateFilter` for `state list`, or `None` when no filter flag
 /// is given.
 fn list_filter(
-    team: &Option<String>,
-    name: &Option<String>,
-    state_type: &Option<String>,
+    team: Option<&str>,
+    name: Option<&str>,
+    state_type: Option<&str>,
 ) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(key) = team {
-        filter.insert(
-            "team".into(),
-            serde_json::json!({ "key": { "eqIgnoreCase": key } }),
-        );
+        filter.insert("team".into(), team_filter(key));
     }
     if let Some(name) = name {
         filter.insert("name".into(), serde_json::json!({ "eqIgnoreCase": name }));
@@ -104,11 +112,7 @@ fn list_filter(
         filter.insert("type".into(), serde_json::json!({ "eq": state_type }));
     }
 
-    if filter.is_empty() {
-        None
-    } else {
-        Some(serde_json::Value::Object(filter))
-    }
+    non_empty_filter(filter)
 }
 
 #[cfg(test)]
@@ -117,10 +121,6 @@ mod tests {
     use crate::cli::Cli;
     use clap::Parser;
     use serde_json::json;
-
-    fn some(value: &str) -> Option<String> {
-        Some(value.to_owned())
-    }
 
     #[test]
     fn type_accepts_every_workflow_state_type() {
@@ -143,13 +143,13 @@ mod tests {
 
     #[test]
     fn no_flags_give_no_filter() {
-        assert_eq!(list_filter(&None, &None, &None), None);
+        assert_eq!(list_filter(None, None, None), None);
     }
 
     #[test]
     fn team_matches_key_ignoring_case() {
         assert_eq!(
-            list_filter(&some("eng"), &None, &None),
+            list_filter(Some("eng"), None, None),
             Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
         );
     }
@@ -157,7 +157,7 @@ mod tests {
     #[test]
     fn name_matches_ignoring_case() {
         assert_eq!(
-            list_filter(&None, &some("in progress"), &None),
+            list_filter(None, Some("in progress"), None),
             Some(json!({ "name": { "eqIgnoreCase": "in progress" } }))
         );
     }
@@ -165,7 +165,7 @@ mod tests {
     #[test]
     fn type_matches_exactly() {
         assert_eq!(
-            list_filter(&None, &None, &some("started")),
+            list_filter(None, None, Some("started")),
             Some(json!({ "type": { "eq": "started" } }))
         );
     }
@@ -173,7 +173,7 @@ mod tests {
     #[test]
     fn all_flags_combine() {
         assert_eq!(
-            list_filter(&some("ENG"), &some("Done"), &some("completed")),
+            list_filter(Some("ENG"), Some("Done"), Some("completed")),
             Some(json!({
                 "team": { "key": { "eqIgnoreCase": "ENG" } },
                 "name": { "eqIgnoreCase": "Done" },

@@ -32,6 +32,18 @@ pub async fn resolve_team_id(client: &LinearClient, key: &str) -> Result<String>
     }
 }
 
+/// Matches a team by key, ignoring case.
+fn team_filter(key: &str) -> serde_json::Value {
+    serde_json::json!({ "key": { "eqIgnoreCase": key } })
+}
+
+/// The filter as a query variable, or `None` if it has no conditions.
+fn non_empty_filter(
+    filter: serde_json::Map<String, serde_json::Value>,
+) -> Option<serde_json::Value> {
+    (!filter.is_empty()).then_some(serde_json::Value::Object(filter))
+}
+
 /// Reads the file at `path`, or stdin if `path` is "-".
 pub fn read_text_file(path: &Path) -> Result<String> {
     if path == Path::new("-") {

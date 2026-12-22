@@ -1,6 +1,8 @@
+use crate::commands::non_empty_filter;
 use crate::commands::read_text_file;
 use crate::commands::relation::RelationCommand;
 use crate::commands::resolve_team_id;
+use crate::commands::team_filter;
 use crate::output::print_json;
 use crate::paging::Paging;
 use crate::paging::default_limit;
@@ -8,6 +10,7 @@ use anyhow::Context;
 use anyhow::Result;
 use anyhow::bail;
 use clap::ArgGroup;
+use clap::Args;
 use clap::Subcommand;
 use linear_api::Issue;
 use linear_api::IssueCreateInput;
@@ -109,25 +112,7 @@ pub enum IssueCommand {
     /// List issues
     #[command(after_long_help = LIST_HELP)]
     #[command(mut_arg("limit", default_limit("50")))]
-    List {
-        /// Filter by team key (e.g. ENG)
-        #[arg(long)]
-        team: Option<String>,
-        /// Filter by assignee (user display name, or "me")
-        #[arg(long)]
-        assignee: Option<String>,
-        /// Filter by workflow state name
-        #[arg(long)]
-        state: Option<String>,
-        /// Filter by label name
-        #[arg(long)]
-        label: Option<String>,
-        /// Filter by project name
-        #[arg(long)]
-        project: Option<String>,
-        #[command(flatten)]
-        page: Paging,
-    },
+    List(ListArgs),
     /// Show issue details
     #[command(after_long_help = SHOW_HELP)]
     Show {
@@ -139,44 +124,7 @@ pub enum IssueCommand {
     },
     /// Create a new issue
     #[command(after_long_help = CREATE_HELP)]
-    Create {
-        /// Issue title
-        #[arg(long)]
-        title: String,
-        /// Team key (e.g. ENG)
-        #[arg(long)]
-        team: String,
-        /// Description (markdown)
-        #[arg(long)]
-        description: Option<String>,
-        /// Read the description from a file; "-" reads stdin
-        #[arg(long, value_name = "PATH", conflicts_with = "description")]
-        description_file: Option<PathBuf>,
-        /// Assignee user ID, or "me" for the authenticated user
-        #[arg(long, value_name = "ID", value_parser = parse_assignee)]
-        assignee: Option<Assignee>,
-        /// Workflow state ID
-        #[arg(long)]
-        state: Option<String>,
-        /// Priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
-        #[arg(long, value_parser = clap::value_parser!(i32).range(0..=4))]
-        priority: Option<i32>,
-        /// Label IDs (comma-separated)
-        #[arg(long, value_delimiter = ',')]
-        labels: Vec<String>,
-        /// Project ID
-        #[arg(long)]
-        project: Option<String>,
-        /// Estimate (story points)
-        #[arg(long)]
-        estimate: Option<i32>,
-        /// Due date (YYYY-MM-DD)
-        #[arg(long)]
-        due_date: Option<String>,
-        /// Parent issue ID or identifier
-        #[arg(long)]
-        parent: Option<String>,
-    },
+    Create(CreateArgs),
     /// Update one or more existing issues
     ///
     /// With more than one ID, or with "-", every issue gets the same update
@@ -253,12 +201,73 @@ pub enum IssueCommand {
     },
 }
 
+#[derive(Debug, Args)]
+pub struct ListArgs {
+    /// Filter by team key (e.g. ENG)
+    #[arg(long)]
+    pub team: Option<String>,
+    /// Filter by assignee (user display name, or "me")
+    #[arg(long)]
+    pub assignee: Option<String>,
+    /// Filter by workflow state name
+    #[arg(long)]
+    pub state: Option<String>,
+    /// Filter by label name
+    #[arg(long)]
+    pub label: Option<String>,
+    /// Filter by project name
+    #[arg(long)]
+    pub project: Option<String>,
+    #[command(flatten)]
+    pub page: Paging,
+}
+
+#[derive(Debug, Args)]
+pub struct CreateArgs {
+    /// Issue title
+    #[arg(long)]
+    pub title: String,
+    /// Team key (e.g. ENG)
+    #[arg(long)]
+    pub team: String,
+    /// Description (markdown)
+    #[arg(long)]
+    pub description: Option<String>,
+    /// Read the description from a file; "-" reads stdin
+    #[arg(long, value_name = "PATH", conflicts_with = "description")]
+    pub description_file: Option<PathBuf>,
+    /// Assignee user ID, or "me" for the authenticated user
+    #[arg(long, value_name = "ID", value_parser = parse_assignee)]
+    pub assignee: Option<Assignee>,
+    /// Workflow state ID
+    #[arg(long)]
+    pub state: Option<String>,
+    /// Priority (0=none, 1=urgent, 2=high, 3=medium, 4=low)
+    #[arg(long, value_parser = clap::value_parser!(i32).range(0..=4))]
+    pub priority: Option<i32>,
+    /// Label IDs (comma-separated)
+    #[arg(long, value_delimiter = ',')]
+    pub labels: Vec<String>,
+    /// Project ID
+    #[arg(long)]
+    pub project: Option<String>,
+    /// Estimate (story points)
+    #[arg(long)]
+    pub estimate: Option<i32>,
+    /// Due date (YYYY-MM-DD)
+    #[arg(long)]
+    pub due_date: Option<String>,
+    /// Parent issue ID or identifier
+    #[arg(long)]
+    pub parent: Option<String>,
+}
+
 impl IssueCommand {
     /// Whether the command modifies the Linear workspace, which read-only mode forbids.
     pub fn is_write(&self) -> bool {
         match self {
-            Self::List { .. } | Self::Show { .. } | Self::Search { .. } => false,
-            Self::Create { .. } | Self::Update { .. } => true,
+            Self::List(_) | Self::Show { .. } | Self::Search { .. } => false,
+            Self::Create(_) | Self::Update { .. } => true,
             Self::Relation { command } => command.is_write(),
         }
     }
@@ -266,60 +275,9 @@ impl IssueCommand {
 
 pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
     match command {
-        IssueCommand::List {
-            team,
-            assignee,
-            state,
-            label,
-            project,
-            page,
-        } => {
-            list(
-                client,
-                team,
-                assignee,
-                state,
-                label,
-                project,
-                page.page_args(),
-            )
-            .await
-        }
+        IssueCommand::List(args) => list(client, args).await,
         IssueCommand::Show { id, field } => show(client, id, field).await,
-        IssueCommand::Create {
-            title,
-            team,
-            description,
-            description_file,
-            assignee,
-            state,
-            priority,
-            labels,
-            project,
-            estimate,
-            due_date,
-            parent,
-        } => {
-            let description = match description_file {
-                Some(path) => Some(read_text_file(path)?),
-                None => description.clone(),
-            };
-            create(
-                client,
-                title,
-                team,
-                description.as_deref(),
-                assignee.as_ref(),
-                state.as_deref(),
-                *priority,
-                labels,
-                project.as_deref(),
-                *estimate,
-                due_date.as_deref(),
-                parent.as_deref(),
-            )
-            .await
-        }
+        IssueCommand::Create(args) => create(client, args).await,
         IssueCommand::Update {
             ids,
             title,
@@ -374,37 +332,31 @@ pub async fn run(command: &IssueCommand, client: &LinearClient) -> Result<()> {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn list(
-    client: &LinearClient,
-    team: &Option<String>,
-    assignee: &Option<String>,
-    state: &Option<String>,
-    label: &Option<String>,
-    project: &Option<String>,
-    page: PageArgs,
-) -> Result<()> {
-    let filter = list_filter(team, assignee, state, label, project);
-    let connection = client.issues(filter, page).await?;
+async fn list(client: &LinearClient, args: &ListArgs) -> Result<()> {
+    let filter = list_filter(
+        args.team.as_deref(),
+        args.assignee.as_deref(),
+        args.state.as_deref(),
+        args.label.as_deref(),
+        args.project.as_deref(),
+    );
+    let connection = client.issues(filter, args.page.page_args()).await?;
     print_json(&connection)?;
     Ok(())
 }
 
 /// The `IssueFilter` for `issue list`, or `None` when no filter flag is given.
 fn list_filter(
-    team: &Option<String>,
-    assignee: &Option<String>,
-    state: &Option<String>,
-    label: &Option<String>,
-    project: &Option<String>,
+    team: Option<&str>,
+    assignee: Option<&str>,
+    state: Option<&str>,
+    label: Option<&str>,
+    project: Option<&str>,
 ) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(team) = team {
-        filter.insert(
-            "team".into(),
-            serde_json::json!({ "key": { "eqIgnoreCase": team } }),
-        );
+        filter.insert("team".into(), team_filter(team));
     }
     if let Some(assignee) = assignee {
         if assignee == "me" {
@@ -438,11 +390,7 @@ fn list_filter(
         );
     }
 
-    if filter.is_empty() {
-        None
-    } else {
-        Some(serde_json::Value::Object(filter))
-    }
+    non_empty_filter(filter)
 }
 
 async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> {
@@ -463,43 +411,29 @@ async fn show(client: &LinearClient, id: &str, fields: &[String]) -> Result<()> 
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn create(
-    client: &LinearClient,
-    title: &str,
-    team: &str,
-    description: Option<&str>,
-    assignee: Option<&Assignee>,
-    state: Option<&str>,
-    priority: Option<i32>,
-    labels: &[String],
-    project: Option<&str>,
-    estimate: Option<i32>,
-    due_date: Option<&str>,
-    parent: Option<&str>,
-) -> Result<()> {
-    let team_id = resolve_team_id(client, team).await?;
-    let assignee_id = match assignee {
+async fn create(client: &LinearClient, args: &CreateArgs) -> Result<()> {
+    let description = match &args.description_file {
+        Some(path) => Some(read_text_file(path)?),
+        None => args.description.clone(),
+    };
+    let team_id = resolve_team_id(client, &args.team).await?;
+    let assignee_id = match &args.assignee {
         Some(assignee) => Some(assignee.resolve(client).await?),
         None => None,
     };
 
     let input = IssueCreateInput {
         team_id,
-        title: Some(title.to_owned()),
-        description: description.map(String::from),
+        title: Some(args.title.clone()),
+        description,
         assignee_id,
-        state_id: state.map(String::from),
-        priority,
-        label_ids: if labels.is_empty() {
-            None
-        } else {
-            Some(labels.to_vec())
-        },
-        project_id: project.map(String::from),
-        estimate,
-        due_date: due_date.map(String::from),
-        parent_id: parent.map(String::from),
+        state_id: args.state.clone(),
+        priority: args.priority,
+        label_ids: non_empty(&args.labels),
+        project_id: args.project.clone(),
+        estimate: args.estimate,
+        due_date: args.due_date.clone(),
+        parent_id: args.parent.clone(),
         ..IssueCreateInput::default()
     };
 
@@ -833,7 +767,7 @@ mod tests {
             .into_iter()
             .chain(args.iter().copied())
             .collect::<Vec<_>>();
-        let IssueCommand::Create { assignee, .. } = parse_issue(&argv) else {
+        let IssueCommand::Create(CreateArgs { assignee, .. }) = parse_issue(&argv) else {
             panic!("expected issue create command");
         };
         assignee
@@ -1253,19 +1187,15 @@ mod tests {
         assert_eq!(parse_update_parent(&["--title", "T"]), None);
     }
 
-    fn some(value: &str) -> Option<String> {
-        Some(value.to_owned())
-    }
-
     #[test]
     fn list_without_flags_has_no_filter() {
-        assert_eq!(list_filter(&None, &None, &None, &None, &None), None);
+        assert_eq!(list_filter(None, None, None, None, None), None);
     }
 
     #[test]
     fn list_team_matches_key_ignoring_case() {
         assert_eq!(
-            list_filter(&some("eng"), &None, &None, &None, &None),
+            list_filter(Some("eng"), None, None, None, None),
             Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
         );
     }
@@ -1273,7 +1203,7 @@ mod tests {
     #[test]
     fn list_assignee_me_matches_the_viewer() {
         assert_eq!(
-            list_filter(&None, &some("me"), &None, &None, &None),
+            list_filter(None, Some("me"), None, None, None),
             Some(json!({ "assignee": { "isMe": { "eq": true } } }))
         );
     }
@@ -1281,7 +1211,7 @@ mod tests {
     #[test]
     fn list_assignee_me_is_case_sensitive() {
         assert_eq!(
-            list_filter(&None, &some("Me"), &None, &None, &None),
+            list_filter(None, Some("Me"), None, None, None),
             Some(json!({ "assignee": { "displayName": { "containsIgnoreCase": "Me" } } }))
         );
     }
@@ -1289,7 +1219,7 @@ mod tests {
     #[test]
     fn list_assignee_matches_part_of_display_name() {
         assert_eq!(
-            list_filter(&None, &some("ada"), &None, &None, &None),
+            list_filter(None, Some("ada"), None, None, None),
             Some(json!({ "assignee": { "displayName": { "containsIgnoreCase": "ada" } } }))
         );
     }
@@ -1297,7 +1227,7 @@ mod tests {
     #[test]
     fn list_state_matches_name_ignoring_case() {
         assert_eq!(
-            list_filter(&None, &None, &some("in progress"), &None, &None),
+            list_filter(None, None, Some("in progress"), None, None),
             Some(json!({ "state": { "name": { "eqIgnoreCase": "in progress" } } }))
         );
     }
@@ -1305,7 +1235,7 @@ mod tests {
     #[test]
     fn list_label_matches_any_label_by_name() {
         assert_eq!(
-            list_filter(&None, &None, &None, &some("bug"), &None),
+            list_filter(None, None, None, Some("bug"), None),
             Some(json!({ "labels": { "some": { "name": { "eqIgnoreCase": "bug" } } } }))
         );
     }
@@ -1313,7 +1243,7 @@ mod tests {
     #[test]
     fn list_project_matches_part_of_name() {
         assert_eq!(
-            list_filter(&None, &None, &None, &None, &some("roadmap")),
+            list_filter(None, None, None, None, Some("roadmap")),
             Some(json!({ "project": { "name": { "containsIgnoreCase": "roadmap" } } }))
         );
     }
@@ -1322,11 +1252,11 @@ mod tests {
     fn list_flags_combine() {
         assert_eq!(
             list_filter(
-                &some("ENG"),
-                &some("me"),
-                &some("Todo"),
-                &some("bug"),
-                &some("Q3"),
+                Some("ENG"),
+                Some("me"),
+                Some("Todo"),
+                Some("bug"),
+                Some("Q3"),
             ),
             Some(json!({
                 "team": { "key": { "eqIgnoreCase": "ENG" } },

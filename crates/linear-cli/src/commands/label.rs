@@ -1,3 +1,4 @@
+use crate::commands::team_filter;
 use crate::output::print_json;
 use crate::paging::Paging;
 use crate::paging::default_limit;
@@ -39,20 +40,19 @@ impl LabelCommand {
 
 pub async fn run(command: &LabelCommand, client: &LinearClient) -> Result<()> {
     match command {
-        LabelCommand::List { team, page } => list(client, team, page.page_args()).await,
+        LabelCommand::List { team, page } => list(client, team.as_deref(), page.page_args()).await,
     }
 }
 
-async fn list(client: &LinearClient, team: &Option<String>, page: PageArgs) -> Result<()> {
+async fn list(client: &LinearClient, team: Option<&str>, page: PageArgs) -> Result<()> {
     let connection = client.labels(list_filter(team), page).await?;
     print_json(&connection)?;
     Ok(())
 }
 
 /// The `IssueLabelFilter` for `label list`, or `None` when no filter flag is given.
-fn list_filter(team: &Option<String>) -> Option<serde_json::Value> {
-    team.as_ref()
-        .map(|key| serde_json::json!({ "team": { "key": { "eqIgnoreCase": key } } }))
+fn list_filter(team: Option<&str>) -> Option<serde_json::Value> {
+    team.map(|key| serde_json::json!({ "team": team_filter(key) }))
 }
 
 #[cfg(test)]
@@ -62,13 +62,13 @@ mod tests {
 
     #[test]
     fn no_flags_give_no_filter() {
-        assert_eq!(list_filter(&None), None);
+        assert_eq!(list_filter(None), None);
     }
 
     #[test]
     fn team_matches_key_ignoring_case() {
         assert_eq!(
-            list_filter(&Some("eng".to_owned())),
+            list_filter(Some("eng")),
             Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
         );
     }

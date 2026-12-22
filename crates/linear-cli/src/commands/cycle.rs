@@ -1,3 +1,5 @@
+use crate::commands::non_empty_filter;
+use crate::commands::team_filter;
 use crate::output::print_json;
 use crate::paging::Paging;
 use crate::paging::default_limit;
@@ -52,7 +54,7 @@ impl CycleCommand {
 pub async fn run(command: &CycleCommand, client: &LinearClient) -> Result<()> {
     match command {
         CycleCommand::List { team, active, page } => {
-            list(client, team, *active, page.page_args()).await
+            list(client, team.as_deref(), *active, page.page_args()).await
         }
         CycleCommand::Show { id } => show(client, id).await,
     }
@@ -60,7 +62,7 @@ pub async fn run(command: &CycleCommand, client: &LinearClient) -> Result<()> {
 
 async fn list(
     client: &LinearClient,
-    team: &Option<String>,
+    team: Option<&str>,
     active: bool,
     page: PageArgs,
 ) -> Result<()> {
@@ -70,24 +72,17 @@ async fn list(
 }
 
 /// The `CycleFilter` for `cycle list`, or `None` when no filter flag is given.
-fn list_filter(team: &Option<String>, active: bool) -> Option<serde_json::Value> {
+fn list_filter(team: Option<&str>, active: bool) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(key) = team {
-        filter.insert(
-            "team".into(),
-            serde_json::json!({ "key": { "eqIgnoreCase": key } }),
-        );
+        filter.insert("team".into(), team_filter(key));
     }
     if active {
         filter.insert("isActive".into(), serde_json::json!({ "eq": true }));
     }
 
-    if filter.is_empty() {
-        None
-    } else {
-        Some(serde_json::Value::Object(filter))
-    }
+    non_empty_filter(filter)
 }
 
 async fn show(client: &LinearClient, id: &str) -> Result<()> {
@@ -101,19 +96,15 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn team(key: &str) -> Option<String> {
-        Some(key.to_owned())
-    }
-
     #[test]
     fn no_flags_give_no_filter() {
-        assert_eq!(list_filter(&None, false), None);
+        assert_eq!(list_filter(None, false), None);
     }
 
     #[test]
     fn team_matches_key_ignoring_case() {
         assert_eq!(
-            list_filter(&team("eng"), false),
+            list_filter(Some("eng"), false),
             Some(json!({ "team": { "key": { "eqIgnoreCase": "eng" } } }))
         );
     }
@@ -121,7 +112,7 @@ mod tests {
     #[test]
     fn active_matches_active_cycles() {
         assert_eq!(
-            list_filter(&None, true),
+            list_filter(None, true),
             Some(json!({ "isActive": { "eq": true } }))
         );
     }
@@ -129,7 +120,7 @@ mod tests {
     #[test]
     fn all_flags_combine() {
         assert_eq!(
-            list_filter(&team("ENG"), true),
+            list_filter(Some("ENG"), true),
             Some(json!({
                 "team": { "key": { "eqIgnoreCase": "ENG" } },
                 "isActive": { "eq": true },

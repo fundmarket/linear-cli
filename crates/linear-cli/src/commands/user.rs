@@ -1,3 +1,4 @@
+use crate::commands::non_empty_filter;
 use crate::output::print_json;
 use crate::paging::Paging;
 use crate::paging::default_limit;
@@ -56,7 +57,7 @@ pub async fn run(command: &UserCommand, client: &LinearClient) -> Result<()> {
         } => {
             let connection = client
                 .users(
-                    list_filter(name, email),
+                    list_filter(name.as_deref(), email.as_deref()),
                     *include_inactive,
                     page.page_args(),
                 )
@@ -68,7 +69,7 @@ pub async fn run(command: &UserCommand, client: &LinearClient) -> Result<()> {
 }
 
 /// The `UserFilter` for `user list`, or `None` when no filter flag is given.
-fn list_filter(name: &Option<String>, email: &Option<String>) -> Option<serde_json::Value> {
+fn list_filter(name: Option<&str>, email: Option<&str>) -> Option<serde_json::Value> {
     let mut filter = serde_json::Map::new();
 
     if let Some(name) = name {
@@ -84,7 +85,7 @@ fn list_filter(name: &Option<String>, email: &Option<String>) -> Option<serde_js
         filter.insert("email".into(), serde_json::json!({ "eqIgnoreCase": email }));
     }
 
-    (!filter.is_empty()).then_some(serde_json::Value::Object(filter))
+    non_empty_filter(filter)
 }
 
 #[cfg(test)]
@@ -94,13 +95,13 @@ mod tests {
 
     #[test]
     fn no_flags_give_no_filter() {
-        assert_eq!(list_filter(&None, &None), None);
+        assert_eq!(list_filter(None, None), None);
     }
 
     #[test]
     fn name_matches_name_or_display_name() {
         assert_eq!(
-            list_filter(&Some("jan".to_owned()), &None),
+            list_filter(Some("jan"), None),
             Some(json!({
                 "or": [
                     { "name": { "containsIgnoreCase": "jan" } },
@@ -113,7 +114,7 @@ mod tests {
     #[test]
     fn email_matches_ignoring_case() {
         assert_eq!(
-            list_filter(&None, &Some("Jane@Example.com".to_owned())),
+            list_filter(None, Some("Jane@Example.com")),
             Some(json!({ "email": { "eqIgnoreCase": "Jane@Example.com" } }))
         );
     }
@@ -121,10 +122,7 @@ mod tests {
     #[test]
     fn name_and_email_combine() {
         assert_eq!(
-            list_filter(
-                &Some("jan".to_owned()),
-                &Some("jane@example.com".to_owned())
-            ),
+            list_filter(Some("jan"), Some("jane@example.com")),
             Some(json!({
                 "or": [
                     { "name": { "containsIgnoreCase": "jan" } },
